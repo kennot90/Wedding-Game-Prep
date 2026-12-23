@@ -1,0 +1,19 @@
+/* Photo break on /screen: the Welcome loop's photo scenes (welcome.css), with one small caption. */
+
+.scr-break__caption {
+  position: absolute;
+  right: calc(40 * var(--u));
+  bottom: calc(30 * var(--u));
+  z-index: 2;
+  padding: calc(8 * var(--u)) calc(20 * var(--u));
+  border-radius: 999px;
+  background: rgba(20, 11, 10, 0.45);
+  color: rgba(255, 247, 234, 0.85);
+  font-size: calc(24 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.scr-break__caption .bi__zh::before {
+  color: rgba(255, 247, 234, 0.6);
+}

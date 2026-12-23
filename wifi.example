@@ -1,0 +1,3 @@
+# Copy this file to wifi.env for a rehearsal on a trusted private network.
+LAN_IP=
+HOST_PASSWORD=

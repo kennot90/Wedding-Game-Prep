@@ -1,0 +1,288 @@
+/* Big screen: leaderboard (rows that slide to their new places) and the practice card. */
+
+.scr-board {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: calc(56 * var(--u)) calc(100 * var(--u)) calc(110 * var(--u));
+}
+
+/* Ten slots in two columns of five. A row's slot is --col and --row; row 5 is just below the board. */
+.scr-lb {
+  --gap-x: calc(48 * var(--u));
+  --gap-y: calc(20 * var(--u));
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: calc(44 * var(--u)) !important;
+}
+
+.scr-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc((100% - var(--gap-x)) / 2);
+  height: calc((100% - 4 * var(--gap-y)) / 5);
+  translate: calc(var(--col) * (100% + var(--gap-x))) calc(var(--row) * (100% + var(--gap-y)));
+  display: flex;
+  align-items: center;
+  gap: calc(24 * var(--u));
+  min-width: 0;
+  padding: 0 calc(32 * var(--u)) 0 calc(20 * var(--u));
+  border-radius: calc(30 * var(--u));
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-sm);
+  font-size: calc(48 * var(--u));
+  font-weight: 800;
+  transition:
+    translate 1.2s cubic-bezier(0.45, 0, 0.2, 1),
+    opacity 0.8s ease,
+    box-shadow 0.4s ease;
+  animation: scr-rise 0.4s ease-out both;
+}
+.scr-row--off {
+  opacity: 0;
+}
+.scr-row__rank {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(80 * var(--u));
+  height: calc(80 * var(--u));
+  border-radius: 50%;
+  background: var(--surface-soft);
+  font-family: var(--serif);
+  font-size: calc(48 * var(--u));
+  color: var(--muted);
+  transition: background 0.4s ease;
+}
+.scr-row__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-strong);
+}
+
+/* ▲2 / ▼1 / – pops in once the rows have landed. */
+.scr-row__move {
+  flex: none;
+  min-width: calc(92 * var(--u));
+  padding: calc(6 * var(--u)) calc(14 * var(--u));
+  border-radius: 999px;
+  font-size: calc(32 * var(--u));
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: lining-nums tabular-nums;
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity 0.3s ease,
+    scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.scr-row__move--shown {
+  opacity: 1;
+  scale: 1;
+}
+.scr-row__move--up {
+  background: var(--sage);
+  color: #2f6a47;
+}
+.scr-row__move--down {
+  background: var(--coral-soft);
+  color: #a8505a;
+}
+.scr-row__move--same {
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+
+.scr-row__score {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: calc(170 * var(--u));
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.scr-row__total {
+  color: var(--rose-deep);
+}
+.scr-row__gained {
+  margin-top: calc(6 * var(--u));
+  font-size: calc(28 * var(--u));
+  color: var(--muted);
+}
+
+.scr-row--top1 .scr-row__rank {
+  background: linear-gradient(145deg, #fbe7a9, #e9c47a);
+  color: #7a5a12;
+}
+.scr-row--top2 .scr-row__rank {
+  background: linear-gradient(145deg, #f1eef6, #cfc8dc);
+  color: #5b536a;
+}
+.scr-row--top3 .scr-row__rank {
+  background: linear-gradient(145deg, #f9dccf, #e3ad97);
+  color: #84513c;
+}
+.scr-row--top1 {
+  box-shadow:
+    0 0 0 calc(4 * var(--u)) var(--gold),
+    var(--shadow-md);
+}
+
+/* ---------- Callouts beside the heading ---------- */
+
+/* With callouts the heading moves left so the climber and the new leader can sit on its right. */
+.scr-board--callouts .scr-board__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(40 * var(--u));
+}
+.scr-board--callouts .scr-heading {
+  align-items: flex-start;
+  text-align: left;
+}
+.scr-board--callouts .scr-heading__title,
+.scr-board--callouts .scr-heading__sub {
+  justify-content: flex-start;
+}
+.scr-board--callouts .scr-heading__title {
+  font-size: calc(84 * var(--u));
+}
+.scr-board__callouts {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(28 * var(--u));
+}
+
+/* Laid out from the start (just invisible) so nothing shifts when they pop in. */
+.scr-callout {
+  flex: 0 1 auto;
+  min-width: calc(300 * var(--u));
+  max-width: calc(520 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+  padding: calc(20 * var(--u)) calc(28 * var(--u));
+  border-radius: calc(30 * var(--u));
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  scale: 0.7;
+  transition:
+    opacity 0.35s ease,
+    scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.scr-callout--shown {
+  opacity: 1;
+  scale: 1;
+}
+.scr-callout--climber {
+  background: #eef7f0;
+  border: calc(3 * var(--u)) solid var(--sage-deep);
+  rotate: -1.5deg;
+  transition-delay: 0.2s;
+}
+.scr-callout--leader {
+  background: #fdf3d8;
+  border: calc(3 * var(--u)) solid var(--gold);
+  rotate: 1.5deg;
+  transition-delay: 0.45s;
+}
+.scr-callout__label {
+  font-size: calc(28 * var(--u));
+  font-weight: 800;
+  color: var(--muted);
+}
+.scr-callout--climber .scr-callout__label {
+  color: #3f6e51;
+}
+.scr-callout--leader .scr-callout__label {
+  color: #8a6a17;
+}
+.scr-callout__who {
+  display: flex;
+  align-items: baseline;
+  gap: calc(16 * var(--u));
+  min-width: 0;
+  font-size: calc(46 * var(--u));
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--ink-strong);
+}
+.scr-callout__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scr-callout__up {
+  flex: none;
+  color: #2f6a47;
+}
+
+/* ---------- Practice card ---------- */
+
+.scr-practice {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding-bottom: calc(80 * var(--u));
+}
+.scr-practice__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: calc(1300 * var(--u));
+  padding: calc(80 * var(--u)) calc(120 * var(--u)) calc(90 * var(--u));
+  border-radius: calc(60 * var(--u));
+  background: linear-gradient(160deg, #fff 0%, #fdf3f5 55%, #fbf5e4 100%);
+  box-shadow:
+    0 calc(24 * var(--u)) calc(70 * var(--u)) rgba(61, 51, 64, 0.12),
+    0 0 0 calc(12 * var(--u)) rgba(255, 255, 255, 0.6);
+  text-align: center;
+  animation: scr-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.scr-practice__title {
+  align-items: center;
+  font-family: var(--serif);
+  font-size: calc(120 * var(--u));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-strong);
+}
+.scr-practice__title .bi__zh {
+  margin-top: calc(18 * var(--u));
+  font-family: var(--serif-zh);
+  font-size: calc(64 * var(--u));
+  color: var(--rose-deep);
+}
+.scr-practice__card .scr-flourish {
+  margin: calc(30 * var(--u)) 0 calc(36 * var(--u));
+}
+.scr-practice__body {
+  align-items: center;
+  font-size: calc(54 * var(--u));
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.scr-practice__body .bi__zh {
+  margin-top: calc(14 * var(--u));
+  font-size: calc(44 * var(--u));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scr-row,
+  .scr-row__move,
+  .scr-callout {
+    transition: none;
+  }
+}

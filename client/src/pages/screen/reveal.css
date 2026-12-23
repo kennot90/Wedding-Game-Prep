@@ -1,0 +1,230 @@
+/* Big screen: reveal (map with every pin, or choice results). */
+
+/* ---------- Map reveal ---------- */
+
+.scr-reveal-map {
+  height: 100%;
+}
+/* The map fills the whole window, past the 16:9 stage, so a 16:10 screen has no bands. */
+.scr-reveal-map__map {
+  position: fixed;
+  inset: 0;
+  background: #f2efe9;
+}
+/* One per map attempt, so a fallback to OpenStreetMap can replace a refused Google map cleanly. */
+.scr-reveal-engine,
+.scr-reveal-engine__map {
+  position: absolute;
+  inset: 0;
+}
+.scr-reveal-map__map .maplibregl-ctrl-attrib {
+  font-size: calc(18 * var(--u));
+  background: rgba(255, 255, 255, 0.75);
+}
+/* Banner across the top, closest guesses below it on the right. Their rects become the map's no-go zones. */
+.scr-reveal-map__cards {
+  position: absolute;
+  top: calc(40 * var(--u));
+  left: calc(60 * var(--u));
+  right: calc(60 * var(--u));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(24 * var(--u));
+}
+.scr-reveal-map__head {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: calc(28 * var(--u));
+  padding: calc(18 * var(--u)) calc(22 * var(--u));
+  border-radius: calc(999 * var(--u));
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(8px);
+}
+.scr-reveal-map__head .scr-round {
+  flex: none;
+  background: var(--blush);
+  box-shadow: none;
+}
+.scr-reveal-map__head .scr-round--practice {
+  background: var(--butter);
+  color: #8a6a17;
+}
+/* A long prompt shrinks (--fit, from useFitText) rather than make the banner eat the map. */
+.scr-reveal-map__prompt {
+  flex: 1;
+  min-width: 0;
+  max-height: calc(160 * var(--u));
+  font-size: calc(40 * var(--u) * var(--fit, 1));
+  font-weight: 800;
+  line-height: 1.12;
+  color: var(--ink-strong);
+}
+.scr-reveal-map__prompt .bi__zh {
+  font-size: 0.85em;
+}
+.scr-reveal-map__count {
+  flex: none;
+  padding-right: calc(18 * var(--u));
+  font-size: calc(30 * var(--u));
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Closest guesses, numbered like their dots on the map. */
+.scr-closest {
+  width: calc(600 * var(--u));
+  padding: calc(28 * var(--u)) calc(30 * var(--u));
+  border-radius: calc(36 * var(--u));
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(8px);
+}
+.scr-closest__title {
+  font-size: calc(32 * var(--u));
+  font-weight: 800;
+  color: var(--rose-deep);
+}
+.scr-closest__title .bi__zh {
+  font-size: calc(26 * var(--u));
+}
+.scr-closest ol {
+  display: grid;
+  gap: calc(14 * var(--u));
+  margin-top: calc(18 * var(--u));
+}
+.scr-closest__row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: 'rank name' 'rank km';
+  column-gap: calc(20 * var(--u));
+  align-items: center;
+  padding: calc(12 * var(--u)) calc(16 * var(--u));
+  border-radius: calc(24 * var(--u));
+  background: var(--surface-soft);
+  animation: scr-rise 0.5s ease-out both;
+}
+.scr-closest__row:first-child {
+  background: #fdf3d8;
+  box-shadow: inset 0 0 0 calc(3 * var(--u)) var(--gold);
+}
+.scr-closest__rank {
+  grid-area: rank;
+  display: grid;
+  place-items: center;
+  width: calc(64 * var(--u));
+  height: calc(64 * var(--u));
+  border-radius: 50%;
+  background: var(--rose-deep);
+  color: #fff;
+  font-size: calc(34 * var(--u));
+  font-weight: 800;
+}
+.scr-closest__name {
+  grid-area: name;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: calc(40 * var(--u));
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--ink-strong);
+}
+.scr-closest__km {
+  grid-area: km;
+  font-size: calc(30 * var(--u));
+  font-weight: 800;
+  color: var(--rose-deep);
+}
+
+/* ---------- Choice reveal ---------- */
+
+.scr-reveal-choice {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: calc(56 * var(--u)) calc(100 * var(--u)) calc(72 * var(--u));
+}
+.scr-prompt--reveal {
+  flex: none;
+  max-height: calc(250 * var(--u));
+  margin-top: calc(34 * var(--u));
+  font-size: calc(64 * var(--u) * var(--fit, 1));
+}
+.scr-results {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: calc(22 * var(--u));
+  margin-top: calc(40 * var(--u)) !important;
+}
+.scr-result {
+  display: grid;
+  grid-template-columns: auto calc(640 * var(--u)) 1fr calc(170 * var(--u));
+  align-items: center;
+  gap: calc(32 * var(--u));
+  padding: 0 calc(40 * var(--u));
+  border-radius: calc(30 * var(--u));
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  font-size: calc(44 * var(--u));
+  font-weight: 800;
+  opacity: 0.72;
+  animation: scr-rise 0.5s ease-out both;
+}
+.scr-result .scr-option__letter {
+  background: var(--tint);
+}
+.scr-result__text {
+  min-width: 0;
+  line-height: 1.1;
+}
+.scr-result__track {
+  height: calc(48 * var(--u));
+  border-radius: 999px;
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+.scr-result__fill {
+  display: block;
+  height: 100%;
+  min-width: calc(48 * var(--u));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tint-ink) 55%, white);
+  box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(255, 255, 255, 0.6);
+  transform-origin: left center;
+  animation: scr-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.scr-result__count {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--serif);
+  font-size: calc(64 * var(--u));
+  line-height: 0.95;
+  color: var(--ink-strong);
+}
+.scr-result__count small {
+  font-family: var(--font);
+  font-size: calc(26 * var(--u));
+  color: var(--muted);
+}
+.scr-result.scr-result--correct {
+  --tint: var(--sage);
+  --tint-ink: #3f6e51;
+  opacity: 1;
+  background: #f1f8f2;
+  box-shadow:
+    0 0 0 calc(5 * var(--u)) var(--sage-deep),
+    var(--shadow-md);
+}
+.scr-result--correct .scr-option__letter {
+  background: var(--sage-deep);
+  color: #fff;
+}
+.scr-result--correct .scr-result__fill {
+  background: var(--sage-deep);
+}

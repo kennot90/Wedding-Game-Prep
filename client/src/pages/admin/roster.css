@@ -1,0 +1,194 @@
+/* /admin players table. */
+
+.admin-roster__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-roster__search {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.admin-roster__empty {
+  padding: 20px 4px;
+}
+
+.admin-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.admin-table th {
+  padding: 6px 6px;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-table td {
+  padding: 4px 6px;
+  height: 56px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-table__rank {
+  width: 28px;
+  color: var(--muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-table__num {
+  width: 60px;
+  text-align: right !important;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-table__tick {
+  width: 34px;
+  text-align: center !important;
+}
+
+.admin-table th:last-child,
+.admin-table__action {
+  width: 84px;
+  text-align: right;
+}
+
+.admin-table__action .admin-btn {
+  padding: 0 12px;
+}
+
+/* Phones: language badge under the name, so the name keeps the width. */
+.admin-guest {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 2px;
+  min-width: 0;
+}
+
+.admin-guest .admin-lang {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.admin-guest__name {
+  min-width: 0;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.is-offline .admin-guest__name {
+  color: var(--muted);
+}
+
+.admin-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d6ccd3;
+}
+
+.admin-dot.is-on {
+  background: var(--sage-deep);
+}
+
+.admin-lang {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.admin-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.admin-tick.is-yes {
+  background: var(--sage-deep);
+  box-shadow: none;
+  color: #fff;
+}
+
+.admin-wide {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .admin-table__rank {
+    width: 40px;
+  }
+
+  .admin-table__num {
+    width: 88px;
+  }
+
+  .admin-table__tick {
+    width: 116px;
+  }
+
+  .admin-table th:last-child,
+  .admin-table__action {
+    width: 108px;
+  }
+
+  .admin-guest {
+    display: flex;
+  }
+
+  .admin-wide {
+    display: inline;
+  }
+
+  .admin-narrow {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .admin-roster__scroll {
+    max-height: calc(100dvh - 240px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .admin-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+  }
+}

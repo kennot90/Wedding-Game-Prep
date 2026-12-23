@@ -1,0 +1,243 @@
+/* Big screen: headings shared by the leaderboard and podium, and the podium. */
+
+/* ---------- Leaderboard and podium headings ---------- */
+
+.scr-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.scr-heading__title {
+  justify-content: center;
+  font-family: var(--serif);
+  font-size: calc(104 * var(--u));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-strong);
+}
+.scr-heading__title .bi__zh {
+  font-family: var(--serif-zh);
+  font-size: calc(60 * var(--u));
+  color: var(--rose-deep);
+}
+.scr-heading__title .bi__zh::before {
+  color: var(--rose);
+}
+.scr-heading .scr-flourish {
+  margin-top: calc(18 * var(--u));
+}
+.scr-heading__sub {
+  justify-content: center;
+  margin-top: calc(14 * var(--u));
+  font-size: calc(34 * var(--u));
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* ---------- Podium ---------- */
+
+/* Five stands, left to right 4, 2, 1, 3, 5 (see podiumStands). 1st is widest and tallest; 4th and 5th are
+   narrower outer steps in softer pastels, so the top three still read as the medal podium. */
+.scr-podium {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: calc(48 * var(--u)) calc(72 * var(--u)) 0;
+}
+.scr-podium__stands {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 0.86fr 1fr 1.22fr 1fr 0.86fr;
+  align-items: end;
+  gap: calc(26 * var(--u));
+}
+.scr-stand {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+.scr-stand__who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: calc(190 * var(--u));
+  padding-bottom: calc(24 * var(--u));
+  text-align: center;
+}
+.scr-stand__name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  font-size: calc(58 * var(--u));
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--ink-strong);
+  animation: scr-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.scr-stand__score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(10 * var(--u));
+  margin-top: calc(8 * var(--u));
+  font-size: calc(40 * var(--u));
+  font-weight: 800;
+  color: var(--rose-deep);
+  animation: scr-rise 0.6s ease-out 0.3s both;
+}
+.scr-stand__score .bi {
+  font-size: calc(30 * var(--u));
+  color: var(--muted);
+}
+.scr-stand__mystery {
+  display: grid;
+  place-items: center;
+  width: calc(110 * var(--u));
+  height: calc(110 * var(--u));
+  border-radius: 50%;
+  border: calc(4 * var(--u)) dashed var(--line);
+  font-family: var(--serif);
+  font-size: calc(68 * var(--u));
+  font-weight: 700;
+  color: var(--muted);
+  animation: scr-float 3s ease-in-out infinite;
+}
+.scr-stand__coming {
+  align-items: center;
+  margin-top: calc(14 * var(--u));
+  font-size: calc(32 * var(--u));
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.scr-stand__empty {
+  font-size: calc(64 * var(--u));
+  font-weight: 700;
+  color: var(--line);
+}
+.scr-stand__block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: calc(18 * var(--u));
+  border-radius: calc(32 * var(--u)) calc(32 * var(--u)) 0 0;
+  background: linear-gradient(180deg, var(--top), var(--bottom));
+  box-shadow: inset 0 calc(6 * var(--u)) 0 rgba(255, 255, 255, 0.6);
+  color: var(--ink);
+  opacity: 0.45;
+  transition: opacity 0.6s ease;
+}
+.scr-stand--shown .scr-stand__block {
+  opacity: 1;
+}
+.scr-stand__place {
+  font-family: var(--serif);
+  font-size: calc(var(--numeral, 112) * var(--u));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--place-ink);
+}
+.scr-stand__label {
+  align-items: center;
+  margin-top: calc(6 * var(--u));
+  font-size: calc(var(--label, 32) * var(--u));
+  font-weight: 800;
+  color: var(--place-ink);
+}
+.scr-stand__label .bi__zh {
+  color: var(--place-ink);
+  opacity: 0.8;
+}
+.scr-stand--1 {
+  --top: #fdf1c9;
+  --bottom: #f0d58f;
+  --place-ink: #7a5a12;
+  --numeral: 136;
+  --label: 36;
+}
+.scr-stand--1 .scr-stand__block {
+  height: calc(500 * var(--u));
+}
+.scr-stand--1 .scr-stand__name {
+  font-size: calc(72 * var(--u));
+}
+.scr-stand--1 .scr-stand__score {
+  font-size: calc(46 * var(--u));
+}
+.scr-stand--2 {
+  --top: #f4f1f8;
+  --bottom: #d8d1e6;
+  --place-ink: #5b536a;
+}
+.scr-stand--2 .scr-stand__block {
+  height: calc(405 * var(--u));
+}
+.scr-stand--3 {
+  --top: #fcebe4;
+  --bottom: #efc6b5;
+  --place-ink: #84513c;
+}
+.scr-stand--3 .scr-stand__block {
+  height: calc(350 * var(--u));
+}
+/* 4th and 5th: prize winners off the medal podium. Paler steps, smaller figures. */
+.scr-stand--4,
+.scr-stand--5 {
+  --numeral: 92;
+  --label: 30;
+}
+.scr-stand--4 {
+  --top: #fdf4f6;
+  --bottom: #f1dbe2;
+  --place-ink: #8f5568;
+}
+.scr-stand--4 .scr-stand__block {
+  height: calc(295 * var(--u));
+}
+.scr-stand--5 {
+  --top: #f3f8fb;
+  --bottom: #d9e8f2;
+  --place-ink: #4b6a80;
+}
+.scr-stand--5 .scr-stand__block {
+  height: calc(255 * var(--u));
+}
+.scr-stand--4 .scr-stand__name,
+.scr-stand--5 .scr-stand__name {
+  font-size: calc(48 * var(--u));
+}
+.scr-stand--4 .scr-stand__score,
+.scr-stand--5 .scr-stand__score {
+  font-size: calc(36 * var(--u));
+}
+.scr-stand--1.scr-stand--shown .scr-stand__block {
+  box-shadow:
+    inset 0 calc(6 * var(--u)) 0 rgba(255, 255, 255, 0.6),
+    0 0 calc(80 * var(--u)) rgba(233, 196, 122, 0.55);
+}
+
+.scr-petals {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.scr-petal {
+  position: absolute;
+  top: calc(-40 * var(--u));
+  width: calc(22 * var(--u));
+  height: calc(30 * var(--u));
+  border-radius: 80% 0 80% 0;
+  opacity: 0.9;
+  box-shadow: 0 1px 2px rgba(61, 51, 64, 0.08);
+  animation: scr-fall linear infinite;
+}

@@ -1,0 +1,25 @@
+{
+  "name": "wedding-prep",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,client -c magenta,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "NODE_ENV=production npm run start -w server",
+    "test": "vitest run",
+    "typecheck": "tsc -p client --noEmit && tsc -p server --noEmit",
+    "format": "prettier --write .",
+    "check": "prettier --check . && npm run typecheck && vitest run"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "playwright": "^1.49.1",
+    "prettier": "^3.3.3",
+    "vitest": "^2.1.8"
+  }
+}

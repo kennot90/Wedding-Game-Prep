@@ -1,0 +1,182 @@
+/* Big screen: reveal map markers (guest dots, numbered best guesses, the answer pin and its card).
+   The map library positions each marker root with transform, so animation lives on children.
+   Markers stay hidden until maps/revealOverlay.ts adds .scr-go at their moment. Google only puts a
+   marker in the page once it scrolls into view, so a CSS delay would restart late. */
+
+.scr-mk {
+  --dot: calc(24 * var(--u));
+  width: var(--dot);
+  height: var(--dot);
+}
+.scr-mk__drop {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+.scr-go > .scr-mk__drop {
+  visibility: visible;
+  animation: scr-drop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.scr-dot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--c);
+  border: calc(3 * var(--u)) solid #fff;
+  box-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(61, 51, 64, 0.35);
+}
+
+/* Numbered best guesses. The size must match BADGE_SIZE in maps/screenMap.ts. */
+.scr-mk--top {
+  --dot: calc(56 * var(--u));
+  z-index: 2;
+}
+.scr-mk--top .scr-dot {
+  display: grid;
+  place-items: center;
+  border-width: calc(4 * var(--u));
+  background: var(--rose-deep);
+  color: #fff;
+  font-size: calc(30 * var(--u));
+  font-weight: 800;
+}
+/* A badge nudged off a crowded spot points back to where the guest actually pinned. The offset
+   (--bx, --by) is set per view by maps/revealOverlay.ts and eases when the view widens. */
+.scr-mk--top .scr-dot {
+  translate: var(--bx, 0) var(--by, 0);
+  transition: translate 0.5s ease;
+}
+.scr-mk__leader {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: none;
+  width: var(--len, 0);
+  height: calc(4 * var(--u));
+  margin-top: calc(-2 * var(--u));
+  border-radius: 999px;
+  background: var(--rose-deep);
+  rotate: var(--angle, 0);
+  transform-origin: 0 50%;
+  transition:
+    width 0.5s ease,
+    rotate 0.5s ease;
+}
+.scr-mk--nudged > .scr-mk__leader,
+.scr-mk--nudged > .scr-mk__spot {
+  display: block;
+}
+.scr-mk__spot {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* The true spot of a numbered guess whose badge was moved aside. Larger than a plain guess and on
+     top of them, so no plain dot ever looks closer to the answer than a numbered one. */
+  z-index: 1;
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--rose-deep);
+  border: calc(4 * var(--u)) solid #fff;
+  box-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(61, 51, 64, 0.35);
+}
+
+.scr-answer {
+  z-index: 20;
+}
+.scr-answer--moved .scr-tag {
+  transition:
+    left 0.5s ease,
+    top 0.5s ease;
+}
+.scr-answer__pin {
+  transform-origin: 0 0;
+  visibility: hidden;
+}
+.scr-go .scr-answer__pin {
+  visibility: visible;
+}
+.scr-go .scr-answer__pin .pin {
+  animation: scr-drop-pin 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Positioned by screenMap.ts, clear of the numbered badges. Wraps a long place name instead of
+   growing into a banner. */
+.scr-tag {
+  position: absolute;
+  width: max-content;
+  max-width: calc(620 * var(--u));
+  font-family: var(--font);
+  pointer-events: none;
+}
+.scr-tag__card {
+  padding: calc(16 * var(--u)) calc(30 * var(--u));
+  border-radius: calc(22 * var(--u));
+  background: var(--sage);
+  border: calc(3 * var(--u)) solid var(--sage-deep);
+  box-shadow: 0 calc(6 * var(--u)) calc(20 * var(--u)) rgba(61, 51, 64, 0.2);
+  visibility: hidden;
+}
+.scr-go .scr-tag__card {
+  visibility: visible;
+  animation: scr-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both;
+}
+.scr-tag__kicker {
+  font-size: calc(24 * var(--u));
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #3f6e51;
+}
+.scr-tag__title {
+  font-size: calc(46 * var(--u));
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--ink-strong);
+}
+.scr-tag__detail {
+  margin-top: calc(2 * var(--u));
+  font-size: calc(38 * var(--u));
+  font-weight: 700;
+  line-height: 1.25;
+  color: #3f6e51;
+}
+
+/* Google stands a marker's content on its point; this centres a dot on it instead. */
+.scr-gm-centre {
+  translate: 0 50%;
+}
+
+/* Scale bar, bottom left, readable from the back of the hall. */
+.scr-scale {
+  position: absolute;
+  left: calc(40 * var(--u));
+  bottom: calc(40 * var(--u));
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(6 * var(--u));
+  padding: calc(12 * var(--u)) calc(20 * var(--u)) calc(16 * var(--u));
+  border-radius: calc(18 * var(--u));
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+.scr-scale__label {
+  font-size: calc(30 * var(--u));
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink-strong);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.scr-scale__bar {
+  height: calc(12 * var(--u));
+  border: calc(3 * var(--u)) solid var(--ink-strong);
+  border-top: none;
+  background: linear-gradient(var(--ink-strong), var(--ink-strong)) bottom / 100% calc(5 * var(--u)) no-repeat;
+}

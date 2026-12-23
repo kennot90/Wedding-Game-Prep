@@ -1,0 +1,10 @@
+{
+  "title": { "en": "Wedding celebration", "zh": "婚礼庆典" },
+  "names": "Alex & Sam",
+  "date": { "en": "Saturday 12 June 2027", "zh": "2027年6月12日 星期六" },
+  "venue": { "en": "The Garden Pavilion", "zh": "花园凉亭" },
+  "albums": {
+    "01-places": { "title": { "en": "Places we love", "zh": "我们爱的地方" }, "perPage": 3 },
+    "02-city-lights": { "title": { "en": "City lights", "zh": "城市灯火" }, "perPage": 2 }
+  }
+}

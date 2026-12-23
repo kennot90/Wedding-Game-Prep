@@ -1,0 +1,215 @@
+/* Big screen: lobby (QR code, how to play, joined guests). */
+
+/* ---------- Lobby ---------- */
+
+.scr-lobby {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr calc(660 * var(--u));
+  gap: calc(90 * var(--u));
+  padding: calc(84 * var(--u)) calc(100 * var(--u)) calc(76 * var(--u));
+}
+
+.scr-lobby__story {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.scr-steps {
+  margin-top: calc(40 * var(--u)) !important;
+  display: grid;
+  gap: calc(10 * var(--u));
+  counter-reset: step;
+}
+.scr-steps li {
+  display: flex;
+  align-items: center;
+  gap: calc(26 * var(--u));
+  counter-increment: step;
+  font-size: calc(36 * var(--u));
+  font-weight: 700;
+  line-height: 1.2;
+}
+.scr-steps li::before {
+  content: counter(step);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(64 * var(--u));
+  height: calc(64 * var(--u));
+  border-radius: 50%;
+  background: var(--blush);
+  color: var(--rose-deep);
+  font-family: var(--serif);
+  font-size: calc(40 * var(--u));
+}
+.scr-steps .bi__zh {
+  font-size: calc(28 * var(--u));
+  font-weight: 600;
+}
+
+.scr-guests {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: calc(28 * var(--u));
+}
+.scr-guests__count {
+  display: flex;
+  align-items: center;
+  gap: calc(24 * var(--u));
+  font-size: calc(34 * var(--u));
+  font-weight: 800;
+  color: var(--rose-deep);
+}
+.scr-guests__count .bi__zh {
+  color: var(--rose-deep);
+  opacity: 0.8;
+}
+.scr-guests__number {
+  font-family: var(--serif);
+  font-size: calc(96 * var(--u));
+  line-height: 1;
+  color: var(--ink-strong);
+}
+
+/* Sizes follow --bubble (design px, from bubbleFontSize in logic.ts). The height, padding and gap
+   multiples must match BUBBLE in logic.ts. The cloud takes whatever height the column has left. */
+.scr-cloud {
+  --bubble: 30;
+  --f: calc(var(--bubble) * var(--u));
+  flex: 1;
+  min-height: 0;
+  margin-top: calc(18 * var(--u)) !important;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: calc(0.4 * var(--f));
+  /* Room for the float animation and the chip shadows. */
+  padding: calc(8 * var(--u)) calc(6 * var(--u)) calc(4 * var(--u)) !important;
+  overflow: hidden;
+}
+.scr-cloud__name {
+  height: calc(1.7 * var(--f));
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 calc(0.75 * var(--f));
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  font-size: var(--f);
+  font-weight: 800;
+  color: var(--ink-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation:
+    scr-bubble-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    scr-float 6.3s ease-in-out infinite;
+}
+.scr-cloud__name--0 {
+  background: var(--blush);
+}
+.scr-cloud__name--1 {
+  background: var(--lavender);
+}
+.scr-cloud__name--2 {
+  background: var(--sky);
+}
+.scr-cloud__name--3 {
+  background: var(--butter);
+}
+.scr-cloud__name--4 {
+  background: var(--sage);
+}
+@keyframes scr-bubble-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Many guests: a smaller title and no steps, so the cloud gets the column. */
+.scr-lobby--crowded .scr-title__en {
+  font-size: calc(100 * var(--u));
+}
+.scr-lobby--crowded .scr-title__zh {
+  margin-top: calc(8 * var(--u));
+  font-size: calc(44 * var(--u));
+}
+.scr-lobby--crowded .scr-flourish {
+  margin-top: calc(12 * var(--u));
+}
+.scr-join {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(48 * var(--u)) calc(48 * var(--u)) calc(44 * var(--u));
+  border-radius: calc(44 * var(--u));
+  background: var(--surface);
+  box-shadow:
+    0 calc(20 * var(--u)) calc(60 * var(--u)) rgba(61, 51, 64, 0.12),
+    0 0 0 calc(10 * var(--u)) rgba(255, 255, 255, 0.55);
+  text-align: center;
+}
+.scr-join__head {
+  font-size: calc(44 * var(--u));
+  font-weight: 800;
+  color: var(--ink-strong);
+}
+.scr-join__qr {
+  width: calc(500 * var(--u));
+  height: calc(500 * var(--u));
+  margin: calc(18 * var(--u)) 0 calc(14 * var(--u));
+}
+.scr-join__qr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.scr-join__or {
+  font-size: calc(28 * var(--u));
+  font-weight: 600;
+  color: var(--muted);
+}
+.scr-join__url {
+  margin-top: calc(4 * var(--u)) !important;
+  font-size: calc(44 * var(--u));
+  font-weight: 800;
+  color: var(--ink-strong);
+  word-break: break-all;
+}
+.scr-join__room {
+  margin-top: calc(26 * var(--u));
+  padding-top: calc(22 * var(--u));
+  border-top: 2px dashed var(--line);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(28 * var(--u));
+  font-size: calc(32 * var(--u));
+  font-weight: 700;
+  color: var(--muted);
+  text-align: left;
+}
+.scr-join__code {
+  font-family: var(--serif);
+  font-size: calc(110 * var(--u));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  color: var(--rose-deep);
+}

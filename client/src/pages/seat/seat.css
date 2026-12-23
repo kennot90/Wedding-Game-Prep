@@ -1,0 +1,250 @@
+/* /seat: the guests' "find my seat" page. Phone first; the page scrolls inside .seat because the root does not. */
+
+.seat {
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  background: radial-gradient(90% 40% at 0% 0%, rgba(247, 223, 227, 0.6), transparent 60%),
+    radial-gradient(90% 40% at 100% 100%, rgba(228, 220, 243, 0.5), transparent 60%), var(--bg);
+  color: var(--ink);
+}
+
+.seat__card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.seat__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.seat__title {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 800;
+}
+
+.seat__lang {
+  flex: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--rose-deep);
+  font: inherit;
+  font-weight: 800;
+}
+
+.seat__lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-body);
+}
+
+.seat__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.seat__form {
+  display: flex;
+  gap: 8px;
+}
+
+.seat__input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-input);
+  outline: none;
+}
+
+.seat__input:focus {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 4px rgba(214, 138, 158, 0.18);
+}
+
+.seat__find {
+  flex: none;
+  min-height: var(--tap);
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--rose);
+  color: #fff;
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: 800;
+}
+
+.seat__note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--text-body);
+}
+
+.seat__note--warn {
+  background: var(--butter);
+  color: #6f5716;
+}
+
+.seat__answer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.seat__subtitle {
+  margin: 0;
+  font-size: var(--text-lead);
+  font-weight: 800;
+}
+
+.seat__matches {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seat__match {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+.seat__match[aria-pressed='true'] {
+  border-color: var(--rose);
+  background: #fffafb;
+}
+
+.seat__name {
+  font-size: var(--text-lead);
+  font-weight: 800;
+}
+
+.seat__where {
+  font-size: var(--text-md);
+  color: var(--rose-deep);
+}
+
+.seat__where--none {
+  color: var(--muted);
+}
+
+.seat__room {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seat-room {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.seat-room__floor {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 0.5;
+}
+
+.seat-room__fixture {
+  fill: var(--lavender);
+}
+
+.seat-room__label {
+  font-size: 3.4px;
+  font-weight: 800;
+  fill: var(--ink);
+}
+
+.seat-room__table {
+  fill: var(--surface-soft);
+  stroke: var(--line);
+  stroke-width: 0.5;
+}
+
+.seat-room__name {
+  font-size: 3.4px;
+  font-weight: 800;
+  fill: var(--muted);
+}
+
+.seat-room__mine .seat-room__table {
+  fill: var(--rose);
+  stroke: var(--rose-deep);
+}
+
+.seat-room__mine .seat-room__name {
+  fill: #fff;
+}
+
+.seat-room__pulse {
+  fill: none;
+  stroke: var(--rose);
+  stroke-width: 0.8;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seat-pulse 1.6s ease-out infinite;
+}
+
+@keyframes seat-pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seat-room__pulse {
+    animation: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .seat {
+    padding-top: 48px;
+  }
+}

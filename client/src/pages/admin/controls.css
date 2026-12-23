@@ -1,0 +1,155 @@
+/* /admin next-step card, the phone dock and the confirmation dialog. */
+
+.admin-controls {
+  border-color: #ecd3da;
+  box-shadow: var(--shadow-md);
+}
+
+.admin-paused {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--butter);
+  color: #7d6118;
+  font-weight: 800;
+}
+
+.admin-paused::before {
+  content: '';
+  width: 11px;
+  height: 12px;
+  box-shadow:
+    inset 4px 0 0 #7d6118,
+    inset -4px 0 0 #7d6118;
+}
+
+/* On phones the dock (primary + timer button + feedback) is pinned to the bottom of the screen,
+   so the next action is always under the host's thumb however far they scroll the roster. */
+.admin-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.97);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 18px rgba(61, 51, 64, 0.08);
+}
+
+.admin-dock__buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.admin-dock__buttons > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.admin-dock__buttons > .admin-btn--primary,
+.admin-dock__buttons > .admin-done {
+  flex-grow: 1.7;
+}
+
+.admin-done {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  background: var(--sage);
+  color: var(--admin-ok-ink);
+  font-weight: 800;
+  text-align: center;
+}
+
+.admin-hint {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.admin-secondary {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.admin-secondary__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ---------- Dialog ---------- */
+
+.admin-dialog {
+  width: min(460px, calc(100% - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 20px 60px rgba(61, 51, 64, 0.3);
+}
+
+.admin-dialog::backdrop {
+  background: rgba(61, 51, 64, 0.45);
+}
+
+.admin-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+}
+
+.admin-dialog__body h2 {
+  font-size: var(--text-title);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.admin-dialog__body p {
+  color: var(--muted);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.admin-dialog__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.admin-dialog__actions > * {
+  flex: 1;
+  min-height: 56px;
+}
+
+@media (min-width: 768px) {
+  .admin-dock {
+    position: static;
+    padding: 0;
+    margin-bottom: 12px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .admin-dock .admin-alert {
+    order: 1;
+  }
+
+  .admin-done {
+    min-height: 76px;
+  }
+}

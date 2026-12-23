@@ -1,0 +1,156 @@
+# Wedding Prep configuration and development
+
+[Play a practice game](../README.md) · [Put the game online](HOSTING.md)
+
+## Your event
+
+Quiz and slideshow files live in `content/`. The seating plan lives in `data/seating.json`. Keep personal photos in a new album folder. The two sample album folders are tracked in Git.
+
+### Event details: `content/event.json`
+
+Copy `content/event.example.json` to `content/event.json` and edit it. Until you do, the example (for "Alex & Sam")
+is used. Every field is optional. Text is either a plain string or `{ "en": "...", "zh": "..." }`; a missing Chinese
+version shows the English one.
+
+```json
+{
+  "title": { "en": "Wedding celebration", "zh": "婚礼庆典" },
+  "names": "Alex & Sam",
+  "date": { "en": "Saturday 12 June 2027", "zh": "2027年6月12日 星期六" },
+  "venue": "The Garden Pavilion",
+  "albums": {
+    "01-places": { "title": { "en": "Places we love", "zh": "我们爱的地方" }, "perPage": 3 },
+    "02-city-lights": { "title": "City lights", "perPage": 2 }
+  }
+}
+```
+
+The server checks the file when it starts and stops with the field name if something is wrong. Restart the server
+after changing it.
+
+### Slideshow albums: `content/slideshow/`
+
+Each folder in `content/slideshow/` is an album, shown in folder-name order, with its photos in file-name order
+(`IMG_2` before `IMG_10`). Number the folders to set the order: `01-trips`, `02-family`. An album's title comes from
+`albums` in `event.json`, or else from its folder name without the number (`02-city-lights` becomes "City lights").
+`perPage` (1 to 3, default 3) sets how many polaroids lie on screen at once: fewer means larger.
+
+Photos can be JPEG, PNG or WebP. HEIC (the iPhone default) is not supported, so export those as JPEG first. The
+server turns each photo upright, shrinks it to at most 1920 px, saves it as WebP without any metadata in
+`DATA_DIR/slideshow/` and serves only that copy. Photos added while the server runs show the next time the big
+screen is reloaded. Photo breaks during the game show the same photos full screen.
+
+The two sample albums (`01-places`, `02-city-lights`) are drawn by `scripts/make-sample-photos.ts`. Delete them when
+you add your own.
+
+### The quiz: `content/quiz.json`
+
+The easiest way is the quiz editor in `/admin` (it can only change the quiz while the game is in the lobby). It saves
+`content/quiz.json` and puts uploaded clue photos in `content/media/`. Without a `quiz.json` the sample quiz is used.
+
+By hand, the file follows the zod schema in `shared/quiz.ts`, which is the source of truth:
+
+```json
+{
+  "id": "our-quiz",
+  "title": { "en": "Our Story", "zh": "我们的故事" },
+  "questions": [
+    {
+      "id": "practice",
+      "kind": "map",
+      "practice": true,
+      "prompt": { "en": "Practice: drop a pin on the Eiffel Tower", "zh": "练习：在埃菲尔铁塔上放一个图钉" },
+      "timeLimitSec": 30,
+      "answer": { "lat": 48.8584, "lng": 2.2945 },
+      "answerLabel": { "en": "Eiffel Tower", "zh": "埃菲尔铁塔" },
+      "view": { "center": { "lat": 48.86, "lng": 2.34 }, "zoom": 11 },
+      "fullRadiusKm": 0.3,
+      "falloffKm": 3
+    },
+    {
+      "id": "first-date",
+      "kind": "choice",
+      "prompt": { "en": "Where was our first date?", "zh": "我们第一次约会在哪里？" },
+      "timeLimitSec": 20,
+      "options": [
+        { "en": "A cinema", "zh": "电影院" },
+        { "en": "A food market", "zh": "美食市场" }
+      ],
+      "correctIndex": 1,
+      "media": { "type": "image", "src": "/media/quiz/first-date.webp" }
+    }
+  ]
+}
+```
+
+- Practice rounds come first and never score. `maxPoints` defaults to 1000 (use 2000 for a double-points finale).
+- Map rounds score full accuracy within `fullRadiusKm` of the answer, then fall off by a factor of e every
+  `falloffKm`. `view` is where the guest's map starts.
+- Clue media live in `content/media/` and are referenced as `/media/quiz/<file>`. They are only served once their
+  question has started, so nobody can peek.
+- `npx tsx scripts/prepare-photos.ts` turns originals in `content/photos/` into web-sized copies in `content/media/`
+  with all metadata removed, and lists each photo's GPS position so you can copy it into the answer.
+
+## Configuration
+
+Environment variables, read from the shell or from a `.env` file at the repo root (see `deploy/env.example`):
+
+| Variable              | Default                 | What it does                                                                         |
+| --------------------- | ----------------------- | ------------------------------------------------------------------------------------ |
+| `PUBLIC_URL`          | `http://localhost:5173` | The address guests open. The QR code points to `<PUBLIC_URL>/play?room=<ROOM_CODE>`. |
+| `ADMIN_PASSWORD`      | `wedding`               | Password for `/admin`. **Change it** for a real event.                               |
+| `ROOM_CODE`           | `1234`                  | The room guests join.                                                                |
+| `PORT`                | `3001`                  | The server's port.                                                                   |
+| `CONTENT_DIR`         | `./content`             | Quiz, clue media, `event.json`, slideshow albums.                                    |
+| `DATA_DIR`            | `./data`                | Game state (so a restart resumes the game) and the slideshow copies.                 |
+| `GOOGLE_MAPS_API_KEY` | _(empty)_               | Optional. Without it the game uses OpenStreetMap, which needs no key.                |
+| `GOOGLE_MAP_ID`       | `DEMO_MAP_ID`           | Optional Google map style ID, used with the key.                                     |
+
+The Google key is sent to browsers by design, so restrict it to your own web address in the Google Cloud console.
+
+## Run from source
+
+Use Node.js 22. Run `npm ci`, then `npm run dev`. Open [the host page](http://localhost:5173/admin). The development password is `wedding`. The development server listens on port 3001 and Vite on port 5173. Stop Docker before running a second server against the same files.
+
+## Running tests
+
+```sh
+npm run check     # Prettier check, type checks for client and server, and every unit and integration test
+npm test          # just the tests (Vitest)
+npm run format    # format everything with Prettier
+```
+
+Two browser suites drive the real app with Playwright (run `npx playwright install webkit chromium` once):
+
+- `node scripts/phone-e2e.mjs` builds the client, starts a private server on port 3111 with the quiz in `content/`,
+  and plays every round on 17 simulated phones and a laptop (iPhone and Android sizes, English and Chinese, one with
+  forced dark mode). It checks that every screen fits without scrolling or cut-off text and that every tap reaches
+  the server, and exits 0 only when all pass. See [docs/PHONE-E2E.md](PHONE-E2E.md).
+- `node scripts/e2e-browser.mjs` plays a short game against a running `npm run dev`, with a refresh mid-question,
+  and fails if any frame leaks an answer.
+
+`npx tsx scripts/loadtest.ts http://localhost:3001 100` plays a full game with 100 simulated guests against a running
+server and reports how long guests wait after each host action.
+
+Pages render from sample data in development with `?fixture=<stage>`, for example
+<http://localhost:5173/screen?fixture=welcome> (stages are listed in `client/src/live/fixtures.ts`).
+
+## How it is built
+
+npm workspaces: `client/` (Vite, React, MapLibre) and `server/` (Express, Socket.IO, run with tsx), plus `shared/`,
+which both import.
+
+- `shared/quiz.ts`, `shared/protocol.ts` and `shared/event.ts` are the data contracts, as zod schemas. Everything
+  from outside (quiz files, socket messages, map search results, `event.json`) is parsed at the boundary.
+- `shared/scoring.ts` holds the pure scoring rule. `server/src/game/` holds the live game as pure state transitions
+  plus the socket layer. `server/src/quiz-editor/` and `server/src/slideshow/` hold the editor and the albums.
+- `client/src/maps/provider.ts` is the only way game code reaches a map, so Google and OpenStreetMap are swappable.
+- UI strings live in `shared/i18n.ts` and each page's `strings.ts`, in English and Chinese. The compiler rejects a
+  missing translation.
+
+See [docs/BRIEF.md](BRIEF.md) for the design decisions and [CLAUDE.md](../CLAUDE.md) for the code rules.
+
+## Licence
+
+MIT. See [LICENSE](../LICENSE). The sample illustrations in `content/slideshow/` are generated by
+`scripts/make-sample-photos.ts` and are covered by the same licence.

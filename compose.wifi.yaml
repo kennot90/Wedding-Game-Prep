@@ -1,0 +1,19 @@
+name: wedding-prep-local
+services:
+  app:
+    build: .
+    ports:
+      - '${LAN_IP:?Set LAN_IP in wifi.env}:3090:3001'
+    environment:
+      PORT: '3001'
+      PUBLIC_URL: http://${LAN_IP:?Set LAN_IP in wifi.env}:3090
+      ADMIN_PASSWORD: ${HOST_PASSWORD:?Choose a private HOST_PASSWORD in wifi.env}
+      ROOM_CODE: '1234'
+    volumes:
+      - ./content:/app/content
+      - ./data:/app/data
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3001/healthz').then(r=>process.exit(r.ok?0:1))"]
+      interval: 4s
+      timeout: 3s
+      retries: 10

@@ -1,0 +1,22 @@
+node_modules
+dist
+.env.local
+.DS_Store
+data/
+*.tsbuildinfo
+e2e-screenshots/
+.env
+# The host's own content stays out of git: the quiz, its photos and their GPS list, the event file, and every
+# slideshow album except the two committed samples.
+content/photos/
+content/media/
+content/photo-locations.json
+content/quiz.json
+content/event.json
+content/slideshow/*
+!content/slideshow/01-places/
+!content/slideshow/02-city-lights/
+
+wifi.env
+*.tar.gz
+*.zip

@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Our wedding quiz</title>
+    <style>
+      :root {
+        --ink: #302d2a;
+        --muted: #74645e;
+        --wine: #922e45;
+        --rule: #e2d6c8;
+        --paper: #fffcf5;
+        --leaf: #195747;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: #f5eee4;
+        font:
+          17px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+      }
+      main {
+        width: min(900px, 94%);
+        margin: auto;
+        padding: 22px 0 34px;
+      }
+      nav,
+      .bar,
+      .actions,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      nav {
+        margin: 0 2px 20px;
+      }
+      b.brand,
+      .eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: var(--wine);
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        transition: background-color 0.15s;
+        border-radius: 12px;
+        border: 1px solid #c7b6a6;
+        background: transparent;
+        padding: 11px 18px;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+      button:hover:enabled {
+        background: #f0e3d4;
+      }
+      .primary {
+        background: var(--wine);
+        color: white;
+        border-color: var(--wine);
+      }
+      .primary:hover:enabled {
+        background: #762039;
+      }
+      .text {
+        color: var(--wine);
+        padding: 7px 0;
+        border: 0;
+        border-radius: 0;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      button.text:hover:enabled {
+        background: transparent;
+        color: #421720;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #127e84;
+        outline-offset: 4px;
+      }
+      .sheet {
+        border: 1px solid #decfbd;
+        border-radius: 22px;
+        background: var(--paper);
+        box-shadow: 0 12px 38px #69462d09;
+        padding: clamp(20px, 4.5vw, 54px);
+        text-align: center;
+        overflow-wrap: anywhere;
+      }
+      h1,
+      h2,
+      .names {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: 400;
+        letter-spacing: -0.032em;
+        line-height: 1.1;
+      }
+      h1 {
+        font-size: clamp(36px, 5.3vw, 58px);
+        margin: 15px auto 24px;
+        max-width: 22ch;
+        text-wrap: balance;
+      }
+      .names {
+        font-size: clamp(24px, 3vw, 32px);
+        color: var(--wine);
+        font-style: italic;
+        margin: 6px 0 22px;
+      }
+      .emblem {
+        display: block;
+        width: 95px;
+        height: 56px;
+        margin: 0 auto 4px;
+        color: var(--wine);
+      }
+      .choices {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 24px auto;
+      }
+      .answer {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px 18px;
+        background: white;
+        border-color: var(--rule);
+        font-size: clamp(17px, 2vw, 21px);
+        font-weight: 500;
+        text-align: left;
+        min-height: 78px;
+        min-width: 0;
+      }
+      .letter {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        color: var(--wine);
+        font-weight: 600;
+        font-size: 16px;
+        background: #f7e9e6;
+      }
+      .answer:disabled {
+        opacity: 1;
+        cursor: default;
+      }
+      .answer.right {
+        background: #e5f2e9;
+        border-color: var(--leaf);
+        color: var(--leaf);
+      }
+      .right .letter {
+        background: var(--leaf);
+        color: white;
+      }
+      .answer.missed {
+        border-color: var(--wine);
+        background: #fbefef;
+      }
+      .answer.missed .letter {
+        background: var(--wine);
+        color: white;
+      }
+      p {
+        margin: 8px 0 14px;
+      }
+      .hint,
+      footer,
+      summary {
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .notice {
+        margin: 0 auto 18px;
+        max-width: 55ch;
+      }
+      .actions {
+        justify-content: center;
+        margin-top: 22px;
+      }
+      footer {
+        padding: 18px 8px 0;
+      }
+      footer p {
+        max-width: 70ch;
+      }
+      details {
+        border-top: 1px solid #dacbbb;
+        margin-top: 18px;
+        padding-top: 14px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .editor {
+        text-align: left;
+      }
+      .editor h1 {
+        margin: 0 0 6px;
+        font-size: 42px;
+      }
+      .editor h2 {
+        font-size: 28px;
+        margin: 0;
+      }
+      input[type='text'] {
+        font-size: 17px;
+        background: white;
+        border: 1px solid #c5b7ab;
+        border-radius: 9px;
+        padding: 11px 12px;
+        width: 100%;
+        min-width: 0;
+        margin-top: 5px;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        font-size: 15px;
+      }
+      fieldset {
+        margin: 24px 0;
+        padding: 20px 0 0;
+        border: 0;
+        border-top: 1px solid var(--rule);
+        min-width: 0;
+      }
+      .option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 8px;
+      }
+      .option input {
+        margin: 0;
+      }
+      input[type='radio'] {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        accent-color: var(--leaf);
+      }
+      .sticky {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        background: #fffcf5f5;
+        border-top: 1px solid var(--rule);
+        padding: 15px 0;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .editor.sheet {
+        overflow: visible;
+        padding-bottom: 8px;
+      }
+      .editor .row {
+        margin: 0 0 12px;
+      }
+      body.project {
+        background: var(--paper);
+      }
+      .project main {
+        width: min(94vw, 1480px);
+      }
+      .project .sheet {
+        border: 0;
+        box-shadow: none;
+        padding: 2vh 1vw;
+      }
+      .project h1 {
+        font-size: clamp(38px, 5.6vw, 95px);
+      }
+      .project .answer {
+        font-size: clamp(22px, 3vw, 54px);
+        padding: 2vh;
+      }
+      .project .letter {
+        font-size: clamp(20px, 2vw, 34px);
+        width: 1.9em;
+        height: 1.9em;
+      }
+      .project .names {
+        margin-bottom: 14px;
+      }
+      .project .emblem {
+        display: none;
+      }
+      @media (max-width: 620px) {
+        main {
+          padding-top: 12px;
+        }
+        nav {
+          margin-bottom: 12px;
+          gap: 5px;
+        }
+        button {
+          padding: 10px 13px;
+          font-size: 15px;
+        }
+        .choices {
+          grid-template-columns: 1fr;
+          gap: 8px;
+          margin: 18px 0;
+        }
+        .answer {
+          min-height: 55px;
+          padding: 9px 12px;
+        }
+        .letter {
+          width: 30px;
+          height: 30px;
+        }
+        .names {
+          margin-bottom: 15px;
+        }
+        .emblem {
+          height: 42px;
+        }
+        .hint,
+        footer,
+        summary {
+          font-size: 14px;
+        }
+        .actions {
+          gap: 10px;
+          margin-top: 15px;
+        }
+        .editor h1 {
+          font-size: 34px;
+        }
+        .sticky {
+          gap: 8px;
+        }
+        .sticky button {
+          flex: auto;
+        }
+        .sheet {
+          padding: 20px 16px;
+        }
+        h1 {
+          font-size: 33px;
+        }
+      }
+      @media (min-width: 900px) and (max-height: 850px) {
+        .project main {
+          padding: 8px 0;
+        }
+        .project nav {
+          margin-bottom: 0;
+        }
+        .project h1 {
+          font-size: min(5vw, 8vh);
+          margin: 10px auto 18px;
+          max-width: 28ch;
+        }
+        .project .choices {
+          margin: 16px auto;
+        }
+        .project .answer {
+          font-size: min(2.8vw, 4.4vh);
+          padding: 1.5vh;
+        }
+      }
+      .hosting {
+        padding: 20px 0 0;
+        overflow-wrap: anywhere;
+      }
+      .hosting summary {
+        font-size: 18px;
+        color: var(--wine);
+        padding: 6px 0;
+      }
+      .hosting a {
+        color: var(--wine);
+        text-underline-offset: 3px;
+      }
+      .hosting ol {
+        padding-left: 1.4em;
+      }
+      .hosting li {
+        margin: 10px 0;
+      }
+      .hosting details summary {
+        font-size: 15px;
+      }
+      .hosting p {
+        max-width: 72ch;
+      }
+      .hosting .live-action {
+        margin: 8px 0;
+      }
+      .hosting [role='alert'] {
+        font-weight: 600;
+        color: var(--wine);
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="application/json" id="wedding">
+      {
+        "title": "Alex & Sam",
+        "sample": true,
+        "questions": [
+          {
+            "q": "Where did we go on our first date?",
+            "a": ["A rooftop café", "The night safari", "A hawker centre", "A pottery class"],
+            "correct": 2
+          },
+          {
+            "q": "Who said “I love you” first?",
+            "a": ["Alex", "Sam", "Both at once"],
+            "correct": 1
+          },
+          {
+            "q": "What nearly gave away the proposal?",
+            "a": ["A suspiciously nice shirt", "A calendar invite", "An excited mum", "The ring box bulge"],
+            "correct": 0
+          }
+        ]
+      }
+    </script>
+    <script>
+      'use strict'
+      const app = document.getElementById('app')
+      let quiz = JSON.parse(document.getElementById('wedding').textContent),
+        index = 0,
+        score = 0,
+        mode = 'try',
+        picked = null,
+        dirty = false,
+        editing = false
+      const esc = (value) =>
+        String(value).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              '&': '&amp;',
+              '<': '&lt;',
+              '>': '&gt;',
+              '"': '&quot;',
+              "'": '&#39;',
+            })[c],
+        )
+      const letter = (i) => 'ABCD'[i]
+      const button = (act, label, style = '') =>
+        '<button type="button" class="' + style + '" data-act="' + act + '">' + label + '</button>'
+      const rings =
+        '<svg class="emblem" viewBox="0 0 110 66" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><ellipse transform="rotate(-25 42 39)" cx="42" cy="39" rx="23" ry="19"/><ellipse transform="rotate(25 68 39)" cx="68" cy="39" rx="23" ry="19"/><path d="M55 15V5m-7 12-5-8m19 8 5-8M8 35h7m-3-4v8m84 6h7m-3-4v8"/></svg>'
+      const onPages = location.hostname.endsWith('.github.io')
+      function hostingGuide() {
+        if (onPages) {
+          return `<details class="hosting" id="hosting">
+            <summary>Can guests play on their phones?</summary>
+            <p>Use <b>Present to the room</b> for a show of hands. This demo runs in one browser. Sharing its address opens a fresh sample for each guest.</p>
+            <p>For phone voting and live scores, your emcee needs a Wedding Prep server. <a href="https://github.com/kennot90/wedding-prep/blob/main/docs/HOSTING.md" target="_blank" rel="noopener noreferrer">Read the hosting guide</a>.</p>
+            <details id="manual"><summary>Already have a host?</summary>
+              <p>Sign in to your own host page. In the lobby, select <b>Quiz → Import browser quiz</b> and choose your question file. Check the preview before saving. Keep the file private because it includes the answers.</p>
+              ${button('export', 'Download questions for the host')}
+            </details>
+          </details>`
+        }
+        return `<details class="hosting" id="hosting">
+          <summary>Host a live game on phones</summary>
+          <p>One person runs the game from a laptop. Guests scan the lobby code and play in their browsers.</p>
+          <div class="live-action" id="live-action">Your host can import your questions using the steps below.</div>
+          <details id="manual">
+            <summary>Using a different host or sending questions to an emcee?</summary>
+            <p>Open the private host link your organiser gave you, ending in <b>/admin</b>. Sign in and select <b>Quiz → Import browser quiz</b>. Choose <b>Our wedding quiz.html</b> from Downloads or use the question file below.</p>
+            ${button('export', 'Download questions for the host')}
+          </details>
+          <ol>
+            <li>Choose <b>Preview questions</b>. Check the answers and tap <b>Save quiz</b> only when you want to replace all the live rounds.</li>
+            <li>Choose <b>Host controls → Game lobby → Open big screen window</b>. Move only the big screen to the projector.</li>
+            <li>Test the QR code on a phone. When the name appears under <b>Players</b>, select <b>Start game</b>. Guests only need the QR code or the <b>/play</b> link.</li>
+          </ol>
+          <details><summary>Need someone to set it up?</summary>
+          <p>Send the clean Wedding Prep ZIP to the person who runs your website with this request.</p>
+          <p>“Please follow the hosting guide in the ZIP to run Wedding Prep on a public HTTPS address. Test the lobby QR code on mobile data. Send me the private host login and the projector and player links.”</p>
+          <p>For a laptop rehearsal, start Wedding Prep using the Mac or Windows launcher, then <a href="http://127.0.0.1:3090/admin#quiz" target="_blank" rel="noopener">open the local quiz editor</a>. Use the laptop password <b>wedding</b> only for this local setup. A phone cannot join a 127.0.0.1 link.</p></details>
+          <p>Keep the host password and quiz files private. They give access to the answers.</p>
+        </details>`
+      }
+      let hostConfig = null
+      function showLiveAction() {
+        const panel = document.getElementById('live-action')
+        if (!hostConfig || !panel) return
+        const local = ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(hostConfig.publicUrl).hostname)
+        panel.innerHTML =
+          button('transfer', 'Open in host controls', 'primary') +
+          '<p>Sign in to preview this quiz in a new tab. Nothing goes live until you save.</p>' +
+          (local
+            ? '<p><strong>Laptop rehearsal only.</strong> Use the <a href="/play" target="_blank" rel="noopener">guest tab</a> on this laptop. For phones, use the Wi-Fi or public hosting guide in the kit.</p>'
+            : '') +
+          '<p role="alert"></p>'
+      }
+      async function findHost() {
+        if (onPages || !['http:', 'https:'].includes(location.protocol) || location.pathname !== '/try.html') return
+        try {
+          const response = await fetch('/api/config')
+          if (!response.ok) return
+          const config = await response.json()
+          if (typeof config.roomCode !== 'string' || !['http:', 'https:'].includes(new URL(config.publicUrl).protocol))
+            return
+          hostConfig = config
+          showLiveAction()
+        } catch {
+          /* A downloaded copy still works offline. */
+        }
+      }
+      function transfer() {
+        if (!hostConfig) return
+        const tab = window.open('about:blank', '_blank')
+        try {
+          if (!tab) throw new Error('Blocked')
+          tab.opener = null
+          tab.sessionStorage.setItem('wedding-prep:browser-quiz', JSON.stringify(quizData()))
+          tab.location.replace('/admin#browser-quiz')
+        } catch {
+          tab?.close()
+          document.getElementById('manual').open = true
+          document.querySelector('#live-action [role=alert]').textContent =
+            'The host tab could not open. Download the questions below, then import the file from the Quiz tab.'
+        }
+      }
+      function refresh() {
+        queueMicrotask(showLiveAction)
+        document.body.className = mode === 'show' ? 'project' : ''
+        window.scrollTo(0, 0)
+        const title = esc(quiz.title),
+          count = quiz.questions.length,
+          show = mode === 'show',
+          done = index === count
+        const top =
+          '<nav><b class="brand">' +
+          (show ? 'On the big screen' : quiz.sample ? 'Sample wedding' : 'Wedding quiz') +
+          '</b>' +
+          (show
+            ? button('try', 'Leave presentation', 'text')
+            : button('edit', quiz.sample ? 'Make it ours' : 'Edit our quiz', 'primary')) +
+          '</nav>'
+        const footer = show
+          ? ''
+          : '<footer><div class="bar">' +
+            button('show', 'Present to the room') +
+            button('hosting', onPages ? 'Play on phones?' : 'Host a live game', quiz.sample ? '' : 'primary') +
+            '</div><p>Guests vote by raising their hands. Press → to reveal the answer, then → again to move on. Works offline.</p>' +
+            (dirty
+              ? '<p><strong>Your changes are in this tab.</strong> Keep it open while you play. To keep a copy, use the optional offline backup below.</p>'
+              : '') +
+            hostingGuide() +
+            (quiz.sample
+              ? ''
+              : '<details id="backup"><summary>Optional offline backup</summary><p>Save a private HTML copy for your own laptop or projector. It includes the correct answers. Guests only need the live game link.</p>' +
+                button('save', 'Save a playable copy') +
+                '</details>') +
+            '</footer>'
+        if (done) {
+          app.innerHTML =
+            top +
+            '<section class="sheet">' +
+            rings +
+            '<div class="names">' +
+            title +
+            '</div><h1>' +
+            (show ? 'Cheers to the happy couple!' : score + ' out of ' + count + ' correct') +
+            '</h1><p>' +
+            (show
+              ? 'A big hand for everyone who got them all right!'
+              : quiz.sample
+                ? 'Now try it with your own story.'
+                : 'Ready to play with friends?') +
+            '</p><div class="actions">' +
+            (show
+              ? button('show', 'Present again', 'primary')
+              : button('try', 'Play again') +
+                button(
+                  quiz.sample ? 'edit' : 'hosting',
+                  quiz.sample ? 'Write our questions' : onPages ? 'Play on phones?' : 'Host with phones',
+                  'primary',
+                )) +
+            '</div></section>' +
+            footer
+          return
+        }
+        const q = quiz.questions[index],
+          revealed = picked !== null
+        const answers = q.a
+          .map((v, i) => {
+            const right = revealed && q.correct === i,
+              miss = revealed && !right && picked === i
+            return (
+              '<button class="answer ' +
+              (right ? 'right' : miss ? 'missed' : '') +
+              '" data-act="answer" data-i="' +
+              i +
+              '" ' +
+              (revealed || show ? 'disabled' : '') +
+              '><span class="letter">' +
+              letter(i) +
+              '</span><span>' +
+              esc(v) +
+              (right ? ' ✓' : miss ? ' ×' : '') +
+              '</span></button>'
+            )
+          })
+          .join('')
+        let hint = show
+          ? 'Vote for A, B, C or D by a show of hands.'.replace(
+              'A, B, C or D',
+              q.a.map((_, i) => letter(i)).join(' / '),
+            )
+          : 'Pick an answer to play as a guest.'
+        if (revealed)
+          hint =
+            (show ? 'The answer is ' : picked === q.correct ? 'You got it! ' : 'The right answer was ') +
+            letter(q.correct) +
+            ' · ' +
+            esc(q.a[q.correct])
+        const action = revealed
+          ? button('next', index + 1 === count ? (show ? 'Finish' : 'See my score') : 'Next question →', 'primary')
+          : show
+            ? button('reveal', 'Reveal answer', 'primary')
+            : ''
+        app.innerHTML =
+          top +
+          '<section class="sheet">' +
+          rings +
+          '<div class="names">' +
+          title +
+          '</div><div class="eyebrow">Question ' +
+          (index + 1) +
+          ' of ' +
+          count +
+          '</div><h1>' +
+          esc(q.q) +
+          '</h1><div class="choices">' +
+          answers +
+          '</div><p role="status" class="notice">' +
+          hint +
+          '</p>' +
+          action +
+          '</section>' +
+          footer
+        if (revealed) app.querySelector('[data-act=next]').focus({ preventScroll: true })
+      }
+      function field(q, i) {
+        const row = document.createElement('fieldset')
+        row.innerHTML =
+          '<div class="row"><h2>Question ' +
+          (i + 1) +
+          '</h2>' +
+          button('delete', 'Remove', 'text') +
+          '</div><label>Ask your guests<input type="text" name="question" required maxlength="200" placeholder="What was our first trip together?" value="' +
+          esc(q.q) +
+          '"></label><p class="hint">Select the circle next to the right answer. Two answers are enough.</p>' +
+          [0, 1, 2, 3]
+            .map(
+              (j) =>
+                '<div class="option"><input type="radio" aria-label="Mark ' +
+                letter(j) +
+                ' correct" name="correct' +
+                i +
+                '" value="' +
+                j +
+                '" ' +
+                (j === q.correct ? 'checked' : '') +
+                '><input type="text" name="choice" aria-label="Answer ' +
+                letter(j) +
+                '" maxlength="120" ' +
+                (j < 2 ? 'required' : '') +
+                ' placeholder="Answer ' +
+                letter(j) +
+                (j > 1 ? ' (optional)' : '') +
+                '" value="' +
+                esc(q.a[j] || '') +
+                '"></div>',
+            )
+            .join('')
+        return row
+      }
+      function edit() {
+        document.body.className = ''
+        editing = true
+        app.innerHTML =
+          '<nav><b class="brand">Your wedding</b>' +
+          button('cancel', 'Cancel', 'text') +
+          '</nav><form class="sheet editor"><h1>Make it yours</h1><p class="hint">Replace the examples with your own stories. Write in any language.</p><label>Your names<input name="title" type="text" required maxlength="90" value="' +
+          esc(quiz.sample ? '' : quiz.title) +
+          '" placeholder="Alex &amp; Sam"></label><div id="questions"></div>' +
+          button('add', '+ Add a question') +
+          `<p class="hint">Your changes stay in this tab. You can preview or present without an account. Refreshing clears your edits.</p><div class="sticky"><button class="primary" type="submit" value="preview">Preview quiz</button><button type="submit" value="${onPages ? 'show' : 'host'}">${onPages ? 'Present to the room' : 'Host a live game'}</button></div></form>`
+        const list = app.querySelector('#questions')
+        quiz.questions.forEach((q, i) => list.append(field(q, i)))
+        renumber()
+        const form = app.querySelector('form')
+        form.oninput = () => {
+          for (const input of form.querySelectorAll('input')) input.setCustomValidity('')
+        }
+        form.onsubmit = (e) => {
+          e.preventDefault()
+          const data = {
+            title: form.elements.title.value.trim(),
+            sample: false,
+            questions: [],
+          }
+          const fail = (input, msg) => {
+            input.setCustomValidity(msg)
+            input.reportValidity()
+          }
+          if (!data.title) return fail(form.elements.title, 'Enter your names.')
+          for (const row of list.children) {
+            const question = row.querySelector('[name=question]'),
+              choices = [...row.querySelectorAll('[name=choice]')],
+              marked = Number(row.querySelector(':checked').value),
+              a = []
+            if (!question.value.trim()) return fail(question, 'Write a question.')
+            let correct = 0
+            for (const [j, input] of choices.entries()) {
+              const v = input.value.trim()
+              if (!v && (j < 2 || j === marked))
+                return fail(input, 'Fill in this answer or choose a different correct answer.')
+              if (!v) continue
+              if (a.includes(v)) return fail(input, 'Give each answer different wording.')
+              if (j === marked) correct = a.length
+              a.push(v)
+            }
+            data.questions.push({ q: question.value.trim(), a, correct })
+          }
+          quiz = data
+          dirty = true
+          editing = false
+          start(e.submitter?.value === 'show' ? 'show' : 'try')
+          if (e.submitter?.value === 'host') openHosting()
+        }
+        window.scrollTo(0, 0)
+      }
+      function renumber() {
+        const rows = [...app.querySelectorAll('fieldset')]
+        rows.forEach((row, i) => {
+          row.querySelector('h2').textContent = 'Question ' + (i + 1)
+          row.querySelector('button').hidden = rows.length === 1
+          row.querySelectorAll('[type=radio]').forEach((el) => (el.name = 'correct' + i))
+        })
+      }
+      function start(view) {
+        index = score = 0
+        mode = view
+        picked = null
+        refresh()
+      }
+      function download(name, type, text) {
+        const url = URL.createObjectURL(new Blob([text], { type })),
+          a = document.createElement('a')
+        a.href = url
+        a.download = name
+        document.body.append(a)
+        a.click()
+        a.remove()
+        setTimeout(() => URL.revokeObjectURL(url), 30000)
+      }
+      function save() {
+        const doc = document.documentElement.cloneNode(true)
+        doc.querySelector('#app').replaceChildren()
+        doc.querySelector('#wedding').textContent = JSON.stringify(quiz).replace(/</g, '\\u003c')
+        doc.querySelector('body').className = ''
+        download('Our wedding quiz.html', 'text/html;charset=utf-8', '<!doctype html>\n' + doc.outerHTML)
+        dirty = false
+        refresh()
+        const note = document.createElement('p')
+        note.setAttribute('role', 'status')
+        note.textContent = 'Look in Downloads for “Our wedding quiz.html”. Open it to check your saved copy.'
+        app.prepend(note)
+      }
+      function openHosting() {
+        const guide = document.getElementById('hosting')
+        guide.open = true
+        guide.querySelector('summary').focus()
+        guide.scrollIntoView({ block: 'start' })
+      }
+      function quizData() {
+        const both = (s) => ({ en: s, zh: s })
+        const data = {
+          id: 'our-wedding',
+          title: both(quiz.title),
+          questions: quiz.questions.map((q, i) => ({
+            id: 'q' + (i + 1),
+            kind: 'choice',
+            prompt: both(q.q),
+            options: q.a.map(both),
+            correctIndex: q.correct,
+            timeLimitSec: 20,
+          })),
+        }
+        return data
+      }
+      function exportQuestions() {
+        download('quiz.json', 'application/json', JSON.stringify(quizData(), null, 2))
+      }
+      app.onclick = (e) => {
+        const el = e.target.closest('button[data-act]')
+        if (!el) return
+        switch (el.dataset.act) {
+          case 'hosting':
+            openHosting()
+            break
+          case 'transfer':
+            transfer()
+            break
+          case 'try':
+          case 'show':
+            start(el.dataset.act)
+            break
+          case 'answer':
+            if (picked !== null || mode === 'show') break
+            picked = Number(el.dataset.i)
+            if (picked === quiz.questions[index].correct) score++
+            refresh()
+            break
+          case 'reveal':
+            picked = -1
+            refresh()
+            break
+          case 'next':
+            index++
+            picked = null
+            refresh()
+            break
+          case 'edit':
+            edit()
+            break
+          case 'cancel':
+            editing = false
+            refresh()
+            break
+          case 'add': {
+            const list = app.querySelector('#questions'),
+              row = field({ q: '', a: [], correct: 0 }, list.children.length)
+            list.append(row)
+            renumber()
+            row.querySelector('input').focus()
+            break
+          }
+          case 'delete':
+            if (app.querySelectorAll('fieldset').length > 1) {
+              el.closest('fieldset').remove()
+              renumber()
+            }
+            break
+          case 'save':
+            save()
+            break
+          case 'export':
+            exportQuestions()
+            break
+        }
+      }
+      window.addEventListener('keydown', (event) => {
+        if (mode !== 'show' || editing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+        if (event.key === 'Escape') {
+          start('try')
+          return
+        }
+        if (!['ArrowRight', 'PageDown', ' '].includes(event.key)) return
+        const next = app.querySelector('[data-act=reveal], [data-act=next]')
+        if (!next) return
+        event.preventDefault()
+        if (!event.repeat) next.click()
+      })
+      window.addEventListener('beforeunload', (e) => {
+        if (dirty || editing) {
+          e.preventDefault()
+          e.returnValue = true
+        }
+      })
+      refresh()
+      if (location.hash === '#host') openHosting()
+      findHost()
+    </script>
+  </body>
+</html>

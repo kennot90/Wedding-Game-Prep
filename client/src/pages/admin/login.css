@@ -1,0 +1,80 @@
+/* /admin login card and the waiting splash. */
+
+.admin-splash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.admin-splash__card,
+.admin-login {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(420px, 100%);
+  padding: 28px 24px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.admin-splash__card {
+  align-items: center;
+  text-align: center;
+  font-weight: 700;
+}
+
+.admin-login h1 {
+  font-size: var(--text-title);
+  font-weight: 800;
+}
+
+.admin-login__mark {
+  width: 64px;
+  height: 46px;
+  background: radial-gradient(circle at 24px 23px, transparent 0 14px, var(--rose) 14.5px 18px, transparent 18.5px),
+    radial-gradient(circle at 40px 23px, transparent 0 14px, var(--gold) 14.5px 18px, transparent 18.5px);
+}
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.admin-field input {
+  min-height: 56px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-input);
+  outline: none;
+}
+
+.admin-field input:focus {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 4px rgba(214, 138, 158, 0.18);
+}
+
+.admin-login .admin-btn {
+  min-height: 56px;
+  font-size: var(--text-button);
+}
+
+.admin-spinner {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid var(--blush);
+  border-top-color: var(--rose);
+  animation: admin-spin 0.9s linear infinite;
+}
+
+@keyframes admin-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

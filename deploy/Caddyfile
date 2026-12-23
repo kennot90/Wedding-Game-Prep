@@ -1,0 +1,10 @@
+# SITE_ADDRESS comes from .env, e.g. quiz.example.com. Caddy gets HTTPS certificates itself.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	request_body {
+		# The quiz editor's clue photos are up to 30 MB.
+		max_size 40MB
+	}
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy app:3001
+}

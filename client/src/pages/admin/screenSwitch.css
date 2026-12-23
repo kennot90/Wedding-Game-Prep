@@ -1,0 +1,60 @@
+/* /admin "Big screen: Welcome | Game lobby" switch. */
+
+.admin-screen__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 10px;
+}
+
+.admin-screen__title {
+  font-size: var(--text-lead);
+  font-weight: 800;
+}
+
+.admin-screen__switch {
+  display: inline-flex;
+  flex: 1 1 260px;
+  max-width: 420px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.admin-screen__option {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--text-md);
+  font-weight: 800;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+}
+
+.admin-screen__option:hover:not(:disabled):not([aria-pressed='true']) {
+  color: var(--ink);
+}
+
+.admin-screen__option[aria-pressed='true'] {
+  background: linear-gradient(180deg, #cc7a92, var(--rose-deep));
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(184, 100, 124, 0.3);
+}
+
+.admin-screen__option:disabled {
+  cursor: not-allowed;
+}
+
+.admin-screen__option:disabled:not([aria-pressed='true']) {
+  opacity: 0.5;
+}

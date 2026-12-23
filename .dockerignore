@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+data
+content
+.git
+*.tsbuildinfo
+
+.env
+.env.*
+.git*
+e2e-screenshots
+wifi.env
+*.tar.gz
+*.zip

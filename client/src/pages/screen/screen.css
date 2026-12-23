@@ -1,0 +1,372 @@
+/* Big screen (/screen): projected in a banquet hall from a MacBook.
+   Everything is laid out on a 1920×1080 stage. --u is one design pixel, so 1280×720 is an exact
+   scaled copy and a 16:10 window letterboxes. Sizes are written as calc(N * var(--u)). */
+
+.scr {
+  --u: min(calc(100vw / 1920), calc(100vh / 1080));
+  --serif: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', Georgia, serif;
+  --serif-zh: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+  --ink-strong: #2f2633;
+
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--ink);
+  /* Cormorant's default old-style figures make "1" look like "I" from across a room. */
+  font-variant-numeric: lining-nums;
+  background: radial-gradient(60% 55% at 4% 0%, rgba(247, 223, 227, 0.9), transparent 70%),
+    radial-gradient(55% 55% at 100% 100%, rgba(228, 220, 243, 0.85), transparent 70%),
+    radial-gradient(40% 40% at 96% 4%, rgba(250, 239, 200, 0.6), transparent 70%),
+    radial-gradient(40% 45% at 0% 100%, rgba(207, 227, 212, 0.55), transparent 70%), var(--bg);
+}
+
+.scr__stage {
+  position: relative;
+  width: calc(1920 * var(--u));
+  height: calc(1080 * var(--u));
+  overflow: hidden;
+}
+
+.scr p,
+.scr h1,
+.scr ol,
+.scr ul,
+.scr figure {
+  margin: 0;
+  padding: 0;
+}
+.scr ol,
+.scr ul {
+  list-style: none;
+}
+
+/* ---------- Bilingual text ---------- */
+
+.bi {
+  display: inline-flex;
+  min-width: 0;
+}
+.bi--stack {
+  flex-direction: column;
+}
+.bi--stack .bi__zh {
+  margin-top: 0.12em;
+  font-size: 0.82em;
+  color: var(--muted);
+}
+.bi--inline {
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5em;
+}
+.bi--inline .bi__zh::before {
+  content: '·';
+  margin-right: 0.5em;
+  color: var(--muted);
+}
+
+/* ---------- Shared pieces ---------- */
+
+.scr-title__en {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: calc(132 * var(--u));
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  color: var(--ink-strong);
+}
+.scr-title__zh {
+  margin-top: calc(14 * var(--u));
+  font-family: var(--serif-zh);
+  font-weight: 700;
+  font-size: calc(56 * var(--u));
+  letter-spacing: 0.32em;
+  color: var(--rose-deep);
+}
+
+.scr-flourish {
+  display: block;
+  width: calc(400 * var(--u));
+  height: calc(24 * var(--u));
+  margin-top: calc(20 * var(--u));
+  color: var(--rose);
+}
+
+.scr-bar {
+  display: flex;
+  align-items: center;
+  gap: calc(24 * var(--u));
+}
+
+.scr-round,
+.scr-bonus {
+  display: inline-flex;
+  padding: calc(14 * var(--u)) calc(30 * var(--u));
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  font-size: calc(34 * var(--u));
+  font-weight: 800;
+  color: var(--rose-deep);
+}
+.scr-bonus,
+.scr-round--practice {
+  background: var(--butter);
+  color: #8a6a17;
+}
+
+.scr-prompt {
+  font-weight: 800;
+  line-height: 1.12;
+  color: var(--ink-strong);
+}
+
+.scr-hint {
+  font-size: calc(38 * var(--u));
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.scr-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(26 * var(--u));
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: calc(12 * var(--u));
+  font-size: calc(28 * var(--u));
+  font-weight: 600;
+  color: var(--muted);
+}
+.scr-footer strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+.scr-footer__dot {
+  margin: 0 calc(10 * var(--u));
+}
+
+.scr-offline {
+  position: fixed;
+  right: calc(28 * var(--u));
+  bottom: calc(24 * var(--u));
+  z-index: 10;
+  align-items: center;
+  padding: calc(10 * var(--u)) calc(22 * var(--u)) calc(10 * var(--u)) calc(18 * var(--u));
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: var(--shadow-sm);
+  font-size: calc(22 * var(--u));
+  font-weight: 700;
+  color: var(--muted);
+}
+.scr-offline::before {
+  content: '';
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
+  margin-right: calc(4 * var(--u));
+  border-radius: 50%;
+  background: var(--gold);
+  animation: scr-blink 1.2s ease-in-out infinite;
+  align-self: center;
+}
+
+.scr-card-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.scr-card-page__status {
+  margin-top: calc(80 * var(--u));
+  font-size: calc(44 * var(--u));
+  font-weight: 700;
+  color: var(--muted);
+}
+.scr-card-page__hint {
+  margin-top: calc(16 * var(--u));
+  font-size: calc(32 * var(--u));
+  color: var(--muted);
+}
+
+.scr-empty {
+  margin: auto;
+  font-size: calc(48 * var(--u));
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- Options (question and choice reveal) ---------- */
+
+.scr-options {
+  min-height: 0;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: calc(26 * var(--u));
+}
+.scr-option {
+  --tint: var(--blush);
+  --tint-ink: #b8647c;
+  display: flex;
+  align-items: center;
+  gap: calc(28 * var(--u));
+  min-width: 0;
+  padding: calc(24 * var(--u)) calc(36 * var(--u));
+  border-radius: calc(30 * var(--u));
+  background: var(--tint);
+  box-shadow: var(--shadow-sm);
+  font-size: calc(50 * var(--u));
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: left;
+}
+.scr-option--0 {
+  --tint: var(--blush);
+  --tint-ink: #b8647c;
+}
+.scr-option--1 {
+  --tint: var(--sky);
+  --tint-ink: #4f7fa3;
+}
+.scr-option--2 {
+  --tint: var(--butter);
+  --tint-ink: #9a7a24;
+}
+.scr-option--3 {
+  --tint: var(--lavender);
+  --tint-ink: #7a66a8;
+}
+.scr-option__letter {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(1.6em);
+  height: calc(1.6em);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--tint-ink);
+  font-size: 0.9em;
+  font-weight: 800;
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes scr-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes scr-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 calc(-5 * var(--u));
+  }
+}
+@keyframes scr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(24 * var(--u)));
+  }
+}
+@keyframes scr-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes scr-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes scr-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+@keyframes scr-tick {
+  from {
+    transform: scale(1.25);
+  }
+}
+@keyframes scr-drop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-120 * var(--u))) scale(0.6);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes scr-drop-pin {
+  from {
+    opacity: 0;
+    transform: translateY(-60px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes scr-fall {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(calc(120 * var(--u)), calc(1180 * var(--u)), 0) rotate(540deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scr *,
+  .scr *::before,
+  .scr *::after {
+    animation-duration: 0.01s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* The emcee's talking time after an answer: a quiet countdown in the corner, readable from the stage. */
+.scr-next-in {
+  position: fixed;
+  left: 50%;
+  bottom: calc(8 * var(--u));
+  translate: -50% 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.25em 0.35em 0.25em 0.9em;
+  border-radius: 999px;
+  background: rgba(40, 30, 36, 0.78);
+  color: #fff;
+  font-size: calc(22 * var(--u));
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.scr-next-in__label {
+  opacity: 0.85;
+}
+.scr-next-in__secs {
+  display: grid;
+  place-items: center;
+  min-width: 2.1em;
+  height: 2.1em;
+  border-radius: 999px;
+  background: #9e1b1b;
+  font-variant-numeric: tabular-nums;
+}

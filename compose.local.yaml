@@ -1,0 +1,19 @@
+name: wedding-prep-local
+services:
+  app:
+    build: .
+    ports:
+      - '127.0.0.1:3090:3001'
+    environment:
+      PORT: '3001'
+      PUBLIC_URL: http://127.0.0.1:3090
+      ADMIN_PASSWORD: wedding
+      ROOM_CODE: '1234'
+    volumes:
+      - ./content:/app/content
+      - ./data:/app/data
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3001/healthz').then(r=>process.exit(r.ok?0:1))"]
+      interval: 4s
+      timeout: 3s
+      retries: 10

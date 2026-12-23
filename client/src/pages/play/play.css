@@ -1,0 +1,368 @@
+/* /play: the guest phone. Builds on the tokens and round styles in styles.css.
+   styles.css loads after this file, so every rule here is scoped under .play to win ties. */
+
+/* ---------- Top bar ---------- */
+
+.play .play__bar {
+  flex: none;
+  position: relative;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: calc(6px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 6px
+    calc(16px + env(safe-area-inset-left));
+  background: rgba(255, 255, 255, 0.85);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.play .play__brand,
+.play .play__me {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-md);
+  font-weight: 800;
+  color: var(--rose-deep);
+}
+
+.play .play__name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+
+.play .play__score {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--blush);
+  color: var(--rose-deep);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.play .play__bar .segmented button {
+  min-height: 40px;
+  min-width: 52px;
+  font-size: var(--text-sm);
+}
+
+/* Overlays the content instead of pushing it, so the map does not resize on a network blip. */
+.play .play__banner {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--butter);
+  color: #7a5d12;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+}
+
+/* ---------- Card screens (join, lobby, leaderboard, podium, kicked) ---------- */
+
+/* The page itself never scrolls (styles.css), so long cards scroll here. */
+.play .play__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  padding: 20px calc(16px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom))
+    calc(16px + env(safe-area-inset-left));
+}
+
+.play .play-card {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.play .play-card--center {
+  margin: auto;
+  align-items: center;
+  text-align: center;
+}
+
+.play .play-title {
+  font-size: var(--text-title);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.play .play-lead {
+  font-size: var(--text-lead);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.play .play-eyebrow {
+  font-size: var(--text-sm);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.play .play-rings {
+  width: 88px;
+  height: 64px;
+  background: radial-gradient(circle at 34px 32px, transparent 0 19px, var(--rose) 19.5px 24px, transparent 24.5px),
+    radial-gradient(circle at 54px 32px, transparent 0 19px, var(--gold) 19.5px 24px, transparent 24.5px);
+  filter: drop-shadow(0 4px 8px rgba(214, 138, 158, 0.3));
+}
+
+.play .play-spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 4px solid var(--blush);
+  border-top-color: var(--rose);
+  animation: play-spin 0.9s linear infinite;
+}
+
+@keyframes play-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Join ---------- */
+
+.play .play-langs {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.play .play-lang {
+  min-height: 76px;
+  border: 2px solid transparent;
+  border-radius: 22px;
+  background: var(--blush);
+  color: var(--ink);
+  font-size: calc(26px * var(--font-scale));
+  font-weight: 800;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.1s;
+}
+
+.play .play-lang + .play-lang {
+  background: var(--sky);
+}
+
+.play .play-lang:active {
+  transform: scale(0.98);
+  border-color: var(--rose);
+}
+
+.play .play-back {
+  align-self: flex-start;
+  min-height: var(--tap);
+  margin: -12px 0 -6px -8px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.play .play-input {
+  width: 100%;
+  min-height: 60px;
+  padding: 0 18px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  font-size: calc(22px * var(--font-scale));
+  font-weight: 700;
+  color: var(--ink);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.play .play-input:focus {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 4px rgba(214, 138, 158, 0.2);
+}
+
+.play .play-input::placeholder {
+  color: #b9adb8;
+}
+
+.play .play-hint {
+  margin-top: -6px;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.play .play-error {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--coral-soft);
+  color: #9c4a52;
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* ---------- Lobby ---------- */
+
+.play .play-lobby__name {
+  max-width: 100%;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: var(--lavender);
+  color: #5e4d86;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.play .play-count {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.play .play-count__n {
+  font-size: calc(44px * var(--font-scale));
+  font-weight: 800;
+  line-height: 1;
+  color: var(--rose-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.play .play-count__label {
+  font-size: var(--text-lead);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* ---------- Leave game ---------- */
+
+/* Small and quiet: nobody should tap it by mistake, but it is easy to find. */
+.play .play-leave__link {
+  align-self: center;
+  min-height: var(--tap);
+  margin-top: 12px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--text-md);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.play .play-leave {
+  width: 100%;
+  max-width: 460px;
+  margin: 14px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 2px solid var(--coral-soft);
+  box-shadow: var(--shadow-md);
+}
+
+.play .play-leave__question {
+  font-size: var(--text-lead);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+  text-align: center;
+}
+
+.play .play-leave__yes {
+  background: var(--coral-soft);
+  color: #9c4a52;
+  box-shadow: inset 0 0 0 2px var(--coral);
+}
+
+.play .play-leave__no {
+  background: linear-gradient(180deg, #e09bad, var(--rose));
+  color: #fff;
+}
+
+/* ---------- New game ---------- */
+
+.play .play-newgame {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.play .play-label {
+  margin-top: 8px;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* ---------- Desktop ---------- */
+
+@media (min-width: 768px) {
+  .play .play__body {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .play .play-card {
+    max-width: 520px;
+    padding: 32px 32px;
+  }
+}
+
+/* Short phones: every pixel of the bar comes out of the map, and cards keep less space around them. */
+@media (max-width: 767px) and (max-height: 680px) {
+  .play .play__bar {
+    min-height: 44px;
+    padding-top: calc(3px + env(safe-area-inset-top));
+    padding-bottom: 3px;
+  }
+
+  .play .play__body {
+    padding-top: 12px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .play .play-card {
+    gap: 10px;
+    padding: 16px;
+  }
+}

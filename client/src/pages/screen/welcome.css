@@ -1,0 +1,231 @@
+/* The Welcome loop on /screen: projected in a bright room, so deep tones and bold type, never thin script on
+   pale paper. Sizes are design pixels (--u) on the 1920×1080 stage. */
+
+.scr--welcome {
+  --wl-night: #140b0a;
+  --wl-gold: #f2c983;
+  --wl-cream: #fff7ea;
+  --wl-red: #9e1b1b;
+  --wl-ink: #2a1714;
+  --wl-paper: #fbf3e6;
+  --wl-script: 'Great Vibes', 'Pinyon Script', cursive;
+  --wl-brush: 'Ma Shan Zheng', 'Noto Serif SC', 'STKaiti', serif;
+  --wl-glow: 0 calc(3 * var(--u)) calc(20 * var(--u)) rgba(0, 0, 0, 0.6);
+  background: var(--wl-night);
+}
+
+.scr-welcome {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(70% 70% at 50% 40%, #4a1210, transparent 75%), var(--wl-night);
+  color: var(--wl-cream);
+}
+
+/* ---------- Scenes and the crossfade ---------- */
+
+.scr-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+/* The incoming scene fades in over the outgoing one, which stays put, so there is never a dip to black. */
+.scr-scene.is-active {
+  animation: scr-fade-in 2.4s ease-in-out both;
+}
+@keyframes scr-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.scr-scene__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.scr-scene__media--blurred {
+  filter: blur(calc(40 * var(--u))) brightness(0.42) saturate(1.25);
+}
+
+/* A slow pan and zoom: each photo's pan comes in as --kb-from / --kb-to, long enough to outlast its scene. */
+.scr-kb {
+  animation: scr-kb 17s linear both;
+}
+.scr-kb--gentle {
+  --kb-from: scale(1);
+  --kb-to: scale(1.045);
+}
+@keyframes scr-kb {
+  from {
+    transform: var(--kb-from);
+  }
+  to {
+    transform: var(--kb-to);
+  }
+}
+/* Reduced motion keeps the crossfades and drops the pan and zoom. */
+@media (prefers-reduced-motion: reduce) {
+  .scr-kb {
+    animation: none;
+    transform: var(--kb-from);
+  }
+}
+
+.scr-scene__shade {
+  position: absolute;
+  inset: 0;
+}
+
+/* A portrait stands whole, full height, in the middle. */
+.scr-scene__photo {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 calc(2 * var(--u)) rgba(242, 201, 131, 0.55),
+    0 0 calc(120 * var(--u)) rgba(0, 0, 0, 0.7);
+}
+.scr-scene__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- Welcome title ---------- */
+
+.scr-scene--welcome .scr-scene__shade {
+  background: radial-gradient(60% 62% at 50% 50%, rgba(12, 6, 5, 0.72), rgba(12, 6, 5, 0.45) 70%), rgba(12, 6, 5, 0.15);
+}
+
+.scr-title-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  text-shadow: var(--wl-glow);
+}
+
+.scr-title-card__hello {
+  display: flex;
+  align-items: baseline;
+  gap: calc(44 * var(--u));
+  color: var(--wl-gold);
+}
+.scr-title-card__script {
+  font-family: var(--wl-script);
+  font-size: calc(168 * var(--u));
+  line-height: 1.05;
+}
+.scr-title-card__brush {
+  font-family: var(--wl-brush);
+  font-size: calc(104 * var(--u));
+  letter-spacing: 0.12em;
+}
+.scr-title-card__dot {
+  margin: 0 0.5em;
+  opacity: 0.7;
+}
+
+.scr-title-card__names {
+  margin-top: calc(10 * var(--u));
+  max-width: calc(1300 * var(--u));
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: calc(150 * var(--u));
+  line-height: 1.1;
+  color: var(--wl-cream);
+}
+
+.scr-title-card__occasion {
+  margin-top: calc(26 * var(--u));
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: calc(54 * var(--u));
+  letter-spacing: 0.04em;
+  color: var(--wl-cream);
+}
+
+.scr-title-card__date {
+  margin-top: calc(18 * var(--u));
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: calc(58 * var(--u));
+  letter-spacing: 0.03em;
+  color: var(--wl-gold);
+}
+.scr-title-card__occasion [lang='zh-Hans'],
+.scr-title-card__date [lang='zh-Hans'],
+.scr-title-card__venue [lang='zh-Hans'] {
+  font-family: var(--serif-zh);
+  font-size: 0.88em;
+}
+.scr-title-card__venue {
+  margin-top: calc(14 * var(--u));
+  max-width: calc(1300 * var(--u));
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: calc(58 * var(--u));
+  letter-spacing: 0.06em;
+  color: var(--wl-cream);
+}
+
+/* ---------- Join card: the QR code in the corner of the welcome scene ---------- */
+
+.scr-welcome-join {
+  position: absolute;
+  right: calc(56 * var(--u));
+  bottom: calc(56 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(300 * var(--u));
+  padding: calc(20 * var(--u)) calc(20 * var(--u)) calc(18 * var(--u));
+  border-radius: calc(24 * var(--u));
+  background: var(--wl-paper);
+  color: var(--wl-ink);
+  text-align: center;
+  box-shadow: 0 calc(20 * var(--u)) calc(60 * var(--u)) rgba(0, 0, 0, 0.5);
+}
+.scr-welcome-join__qr {
+  width: calc(240 * var(--u));
+  height: calc(240 * var(--u));
+}
+.scr-welcome-join__qr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.scr-welcome-join__head {
+  margin-top: calc(8 * var(--u));
+  font-size: calc(30 * var(--u));
+  font-weight: 800;
+  line-height: 1.2;
+}
+.scr-welcome-join__url {
+  margin: calc(4 * var(--u)) 0 0;
+  font-size: calc(24 * var(--u));
+  font-weight: 700;
+  word-break: break-all;
+}
+.scr-welcome-join__room {
+  margin: calc(6 * var(--u)) 0 0;
+  font-size: calc(24 * var(--u));
+  font-weight: 600;
+}
+.scr-welcome-join__room strong {
+  font-family: var(--serif);
+  font-size: 1.5em;
+  letter-spacing: 0.1em;
+  color: var(--wl-red);
+}

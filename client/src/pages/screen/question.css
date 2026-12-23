@@ -1,0 +1,276 @@
+/* Big screen: question (prompt, clue media, options, countdown, paused). */
+
+/* ---------- Question ---------- */
+
+.scr-question {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: calc(56 * var(--u)) calc(80 * var(--u)) calc(100 * var(--u));
+}
+.scr-question .scr-bar {
+  flex: none;
+}
+
+.scr-answered {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: calc(20 * var(--u));
+  padding: calc(10 * var(--u)) calc(32 * var(--u));
+  border-radius: calc(28 * var(--u));
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  font-size: calc(28 * var(--u));
+  font-weight: 700;
+  color: var(--muted);
+}
+.scr-answered__num {
+  font-family: var(--serif);
+  font-size: calc(72 * var(--u));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-strong);
+}
+.scr-answered__num small {
+  font-size: 0.6em;
+  color: var(--muted);
+}
+
+.scr-question__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: calc(64 * var(--u));
+  margin-top: calc(40 * var(--u));
+}
+.scr-question__main {
+  /* --fit (set by useFitText) shrinks the prompt, options and ring when a long prompt would overflow. */
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  gap: calc(44 * var(--u));
+  text-align: center;
+}
+.scr-question__main .scr-prompt {
+  grid-area: prompt;
+  justify-self: center;
+  max-width: calc(1600 * var(--u));
+}
+.scr-question__main .scr-ring {
+  grid-area: ring;
+  justify-self: center;
+}
+.scr-question__main .scr-hint,
+.scr-question__main .scr-options {
+  grid-area: extra;
+}
+.scr-question__main .scr-hint {
+  justify-content: center;
+}
+
+/* Map round: prompt, timer and hint stacked in the middle of the screen. */
+.scr-question--map .scr-question__main {
+  grid-template-areas: 'prompt' 'ring' 'extra';
+  align-content: center;
+}
+.scr-question--map .scr-prompt {
+  font-size: calc(92 * var(--u) * var(--fit, 1));
+}
+/* The ring gives up size twice as fast as the text, down to 60%. */
+.scr-question--map .scr-ring {
+  --size: calc(330 * var(--u) * max(0.6, 2 * var(--fit, 1) - 1));
+}
+
+/* Choice round: prompt across the top, options in a 2×2 grid, timer to the right. */
+.scr-question--choice .scr-question__main {
+  grid-template-areas: 'prompt prompt' 'extra ring';
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: calc(56 * var(--u));
+}
+.scr-question--choice .scr-prompt {
+  font-size: calc(76 * var(--u) * var(--fit, 1));
+}
+.scr-question--choice .scr-options {
+  grid-template-columns: 1fr 1fr;
+}
+.scr-question--choice .scr-ring {
+  --size: calc(260 * var(--u) * max(0.6, 2 * var(--fit, 1) - 1));
+  align-self: center;
+}
+.scr-question--choice .scr-option {
+  font-size: calc(52 * var(--u) * var(--fit, 1));
+}
+
+/* With a clue photo or video: media left; timer, prompt and options or hint on the right. */
+.scr-question--media .scr-question__main {
+  flex: 0 0 calc(860 * var(--u));
+  grid-template-areas: 'ring' 'prompt' 'extra';
+  grid-template-rows: auto auto minmax(0, auto);
+  align-content: center;
+  gap: calc(30 * var(--u));
+}
+.scr-question--media .scr-prompt {
+  font-size: calc(48 * var(--u) * var(--fit, 1));
+}
+.scr-question--media .scr-ring {
+  --size: calc(200 * var(--u) * max(0.6, 2 * var(--fit, 1) - 1));
+}
+.scr-question--media .scr-hint {
+  font-size: calc(32 * var(--u));
+}
+.scr-question--media .scr-options {
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: auto;
+  gap: calc(16 * var(--u));
+}
+.scr-question--media .scr-option {
+  gap: calc(16 * var(--u));
+  padding: calc(14 * var(--u)) calc(20 * var(--u));
+  border-radius: calc(24 * var(--u));
+  font-size: calc(29 * var(--u) * var(--fit, 1));
+}
+
+.scr-media {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-radius: calc(36 * var(--u));
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+.scr-media img,
+.scr-media video {
+  position: absolute;
+  inset: calc(18 * var(--u));
+  width: calc(100% - 36 * var(--u));
+  height: calc(100% - 36 * var(--u));
+  object-fit: contain;
+  border-radius: calc(22 * var(--u));
+  background: var(--surface-soft);
+}
+.scr-media__hint {
+  position: absolute;
+  bottom: calc(36 * var(--u));
+  left: 50%;
+  translate: -50% 0;
+  padding: calc(10 * var(--u)) calc(26 * var(--u));
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: calc(26 * var(--u));
+  font-weight: 700;
+  white-space: nowrap;
+  flex-wrap: nowrap;
+}
+
+/* ---------- Countdown ring ---------- */
+
+.scr-ring {
+  --size: calc(300 * var(--u));
+  --ring: var(--rose);
+  position: relative;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  display: grid;
+  place-items: center;
+}
+.scr-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.scr-ring__track {
+  fill: rgba(255, 255, 255, 0.92);
+  stroke: var(--surface-soft);
+  stroke-width: 8;
+}
+.scr-ring__fill {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.25s linear;
+}
+.scr-ring__num {
+  position: relative;
+  font-family: var(--serif);
+  font-size: calc(var(--size) * 0.42);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-strong);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.scr-ring--urgent {
+  --ring: var(--coral);
+}
+.scr-ring--urgent .scr-ring__num {
+  color: var(--rose-deep);
+  animation: scr-tick 1s ease-out;
+}
+.scr-ring--paused {
+  --ring: #b9acd6;
+}
+.scr-ring--paused .scr-ring__num {
+  color: var(--muted);
+}
+
+/* ---------- Paused ---------- */
+
+.scr-paused {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: rgba(251, 247, 244, 0.55);
+  backdrop-filter: blur(calc(6 * var(--u)));
+  animation: scr-fade 0.3s ease-out;
+}
+.scr-paused__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(18 * var(--u));
+  padding: calc(56 * var(--u)) calc(110 * var(--u));
+  border-radius: calc(48 * var(--u));
+  background: var(--surface);
+  box-shadow: 0 calc(24 * var(--u)) calc(70 * var(--u)) rgba(61, 51, 64, 0.16);
+  text-align: center;
+}
+.scr-paused__icon {
+  display: flex;
+  gap: calc(22 * var(--u));
+}
+.scr-paused__icon::before,
+.scr-paused__icon::after {
+  content: '';
+  width: calc(30 * var(--u));
+  height: calc(100 * var(--u));
+  border-radius: calc(10 * var(--u));
+  background: #9d8fc7;
+}
+.scr-paused__title {
+  align-items: center;
+  font-family: var(--serif);
+  font-size: calc(120 * var(--u));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-strong);
+}
+.scr-paused__title .bi__zh {
+  font-family: var(--serif-zh);
+  font-size: calc(64 * var(--u));
+  letter-spacing: 0.2em;
+}
+.scr-paused__hint {
+  justify-content: center;
+  font-size: calc(34 * var(--u));
+  font-weight: 700;
+  color: var(--muted);
+}

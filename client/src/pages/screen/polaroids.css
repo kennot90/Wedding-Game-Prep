@@ -1,0 +1,155 @@
+/* The slideshow albums as polaroid prints on the Welcome loop. Positions come from polaroids.ts, in design pixels
+   on the 1920×1080 stage. The frame sizes here match its BORDER. */
+
+.scr-scene--polaroids {
+  /* Opaque, so the scene leaving underneath never shows through the blurred photo's soft edges. */
+  background: var(--wl-night);
+}
+.scr-scene--polaroids .scr-scene__media--blurred {
+  filter: blur(calc(36 * var(--u))) brightness(0.38) saturate(1.15);
+}
+/* A polaroid scene lasts 7 s a page, so longer than the 17 s drift of a photo scene. When the drift ended mid
+   scene, Safari redrew the whole blurred backdrop at once and the screen visibly jumped. This one never ends
+   within a scene: 120 s covers 17 pages. */
+.scr-scene--polaroids .scr-kb {
+  animation-duration: 120s;
+}
+
+.scr-polaroids__heading {
+  position: absolute;
+  top: calc(50 * var(--u));
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-shadow: var(--wl-glow);
+  /* The title waits for the one before it to go: two polaroid scenes in a row would otherwise cross-fade two
+     nearly identical titles a few pixels apart, which reads as the words sliding. */
+  animation: scr-polaroids-title-in 0.9s ease-out 0.9s both;
+}
+.scr-scene.is-leaving .scr-polaroids__heading {
+  animation: scr-polaroids-title-out 0.7s ease-in both;
+}
+@keyframes scr-polaroids-title-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes scr-polaroids-title-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.scr-polaroids__title {
+  display: flex;
+  align-items: baseline;
+  gap: calc(40 * var(--u));
+  color: var(--wl-gold);
+}
+.scr-polaroids__script {
+  font-family: var(--wl-script);
+  font-size: calc(108 * var(--u));
+  line-height: 1;
+}
+/* Latin letters in a Chinese title stay in the serif; the brush face's Latin letters are awkward. */
+.scr-polaroids__brush {
+  font-family: 'Cormorant Garamond', var(--wl-brush);
+  font-weight: 700;
+  font-size: calc(72 * var(--u));
+  letter-spacing: 0.1em;
+}
+/* ---------- One print ---------- */
+
+.scr-print {
+  position: absolute;
+  margin: 0;
+  transform: translate(-50%, -50%) rotate(var(--tilt));
+  /* Flipped over onto the table one after another, then a gentle drift while they lie there. */
+  animation:
+    scr-print-flip-in 1s cubic-bezier(0.2, 0.8, 0.3, 1) calc(0.5s + var(--i) * 0.28s) both,
+    scr-print-drift 9s ease-in-out calc(1.6s + var(--i) * 0.28s) infinite alternate;
+}
+/* Before the next page, the cards turn away one after another. */
+.scr-print--away {
+  animation: scr-print-flip-out 0.55s ease-in calc(var(--i) * 0.14s) both;
+}
+.scr-print:nth-of-type(even) {
+  --way: -1;
+}
+
+.scr-print__card {
+  padding: calc(22 * var(--u)) calc(22 * var(--u)) calc(92 * var(--u));
+  background: linear-gradient(160deg, #fffdf8, #f6f1e7);
+  border-radius: calc(3 * var(--u));
+  box-shadow:
+    0 calc(22 * var(--u)) calc(50 * var(--u)) rgba(0, 0, 0, 0.5),
+    0 calc(4 * var(--u)) calc(10 * var(--u)) rgba(0, 0, 0, 0.35);
+}
+.scr-print__card img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  background: #2a1714;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+@keyframes scr-print-flip-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(calc(var(--tilt) - 8deg)) perspective(calc(1800 * var(--u))) rotateY(-95deg)
+      scale(1.06);
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--tilt)) perspective(calc(1800 * var(--u))) rotateY(0deg) scale(1);
+  }
+}
+@keyframes scr-print-flip-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--tilt)) perspective(calc(1800 * var(--u))) rotateY(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(calc(var(--tilt) + 6deg)) perspective(calc(1800 * var(--u))) rotateY(95deg);
+  }
+}
+/* A breath of movement while the print lies there: a few pixels and under a degree. */
+@keyframes scr-print-drift {
+  from {
+    transform: translate(-50%, -50%) rotate(var(--tilt));
+  }
+  to {
+    transform: translate(calc(-50% + 5 * var(--way, 1) * var(--u)), calc(-50% - 6 * var(--u)))
+      rotate(calc(var(--tilt) + 0.7deg * var(--way, 1)));
+  }
+}
+
+/* Reduced motion: the prints fade in where they lie, and stay still. */
+@media (prefers-reduced-motion: reduce) {
+  .scr-print {
+    animation: scr-print-fade 1s ease-out calc(0.6s + var(--i) * 0.3s) both;
+  }
+  .scr-print--away {
+    animation: scr-print-fade 0.6s ease-in reverse both;
+  }
+}
+@keyframes scr-print-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

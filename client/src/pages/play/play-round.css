@@ -1,0 +1,214 @@
+/* /play rounds: overrides on the shared round styles in styles.css. Scoped under .play (see play.css). */
+
+/* ---------- Rounds ---------- */
+
+.play .clue__time--paused {
+  background: var(--butter);
+  color: #7a5d12;
+}
+
+/* A miss, a wrong choice or no answer is not a win: no green pill. */
+.play .result__points--none {
+  background: var(--surface-soft);
+  color: var(--muted);
+  animation: none;
+}
+
+.play .waiting {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: var(--text-md);
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.play .waiting--sending {
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+
+.play .waiting--locked {
+  background: var(--sage);
+  color: #3f7457;
+}
+
+.play .waiting--locked::before {
+  content: '\2713';
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--sage-deep);
+  color: #fff;
+  font-size: var(--text-sm);
+}
+
+.play .waiting--paused,
+.play .waiting--time-up {
+  background: var(--butter);
+  color: #7a5d12;
+}
+
+/* The reveal result sits in the middle of the fixed-height bar under the map, not at its foot. */
+.play .action-bar > .result {
+  margin: auto 0;
+}
+
+/* Under a map the bar's height is fixed: the waiting note takes what the hint leaves, and with no answer the
+   whole bar becomes the yellow panel, since a panel inside it would not fit. */
+@media (max-width: 767px) {
+  .play .map-area + .action-bar .waiting {
+    flex: 1;
+    min-height: 0;
+    padding-block: 4px;
+    font-size: var(--text-body);
+  }
+
+  .play .map-area + .action-bar:has(.result--skipped) {
+    background: var(--butter);
+  }
+
+  .play .map-area + .action-bar .result--skipped {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+}
+
+/* Locked in: the picked option stays vivid, the rest step back. */
+.play .choice:disabled:not(.selected):not(.correct):not(.wrong):not(.dimmed) {
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+/* ---------- Practice rounds ---------- */
+
+/* On a narrow phone the badge wraps inside itself, so the timer keeps its place on the same row. */
+.play .clue__round {
+  flex: none;
+}
+
+.play .clue__practice {
+  min-width: 0;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: var(--butter);
+  color: #7a5d12;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.play .clue__time {
+  flex: none;
+}
+
+/* ---------- One-tap choices ---------- */
+
+.play .action-bar__hint--tap {
+  flex: none;
+  min-height: 56px;
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ---------- Choice reveal: the answer and your pick are tagged, never implied ---------- */
+
+/* The tags replace the corner tick and cross, which read as "selected". */
+.play .choice.correct::after,
+.play .choice.wrong::after {
+  content: none;
+}
+
+/* Only your own pick gets the strong ring; the answer alone stays flat. */
+.play .choice.correct:not(.mine) {
+  box-shadow: none;
+}
+
+.play .choice.mine {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px var(--ink),
+    var(--shadow-md);
+}
+
+.play .choice__tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.play .choice__tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.play .choice__tag--answer {
+  background: var(--sage-deep);
+}
+
+.play .choice__tag--mine {
+  background: var(--ink);
+}
+
+.play .choice__tag--mine-wrong {
+  background: var(--coral);
+}
+
+/* ---------- Result bar ---------- */
+
+.play .result__score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+/* Wraps to two short lines so the headline on the left keeps its width on a 360 px phone. */
+.play .result__practice {
+  max-width: 96px;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #7a5d12;
+  text-align: right;
+}
+
+/* No answer: said plainly in a panel, so the green option above is not mistaken for a pick. */
+.play .result--skipped {
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: var(--butter);
+}
+
+.play .result--skipped .result__headline {
+  color: #6b4f0c;
+}
+
+.play .result--skipped .result__detail {
+  color: #7a5d12;
+}
+
+.play .result__points--skipped {
+  background: #fff;
+  color: #6b4f0c;
+  animation: none;
+}

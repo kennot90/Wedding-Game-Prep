@@ -1,0 +1,335 @@
+/* /admin quiz editor: the map and choice round forms. Classes are prefixed qe- (global stylesheets). */
+
+/* ---------- Round form ---------- */
+
+.qe-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qe-form__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.qe-form__head h3 {
+  margin: 0;
+  white-space: nowrap;
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.qe-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.qe-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.qe-field__label {
+  padding: 0;
+  font-size: var(--text-md);
+  font-weight: 800;
+}
+
+.qe-bilingual {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.qe-lang {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.qe-lang__tag {
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.qe-input {
+  width: 100%;
+  font-family: inherit;
+}
+
+textarea.qe-input {
+  padding: 10px 14px;
+  line-height: 1.35;
+  resize: vertical;
+}
+
+.qe-input.is-invalid {
+  border-color: var(--admin-danger);
+  background: #fffafa;
+}
+
+.qe-input:disabled {
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+
+.qe-error {
+  color: var(--admin-danger-ink);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.qe-number {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qe-number__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qe-number__row .qe-input {
+  max-width: 140px;
+}
+
+/* Photo */
+
+.qe-photo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.qe-photo__frame {
+  width: 160px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  object-fit: cover;
+}
+
+.qe-photo__actions {
+  flex: 1 1 200px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.qe-photo__actions p {
+  flex-basis: 100%;
+}
+
+.qe-photo__actions label {
+  cursor: pointer;
+}
+
+.qe-photo__actions label.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Map: .map-area is a flex child in the play layout, so it needs its own height here. */
+
+.map-area.qe-map {
+  flex: none;
+  height: 380px;
+  /* Keeps the search box's high z-index inside the map, under the sticky save bar. */
+  isolation: isolate;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.qe-pin {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Closeness presets */
+
+.qe-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.qe-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 60px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+}
+
+.qe-preset strong {
+  font-size: var(--text-md);
+}
+
+.qe-preset small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.qe-preset[aria-pressed='true'] {
+  border-color: var(--rose);
+  background: var(--blush);
+  box-shadow: 0 0 0 3px rgba(214, 138, 158, 0.18);
+}
+
+.qe-preset:disabled {
+  opacity: 0.55;
+}
+
+.qe-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.qe-advanced summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 800;
+  color: var(--rose-deep);
+  cursor: pointer;
+}
+
+.qe-advanced__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+/* Choice options */
+
+.qe-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qe-option {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.qe-option.is-correct {
+  border-color: var(--sage-deep);
+  background: #f6fbf7;
+}
+
+.qe-option__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.qe-option__correct {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 800;
+}
+
+.qe-option__correct input,
+.qe-toggle input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--rose-deep);
+}
+
+.qe-option .qe-field__label {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+/* Time and points */
+
+.qe-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 28px;
+}
+
+.qe-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.qe-toggle span {
+  display: flex;
+  flex-direction: column;
+}
+
+.qe-toggle small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .qe-presets {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .map-area.qe-map {
+    height: 440px;
+  }
+}
+
+/* On a phone each language gets the full width, so a long question stays readable. */
+@media (max-width: 599px) {
+  .qe-bilingual {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
