@@ -14,7 +14,9 @@
     "test": "vitest run",
     "typecheck": "tsc -p client --noEmit && tsc -p server --noEmit",
     "format": "prettier --write .",
-    "check": "prettier --check . && npm run typecheck && vitest run"
+    "check": "prettier --check . && npm run typecheck && vitest run",
+    "build:pages": "npm run build -w client -- --mode pages --outDir dist-pages",
+    "test:pages": "npm run build:pages && node scripts/demo-e2e.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.0",

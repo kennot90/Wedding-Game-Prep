@@ -7,7 +7,10 @@ export const q = {
   tabHost: 'Host controls',
   tabQuiz: 'Quiz',
   title: 'Quiz questions',
-  lead: 'Build the rounds here. Changes stay on this page until you press “Save quiz”.',
+  lead:
+    import.meta.env.MODE === 'pages'
+      ? 'Edit the sample rounds, then choose Save quiz to try them in this tab. Refreshing resets the demo.'
+      : 'Build the rounds here. Changes stay on this page until you press “Save quiz”.',
   loading: 'Loading the quiz…',
   readOnly:
     'The game is running, so the quiz is read-only. You can edit it again after “Reset to lobby” on Host controls.',
@@ -19,7 +22,10 @@ export const q = {
     '“{name}” has {n} questions. These will replace the rounds in the editor. Your live game stays the same until you choose Save quiz.',
   importConfirm: 'Preview questions',
   importFailed: 'Choose a playable wedding quiz (.html) or its question file (.json) under 1 MB.',
-  importNotice: 'Check the questions below. Save quiz replaces the live rounds. Discard changes brings them back.',
+  importNotice:
+    import.meta.env.MODE === 'pages'
+      ? 'Check the questions below. Save quiz replaces the sample rounds in this tab.'
+      : 'Check the questions below. Save quiz replaces the live rounds. Discard changes brings them back.',
 
   // List
   kindMap: 'Map pin',
@@ -44,7 +50,10 @@ export const q = {
   discardTitle: 'Discard unsaved changes?',
   discardBody: 'The quiz goes back to the last saved version. Anything typed since then is lost.',
   discardOk: 'Discard',
-  photoHintChoice: 'JPEG, PNG or WebP. Shown above the options. Guests get a copy with the location removed.',
+  photoHintChoice:
+    import.meta.env.MODE === 'pages'
+      ? 'Try a JPEG, PNG or WebP in this tab. Add the original photo again on your live site.'
+      : 'JPEG, PNG or WebP. Shown above the options. Guests get a copy with the location removed.',
   view: 'View',
   moveUp: 'Move round {n} up',
   moveDown: 'Move round {n} down',
@@ -74,10 +83,15 @@ export const q = {
   uploading: 'Uploading…',
   photoAlt: 'Clue photo',
   photoHint:
-    'JPEG, PNG or WebP. If the photo has a location, the answer pin is set from it. Guests get a copy with the location removed.',
+    import.meta.env.MODE === 'pages'
+      ? 'Try a JPEG, PNG or WebP in this tab. Set the answer on the map. Add the original photo again on your live site.'
+      : 'JPEG, PNG or WebP. If the photo has a location, the answer pin is set from it. Guests get a copy with the location removed.',
   videoKept: 'This round has a video clue from quiz.json. Uploading a photo replaces it.',
   gpsFound: 'The answer pin was set from the photo’s location ({where}). Check it on the map.',
-  gpsMissing: 'This photo has no location. Tap the map or search to set the answer pin.',
+  gpsMissing:
+    import.meta.env.MODE === 'pages'
+      ? 'Choose the answer on the map or search for a place.'
+      : 'This photo has no location. Tap the map or search to set the answer pin.',
   answerPin: 'Answer pin',
   answerPinHint: 'Tap the map or search for a place. Drag the pin to adjust it.',
   mapUnavailable: 'The map could not load. Check the internet connection.',
@@ -114,14 +128,17 @@ export const q = {
   save: 'Save quiz',
   saving: 'Saving…',
   unsaved: 'Unsaved changes',
-  allSaved: 'All changes saved',
+  allSaved: import.meta.env.MODE === 'pages' ? 'Saved in this tab' : 'All changes saved',
   theQuiz: 'the quiz',
   roundN: 'round {n}',
   roundsN: 'rounds {list} and {last}',
   fixOne: 'Not saved yet: 1 thing to fix in {rounds}.',
   fixMany: 'Not saved yet: {n} things to fix in {rounds}.',
   tapToGo: 'Tap one below to go there.',
-  savedNote: 'Quiz saved. The big screen and phones use it from the next “Start game”.',
+  savedNote:
+    import.meta.env.MODE === 'pages'
+      ? 'Saved in this tab. Choose Host controls and Start game to play your quiz.'
+      : 'Quiz saved. The big screen and phones use it from the next “Start game”.',
   errUnauthorized: 'Your login has ended. Reload the page and log in again.',
   conflictTitle: 'Someone saved the quiz from another device',
   conflictBody:

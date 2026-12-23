@@ -6,3 +6,4 @@ package-lock.json
 e2e-screenshots
 Start Here.html
 docs/*.html
+client/dist-pages/

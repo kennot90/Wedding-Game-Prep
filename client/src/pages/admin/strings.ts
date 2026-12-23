@@ -20,7 +20,7 @@ export const s = {
   connLive: 'Connected',
   connReconnecting: 'Reconnecting…',
   connWaiting: 'Waiting for the game…',
-  connFixture: 'Sample data (not live)',
+  connFixture: import.meta.env.MODE === 'pages' ? 'Demo · resets on refresh' : 'Sample data (not live)',
   logout: 'Log out',
 
   // Status header
@@ -64,7 +64,10 @@ export const s = {
   startBreak: 'Start photo break',
 
   // Hints under the primary button
-  hintLobby: 'Guests are joining. Start when everyone is in.',
+  hintLobby:
+    import.meta.env.MODE === 'pages'
+      ? 'Start game to play as Alex, or choose Guest above to join with your own name.'
+      : 'Guests are joining. Start when everyone is in.',
   hintQuestion: 'The answer shows by itself once everyone has answered, or when time runs out.',
   hintPaused: 'The timer is paused. Guests cannot answer until you resume.',
   hintReveal: 'The answer is on the big screen.',
@@ -156,7 +159,10 @@ export const s = {
   colScore: 'Score',
   colAnswered: 'Answered',
   kick: 'Remove',
-  noPlayers: 'No players yet. Share the join link or show the big screen QR code.',
+  noPlayers:
+    import.meta.env.MODE === 'pages'
+      ? 'Try a round on your own. Switch between Guest, Host and Big screen to follow the same game.'
+      : 'No players yet. Share the join link or show the big screen QR code.',
   noMatches: 'No player matches “{q}”.',
   langEn: 'EN',
   langZh: '中文',
@@ -183,8 +189,14 @@ export const s = {
   screenGame: 'Game',
   showWelcome: 'Show welcome',
   showGame: 'Show game',
-  screenHintWelcome: 'Guests see your photos. They cannot see the join code yet.',
-  screenHintLobby: 'Guests see the join QR code and can join the quiz now.',
+  screenHintWelcome:
+    import.meta.env.MODE === 'pages'
+      ? 'Choose Big screen above to preview the welcome slideshow.'
+      : 'Guests see your photos. They cannot see the join code yet.',
+  screenHintLobby:
+    import.meta.env.MODE === 'pages'
+      ? 'Choose Big screen above to preview the lobby. Scanning the demo QR code opens a separate game.'
+      : 'Guests see the join QR code and can join the quiz now.',
   screenHintPodium: 'The podium is on the big screen. Switch to Welcome to show your photos again.',
   screenHintWelcomeAfter: 'Your photos are back on the big screen.',
   screenHintPlaying: 'The game is on the big screen. Welcome comes back in the lobby or after the podium.',

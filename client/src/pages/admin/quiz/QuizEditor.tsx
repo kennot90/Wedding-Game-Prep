@@ -251,6 +251,17 @@ export function QuizEditor({ token, editable }: { token: AdminToken; editable: b
               }}
             />
           )}
+          {import.meta.env.MODE === 'pages' && !dirty && (
+            <div>
+              <button className="admin-btn admin-btn--outline" type="button" onClick={() => exportQuestions(draft)}>
+                Export questions
+              </button>
+              <p className="admin-muted admin-small">
+                Keep a private copy for your live game. Includes answers and map pins. Add photos again on the live
+                site.
+              </p>
+            </div>
+          )}
           <ol className="qe-list">
             {rounds.map((round, i) => (
               <RoundRow
@@ -387,6 +398,19 @@ export function QuizEditor({ token, editable }: { token: AdminToken; editable: b
 
 const sameQuiz = (a: QuizDraft | null, b: QuizDraft | null) => JSON.stringify(a) === JSON.stringify(b)
 
+// Photos in the demo belong to this tab. Their blob URLs cannot be reused on another device.
+function exportQuestions(quiz: QuizDraft) {
+  const questions = quiz.questions.map(({ media: _, ...question }) => question)
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify({ ...quiz, questions }, null, 2)], { type: 'application/json' }),
+  )
+  const link = document.createElement('a')
+  link.href = url
+  link.download = 'quiz.json'
+  link.click()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 // v2 also stores the saved quiz the draft was based on. The v1 key held only the draft, which could not
 // tell when the server quiz had changed underneath it, so a v1 draft is dropped rather than restored.
 const DRAFT_KEY = 'quiz-editor-draft-v2'
@@ -401,6 +425,7 @@ type StoredOutcome = { kind: 'none' } | { kind: 'restored'; draft: QuizDraft } |
 
 /** Unsaved edits survive a logout, a closed tab or a crash. This browser only; the server copy is untouched. */
 function storeDraft(stored: StoredDraft | null) {
+  if (import.meta.env.MODE === 'pages') return
   try {
     if (stored) window.localStorage.setItem(DRAFT_KEY, JSON.stringify(stored))
     else window.localStorage.removeItem(DRAFT_KEY)
@@ -414,6 +439,7 @@ function storeDraft(stored: StoredDraft | null) {
  * If the quiz was saved since (another device, a script), restoring would quietly undo that save.
  */
 function takeStoredDraft(saved: QuizDraft): StoredOutcome {
+  if (import.meta.env.MODE === 'pages') return { kind: 'none' }
   try {
     const hadV1 = window.localStorage.getItem(V1_DRAFT_KEY) !== null
     window.localStorage.removeItem(V1_DRAFT_KEY)

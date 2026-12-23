@@ -56,6 +56,7 @@ async function refusal(res: Response): Promise<{ error: string; text: string; pr
 }
 
 export async function loadQuiz(token: AdminToken): Promise<Loaded> {
+  if (import.meta.env.MODE === 'pages') return (await import('../../../demo/room')).readQuiz()
   try {
     const res = await fetch('/api/admin/quiz', { headers: { 'x-admin-token': token } })
     if (!res.ok) return { ok: false, text: (await refusal(res)).text }
@@ -68,6 +69,15 @@ export async function loadQuiz(token: AdminToken): Promise<Loaded> {
 
 /** `basedOn` is the version this copy started from; null replaces whatever is saved. */
 export async function saveQuiz(token: AdminToken, quiz: Quiz, basedOn: string | null): Promise<Saved> {
+  if (import.meta.env.MODE === 'pages')
+    return (
+      (await import('../../../demo/room')).writeQuiz(quiz) ?? {
+        ok: false,
+        changedElsewhere: false,
+        text: q.errNotInLobby,
+        problems: [],
+      }
+    )
   try {
     const res = await fetch('/api/admin/quiz', {
       method: 'PUT',
@@ -90,6 +100,20 @@ export async function saveQuiz(token: AdminToken, quiz: Quiz, basedOn: string | 
 }
 
 export async function uploadCluePhoto(token: AdminToken, file: File): Promise<Photo> {
+  if (import.meta.env.MODE === 'pages') {
+    if (!['image/jpeg', 'image/webp', 'image/png'].includes(file.type)) return { ok: false, text: q.errWrongType }
+    if (file.size > 30 * 1024 * 1024) return { ok: false, text: q.errTooLarge }
+    const src = URL.createObjectURL(file)
+    try {
+      const image = new Image()
+      image.src = src
+      await image.decode()
+      return { ok: true, src, gps: null }
+    } catch {
+      URL.revokeObjectURL(src)
+      return { ok: false, text: q.errUnreadable }
+    }
+  }
   const form = new FormData()
   form.append('file', file)
   try {
@@ -117,6 +141,10 @@ export function useAdminImage(src: string | null, token: AdminToken): AdminImage
   useEffect(() => {
     if (!src) {
       setImage(null)
+      return
+    }
+    if (import.meta.env.MODE === 'pages') {
+      setImage(src.startsWith('blob:') ? { status: 'ready', url: src } : { status: 'failed' })
       return
     }
     setImage({ status: 'loading' })

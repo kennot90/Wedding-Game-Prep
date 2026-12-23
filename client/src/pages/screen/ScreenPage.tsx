@@ -60,6 +60,15 @@ export function ScreenPage() {
 }
 
 /** The welcome loop and photo breaks fill the screen with the slideshow photos on a dark ground. */
+export function PreviewScreen({ snapshot, content }: { snapshot: ScreenSnapshot; content: ScreenContent }) {
+  useScreenChrome()
+  return (
+    <Shell dark={onPhotos(snapshot)}>
+      <Stage received={{ snap: snapshot, offset: 0 }} content={content} />
+    </Shell>
+  )
+}
+
 function onPhotos(snap: ScreenSnapshot): boolean {
   return snap.screen === 'welcome' || snap.stage.name === 'break'
 }

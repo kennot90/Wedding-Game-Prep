@@ -52,6 +52,7 @@ export function ClueCard({ question, lang, index, rounds, countdown }: Props) {
 
 /** Quiz files may name a clue file bare ("meet.jpg"); the server serves those under /media/quiz/. */
 export function clueMediaUrl(src: string): string {
+  if (import.meta.env.MODE === 'pages' && src.startsWith('blob:')) return src
   return /^(\/|https?:|data:)/.test(src) ? src : `/media/quiz/${encodeURIComponent(src)}`
 }
 

@@ -43,7 +43,9 @@ export function HostControls({
   connection,
   send,
   onLogout,
+  openScreen,
 }: {
+  openScreen?: () => void
   feed: Feed
   connection: Connection
   send: SendCommand
@@ -103,7 +105,7 @@ export function HostControls({
     }
     setBusy(movesStage(action.command) ? { label: action.label, fromKey, acked: true } : null)
     setFeedback(
-      connection === 'fixture'
+      connection === 'fixture' && !openScreen
         ? { tone: 'info', text: fmt(s.fixtureSent, { what: action.label }) }
         : { tone: 'ok', text: fmt(s.done, { what: action.label }) },
     )
@@ -191,7 +193,11 @@ export function HostControls({
                     className="admin-btn admin-btn--primary admin-btn--hero"
                     disabled={locked}
                     onClick={() =>
-                      request({ command: primary.command, label: primary.label, confirm: primary.confirm })
+                      request({
+                        command: primary.command,
+                        label: primary.label,
+                        confirm: openScreen && primary.command.type === 'start' ? null : primary.confirm,
+                      })
                     }
                   >
                     {busyLabel(primary.label)}
@@ -211,7 +217,11 @@ export function HostControls({
                 )}
               </div>
             </div>
-            <p className="admin-hint">{primary.hint}</p>
+            <p className="admin-hint">
+              {openScreen && stage.name === 'lobby' && snapshot.players > 0
+                ? 'Start game to play as the guest you joined with.'
+                : primary.hint}
+            </p>
             {secondary.length > 0 && (
               <div className="admin-secondary">
                 <h3 className="admin-label">{s.moreActions}</h3>
@@ -234,7 +244,7 @@ export function HostControls({
 
           <AutoRunCard snapshot={snapshot} offsetMs={offsetMs} send={send} disabled={offline} />
           <QuestionPanel stage={stage} upcoming={snapshot.upcoming} rounds={snapshot.rounds} />
-          <ScreenLinks joinUrl={snapshot.joinUrl} fixture={connection === 'fixture'} />
+          <ScreenLinks preview={openScreen} joinUrl={snapshot.joinUrl} fixture={connection === 'fixture'} />
         </div>
 
         <Roster roster={snapshot.roster} stage={stage} onKick={kick} disabled={locked} />

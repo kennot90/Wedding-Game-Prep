@@ -12,19 +12,19 @@ For a wedding where guests use their own mobile data, run Wedding Prep on a serv
 
 Ask your helper for the game website address and your private host password. The addresses below all use the same site. Replace `quiz.example.com` with the hostname your helper sends you.
 
-| Who needs it | Address                             | What to do                                                                                                           |
-| ------------ | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Couple       | `https://quiz.example.com/try.html` | Choose **Make it ours**, edit your questions, then choose **Host a live game → Open in host controls**.              |
-| Emcee        | `https://quiz.example.com/admin`    | Sign in privately. If the couple sent you a file, use **Quiz → Import browser quiz** while the game is in the lobby. |
-| Projector    | `https://quiz.example.com/screen`   | Show the QR code, questions and scores.                                                                              |
-| Guests       | `https://quiz.example.com/play`     | Scan the lobby code, choose a language and enter a name.                                                             |
+| Who needs it | Address                               | What to do                                                                                                                                     |
+| ------------ | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Couple       | `https://quiz.example.com/admin#quiz` | Sign in and edit the questions here, or rehearse in the [demo](https://kennot90.github.io/wedding-prep/#quiz) and choose **Export questions**. |
+| Emcee        | `https://quiz.example.com/admin`      | Sign in privately. If the couple sent you a file, use **Quiz → Import browser quiz** while the game is in the lobby.                           |
+| Projector    | `https://quiz.example.com/screen`     | Show the QR code, questions and scores.                                                                                                        |
+| Guests       | `https://quiz.example.com/play`       | Scan the lobby code, choose a language and enter a name.                                                                                       |
 
-1. In the host tab, choose **Preview questions**. Check the answers. **Save quiz** replaces all rounds. **Discard changes** cancels the preview.
+1. To import a demo quiz, select the exported `quiz.json` and choose **Preview questions**. Check the answers and add any clue photos again. **Save quiz** replaces all rounds. **Discard changes** cancels the preview.
 2. Choose **Host controls → Game lobby → Open big screen window**. Move the new window onto the projector. Keep the host tab and saved quiz files private.
-3. Turn off Wi-Fi on a phone and scan the QR code. Join with a test name. Check **Players** on the host page and select **Start game**. A quiz made in the browser starts scoring immediately.
+3. Turn off Wi-Fi on a phone and scan the QR code. Join with a test name. Check **Players** on the host page and select **Start game**. Rounds marked **Practice** do not count toward the final score.
 4. After rehearsal, select **Reset to lobby → Reset everything**. This removes the test players and scores. Your saved questions stay in place.
 
-If the host link starts with `127.0.0.1` or `localhost`, it only works on that computer. If the QR code opens the sample or a different wedding, check the website address with your helper before you save. Never upload the playable HTML file to a public web folder. Anyone who can open it can read the answers.
+If the host link starts with `127.0.0.1` or `localhost`, it only works on that computer. If the QR code opens the sample or a different wedding, check the website address with your helper before you save. Keep exported quiz files private. Anyone who opens the file can read the answers.
 
 ## For the person setting up the server
 
@@ -63,7 +63,7 @@ docker compose ps
 
 ### Transfer an existing server or laptop installation
 
-Skip this section for a playable browser quiz. Use the import button in the editor. These transfer steps cover live game files, including uploaded photos, slideshows and seating data.
+Skip this section for a demo export or a previously saved playable HTML quiz. Use the import button in the editor. These transfer steps cover live game files, including uploaded photos, slideshows and seating data.
 
 To move an existing rehearsal to a **fresh** server, stop both copies first. Back up any existing server files. Use SFTP to copy these items from the laptop into the same paths on the server. Keep the server's `.env` file.
 

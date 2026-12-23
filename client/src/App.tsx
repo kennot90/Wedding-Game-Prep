@@ -18,6 +18,7 @@ export function App() {
             <Route path="play" element={<PlayPage />} />
             <Route path="screen" element={<ScreenPage />} />
             <Route path="admin" element={<AdminPage />} />
+            <Route path="try.html" element={<Navigate to="/admin#quiz" replace />} />
             <Route path="seat" element={<SeatPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

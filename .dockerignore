@@ -12,3 +12,4 @@ e2e-screenshots
 wifi.env
 *.tar.gz
 *.zip
+client/dist-pages/

@@ -8,7 +8,7 @@ export const sp = {
   loading: 'Loading the seating plan…',
 
   // Saving
-  saved: 'All changes saved',
+  saved: import.meta.env.MODE === 'pages' ? 'Saved in this tab · refresh resets the plan' : 'All changes saved',
   unsaved: 'Unsaved changes…',
   saving: 'Saving…',
   saveFailed: 'Could not save: {reason}',

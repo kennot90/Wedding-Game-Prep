@@ -20,3 +20,4 @@ content/slideshow/*
 wifi.env
 *.tar.gz
 *.zip
+client/dist-pages/

@@ -42,6 +42,7 @@ async function refusal(res: Response): Promise<{ error: SeatingRefusal['error'] 
 
 export async function loadSeating(token: AdminToken): Promise<SavedPlan | { ok: false; text: string }> {
   try {
+    if (import.meta.env.MODE === 'pages') return (await import('../../../demo/room')).readPlan()
     const res = await fetch('/api/admin/seating', { headers: { 'x-admin-token': token } })
     if (!res.ok) return { ok: false, text: (await refusal(res)).text }
     return SavedPlanSchema.parse(await res.json())
@@ -53,6 +54,7 @@ export async function loadSeating(token: AdminToken): Promise<SavedPlan | { ok: 
 /** `basedOn` is the version this copy started from; null overwrites whatever is saved. */
 export async function saveSeating(token: AdminToken, plan: SeatingPlan, basedOn: string | null): Promise<Saved> {
   try {
+    if (import.meta.env.MODE === 'pages') return (await import('../../../demo/room')).writePlan(plan)
     const res = await fetch('/api/admin/seating', {
       method: 'PUT',
       headers: {

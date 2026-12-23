@@ -40,6 +40,7 @@ function guardedGoogle(apiKey: string, mapId: string): MapProvider {
 let configured: Promise<MapProvider> | null = null
 
 function configuredProvider(): Promise<MapProvider> {
+  if (import.meta.env.MODE === 'pages') return Promise.resolve(osmProvider)
   configured ??= fetch('/api/config')
     .then((res) => res.json())
     .then((body: unknown) => {

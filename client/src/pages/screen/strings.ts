@@ -97,5 +97,11 @@ const zh: Record<ScreenKey, string> = {
 const strings: Record<Lang, Record<ScreenKey, string>> = { en, zh }
 
 export function st(lang: Lang, key: ScreenKey, vars: Record<string, string | number> = {}): string {
+  if (import.meta.env.MODE === 'pages') {
+    if (key === 'scanToJoin') return lang === 'en' ? 'Try a separate demo' : '体验独立演示'
+    if (key === 'howTo1')
+      return lang === 'en' ? 'Choose Guest above to play in this tab' : '点击上方 Guest 在此页面体验'
+    if (key === 'joinAt') return lang === 'en' ? 'Demo' : '演示'
+  }
   return strings[lang][key].replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`))
 }

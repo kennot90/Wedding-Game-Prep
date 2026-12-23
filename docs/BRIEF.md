@@ -60,3 +60,9 @@ imported by both.
   `client/src/live/` holds the socket helpers and dev fixtures (`?fixture=`). `client/src/maps/` holds the
   MapProvider. `client/src/game/` holds the phone round components.
 - `npm run dev` runs the server on :3001 and the client on :5173, with a proxy between them.
+
+## Browser rehearsal
+
+Run `npm ci` and `npm run build:pages` from the repository root. Open `client/dist-pages/index.html` directly in a browser. Maps, place search and web fonts use the internet. To run the browser check, install Chromium with `npx playwright install chromium` and run `npm run test:pages`.
+
+The Pages build uses the host workspace, guest game, projector and game engine from the live app. The demo keeps the room, quiz and seating plan in memory for one tab. Its slideshow includes only the listed sample illustrations. GitHub Pages serves the built file at the project root and at `try.html`. On a live installation the old `/try.html` link opens the host quiz editor and requires a login.

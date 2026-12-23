@@ -7,7 +7,7 @@ import { getSocket, useConnected } from '../../live/socket'
 import { useFixture } from '../../live/useFixture'
 import { HostControls, type Connection } from './HostControls'
 import { Login } from './Login'
-import { readToken, sendCommand, storeToken, useAdminFeed, type LoginError, type SendCommand } from './live'
+import { readToken, sendCommand, storeToken, useAdminFeed, type LoginError, type SendCommand, type Feed } from './live'
 import { QuizEditor } from './quiz/QuizEditor'
 import { q } from './quiz/strings'
 import { SeatingPlanner } from './seating/SeatingPlanner'
@@ -65,11 +65,33 @@ function AuthedAdmin({ token, onLeave }: { token: AdminToken; onLeave: (error: L
   const send = useCallback<SendCommand>((command) => sendCommand(socket, token, command), [socket, token])
   const connection: Connection = connected ? 'live' : 'reconnecting'
 
+  if (!feed) return <Splash text={connected ? s.connWaiting : s.connReconnecting} onLogout={() => onLeave(null)} />
+  return <AdminWorkspace token={token} feed={feed} connection={connection} send={send} onLogout={() => onLeave(null)} />
+}
+
+export function AdminWorkspace({
+  token,
+  feed,
+  connection,
+  send,
+  onLogout,
+  openScreen,
+}: {
+  token: AdminToken
+  feed: Feed
+  connection: Connection
+  send: SendCommand
+  onLogout: (() => void) | null
+  openScreen?: () => void
+}) {
   const [tab, setTab] = useState<'host' | 'quiz' | 'seating'>(() =>
-    ['#quiz', '#browser-quiz'].includes(window.location.hash) ? 'quiz' : 'host',
+    ['#quiz', '#browser-quiz'].includes(window.location.hash)
+      ? 'quiz'
+      : window.location.hash === '#seating'
+        ? 'seating'
+        : 'host',
   )
 
-  if (!feed) return <Splash text={connected ? s.connWaiting : s.connReconnecting} onLogout={() => onLeave(null)} />
   // Both views stay mounted, so switching tabs never throws away an unsaved quiz draft.
   return (
     <div className="admin-shell">
@@ -85,7 +107,7 @@ function AuthedAdmin({ token, onLeave }: { token: AdminToken; onLeave: (error: L
         </button>
       </nav>
       <div className="admin-shell__view" hidden={tab !== 'host'}>
-        <HostControls feed={feed} connection={connection} send={send} onLogout={() => onLeave(null)} />
+        <HostControls feed={feed} connection={connection} send={send} onLogout={onLogout} openScreen={openScreen} />
       </div>
       <div className="admin admin-shell__view" hidden={tab !== 'quiz'}>
         <main className="qe-page">

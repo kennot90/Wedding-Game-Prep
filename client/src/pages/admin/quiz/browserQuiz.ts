@@ -29,6 +29,6 @@ export function readBrowserQuiz(source: string): Quiz {
         }
       : data,
   )
-  if (quiz.questions.some((round) => round.kind !== 'choice' || round.media)) throw new Error('Expected a browser quiz')
+  if (quiz.questions.some((round) => round.media)) throw new Error('Expected a browser quiz')
   return quiz
 }

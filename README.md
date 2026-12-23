@@ -1,37 +1,29 @@
 # Wedding Prep
 
-Turn your stories into a wedding quiz. Guests can play on their phones or vote by a show of hands while you reveal each answer on the big screen.
+Run a wedding quiz in English and Chinese. Guests can drop a pin on a map, answer questions about the couple and see the results on the big screen.
 
-**[Play the three-question demo](https://kennot90.github.io/wedding-prep/)** · Opens in your browser. No sign-up, installation or download.
+**[Try Wedding Prep in your browser](https://kennot90.github.io/wedding-prep/)** · [Edit the quiz](https://kennot90.github.io/wedding-prep/#quiz) · [Plan the tables](https://kennot90.github.io/wedding-prep/#seating)
 
-[![Sample quiz for Alex and Sam. Where did we go on our first date? A rooftop café, the night safari, a hawker centre or a pottery class?](docs/quiz-preview.png)](https://kennot90.github.io/wedding-prep/)
+The demo uses the same screens, sample rounds and scoring as the Docker app. No sign-in or download needed.
 
-<details>
-<summary>Made your guess? Reveal the answer here</summary>
+[![Wedding Prep host controls with the Start game button and the Host, Guest and Big screen tabs](docs/quiz-preview.png)](https://kennot90.github.io/wedding-prep/)
 
-**C · A hawker centre.** That's where Alex and Sam had their first date in the sample quiz.
+## Rehearse in one tab
 
-</details>
+1. Choose **Start game** to play as Alex. Tap the map near the Merlion in Singapore, then choose **Confirm**. This first round is practice.
+2. Choose **Big screen** at the top to see the answer. Switch back to **Guest** for the next question. Choose **Host** to pause the game or **Reset to lobby** to end the rehearsal.
+3. To try joining with your own name, start in **Guest**, choose a language and join. Switch to **Host** and choose **Start game**.
+4. In the lobby, open **Quiz → Edit**, change a question and choose **Save quiz**. Return to **Host controls → Start game** to play your version. In **Seating**, drag a sample guest to a chair or choose **Room** to arrange the tables.
 
-## Make it yours
-
-1. Open the [browser demo](https://kennot90.github.io/wedding-prep/) and choose **Make it ours**. Enter your names, replace the questions and mark the correct answers.
-2. Choose **Preview quiz** to play as a guest. Your edits stay in this tab. Keep it open while you rehearse.
-3. Choose **Present to the room** for a show of hands. Press the right arrow to reveal the answer and again to advance. Press Escape to finish.
-
-The GitHub Pages demo runs in your browser. Your names, questions and answers stay in this tab. Refreshing the page resets the demo. To keep a private copy on your laptop, expand **Optional offline backup** after previewing. The file includes the answers.
+**Refreshing resets the demo.** The three views share one game in this tab. A QR scan or a new tab starts a separate demo. Maps and place searches use online services. Use sample details when practising.
 
 ## Let guests play on their phones
 
-The public demo is for playing on one screen. Phone voting, live scores and map rounds need a Wedding Prep server.
+Guests need a shared game on a Wedding Prep server. [Send the hosting guide to your website helper](docs/HOSTING.md), [rehearse on private Wi-Fi](docs/PHONE-REHEARSAL.md) or follow the laptop steps below.
 
-**Have a Wedding Prep host login?** Open your own site's **/try.html** page. Choose **Make it ours → Host a live game → Open in host controls**. Sign in, select **Preview questions** and check your answers. **Save quiz** replaces all live rounds. Keep your original tab open until you finish.
-
-**Already have a quiz file?** In the host's **/admin** page, choose **Quiz → Import browser quiz** while the game is in the lobby. Preview the questions before saving.
-
-**No live website yet?** [Give the hosting guide to your website helper](docs/HOSTING.md) for guests on mobile data. For a rehearsal at home, [connect a phone on private Wi-Fi](docs/PHONE-REHEARSAL.md). For a laptop-only test, start below.
-
-Once the quiz is saved, open **Host controls → Game lobby → Open big screen window**. Put only that window on the projector. Guests scan the QR code or open **/play**. Wait for a name under **Players** before you choose **Start game**.
+1. In the demo, save your edits, choose **All rounds**, then **Export questions** to keep a private `quiz.json`. Skip this step if you want to write the questions directly on your live site. The file includes answers and map pins. Add clue photos again on the live site.
+2. Sign in at **/admin** on your live site. In the lobby, choose **Quiz → Import browser quiz** and select `quiz.json`. Choose **Preview questions**, check the answers, then **Save quiz**. Saving replaces all live rounds.
+3. Choose **Host controls → Game lobby → Open big screen window**. Move only that window to the projector. Guests scan the QR code or open **/play**. When their names appear under **Players**, choose **Start game**.
 
 ## 1. Start the live game on your laptop
 
@@ -46,15 +38,15 @@ If the launcher cannot run, open a terminal in the extracted folder. On Mac, ope
 docker compose -f compose.local.yaml up -d --build --wait app
 ```
 
-### Try the handoff on your laptop
+### Try your own questions on the laptop
 
-Open [the browser quiz on this laptop](http://127.0.0.1:3090/try.html#host) and select **Open in host controls**. You can also [open the Quiz tab](http://127.0.0.1:3090/admin#quiz) to import a playable copy or **quiz.json**. If you have unfinished changes, save or discard them first to see the import button.
+Open [Quiz](http://127.0.0.1:3090/admin#quiz) to edit the rounds or import a `quiz.json` from the demo. You can also import a playable HTML file saved by the old quiz editor. If the import button is hidden, finish or discard your current edits first.
 
-**Save quiz** replaces all live rounds. **Discard changes** returns to the previous quiz before you save. The browser quiz uses the same wording for both languages and gives players 20 seconds per question. Edit a round to add a translation or change its timer.
+**Save quiz** replaces the rounds. **Discard changes** cancels the import before you save.
 
 ## 2. Play one round by yourself
 
-These steps use the sample game. If you imported your own quiz, tap an answer to your first question instead of placing a pin. Your imported rounds count toward the score from the start.
+These steps use the sample game. If your first round is multiple choice, tap an answer instead of placing a pin. Only rounds marked **Practice** are excluded from the score.
 
 Use three browser tabs on the same laptop. The links below work while the local app is running.
 

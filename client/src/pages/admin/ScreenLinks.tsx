@@ -2,7 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { s } from './strings'
 
 /** Opens the projector window and hands out the guests' join link. */
-export function ScreenLinks({ joinUrl, fixture }: { joinUrl: string; fixture: boolean }) {
+export function ScreenLinks({
+  joinUrl,
+  fixture,
+  preview,
+}: {
+  joinUrl: string
+  fixture: boolean
+  preview?: () => void
+}) {
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle')
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -12,6 +20,21 @@ export function ScreenLinks({ joinUrl, fixture }: { joinUrl: string; fixture: bo
     return () => window.clearTimeout(id)
   }, [copy])
 
+  if (preview)
+    return (
+      <section className="admin-card">
+        <h2 className="admin-card__title">Projector preview</h2>
+        <div className="admin-links">
+          <button className="admin-btn admin-btn--outline" type="button" onClick={preview}>
+            View big screen
+          </button>
+          <p className="admin-muted admin-small">
+            The rehearsal runs in this tab. Open Guest to play, or Big screen to see the projector. A live event needs a
+            server to connect phones.
+          </p>
+        </div>
+      </section>
+    )
   const laptopOnly = /^(?:https?:\/\/)?(?:localhost|127\.0\.0\.1|\[::1\])(?:[:/]|$)/i.test(joinUrl)
   const screenUrl = `/screen${fixture ? window.location.search : ''}`
 

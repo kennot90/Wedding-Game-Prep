@@ -12,6 +12,7 @@ type MapChoice = { provider: 'osm' } | { provider: 'google'; apiKey: string; map
 let config: Promise<MapChoice> | null = null
 
 function mapChoice(): Promise<MapChoice> {
+  if (import.meta.env.MODE === 'pages') return Promise.resolve({ provider: 'osm' })
   config ??= fetch('/api/config')
     .then((res) => res.json())
     .then((body: unknown): MapChoice => {

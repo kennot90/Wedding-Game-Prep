@@ -90,7 +90,7 @@ function Shell({ screen, reconnecting = false }: { screen: ReactNode; reconnecti
   )
 }
 
-function LiveGame(props: {
+export function LiveGame(props: {
   live: { snapshot: PlayerSnapshot; offsetMs: number }
   connected: boolean
   actions: GuestActions
@@ -147,7 +147,7 @@ function FixturePlay() {
 }
 
 /** Guests read the game at arm's length, some without glasses: the play page sets a larger type scale. */
-function usePlayTypeScale() {
+export function usePlayTypeScale() {
   useEffect(() => {
     const root = document.documentElement
     root.dataset.view = 'play'
