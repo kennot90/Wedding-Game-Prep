@@ -86,8 +86,8 @@ function PlayGuide() {
       <details>
         <summary>Choose languages</summary>
         <p>
-          In the lobby, open <b>Host → Quiz</b>. Pick any two languages for the big screen. For example, choose English
-          and Español. Under <b>Also offer on phones</b>, clear the other boxes if you only want that pair.
+          In the lobby, open <b>Host → Quiz</b>. Choose two languages, such as English and Spanish. Guests pick one of
+          those two on their phones. The big screen shows both.
         </p>
         <p>
           Write each translation, choose <b>Save quiz</b>, then open <b>Guest</b> to try the language choices. Open{' '}

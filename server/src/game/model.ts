@@ -14,7 +14,7 @@ import {
   type RoundCounts,
   type ScreenMode,
 } from '../../../shared/protocol'
-import { LangSchema, LatLngSchema, QuizSchema, practiceRounds, type Question } from '../../../shared/quiz'
+import { LangSchema, LatLngSchema, StoredQuizSchema, practiceRounds, type Question } from '../../../shared/quiz'
 
 const TimerSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('running'), deadline: z.number() }),
@@ -94,7 +94,7 @@ export const PlayerSchema = z.object({
 export const RoomSchema = z
   .object({
     code: RoomCodeSchema,
-    quiz: QuizSchema,
+    quiz: StoredQuizSchema,
     phase: PhaseSchema,
     players: z.array(PlayerSchema),
     /** The host's choice for the big screen. Saves from before the welcome card have none. */

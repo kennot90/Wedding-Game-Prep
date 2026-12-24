@@ -10,7 +10,7 @@ runs one live event at a time, so reliability beats features.
 ## Settled decisions
 
 - Guests join with a QR code in a normal mobile browser (Safari, Chrome). No app, no account.
-- The host chooses any two of English, Simplified Chinese, Spanish and Burmese for the big screen and can offer additional languages on phones. Guests choose their own language. The host writes each translation ahead of time.
+- The host chooses any two of English, Simplified Chinese, Spanish and Burmese for the big screen. Guests choose one of those two languages on their phones. The host writes each translation ahead of time.
 - Rounds are map pins (optional photo or video clue, worldwide locations, search box plus drag or tap) mixed with
   multiple-choice rounds.
 - Scoring for every round is `maxPoints × accuracy × (0.5 + 0.5 × speed)`, so speed counts as much as being right.

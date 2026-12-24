@@ -350,20 +350,3 @@ textarea.qe-input {
   width: 100%;
   margin-top: 4px;
 }
-.qe-extra,
-.qe-extra label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.qe-extra label {
-  padding: 6px 10px;
-  background: white;
-  border-radius: 12px;
-  cursor: pointer;
-}
-.qe-extra input {
-  width: 18px;
-  height: 18px;
-}

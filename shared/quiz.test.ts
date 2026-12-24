@@ -313,8 +313,8 @@ describe('map guide lines', () => {
   })
 })
 
-it('requires two distinct projector languages and rejects unknown choices', () => {
-  for (const languages of [['en'], ['en', 'en'], ['en', 'unknown']]) {
+it('requires exactly two distinct supported quiz languages', () => {
+  for (const languages of [['en'], ['en', 'en'], ['en', 'unknown'], ['en', 'zh', 'es'], ['en', 'zh', 'es', 'my']]) {
     expect(QuizSchema.safeParse({ ...sampleQuiz, languages }).success).toBe(false)
   }
 })

@@ -28,7 +28,7 @@ It needs internet for the map tiles and web fonts. Playwright's WebKit and Chrom
 
 ## What it plays
 
-The phones are iPhone SE (375×667), iPhone SE with Safari's bars showing (375×553), iPhone 13 (390×844) and iPhone 15 Pro Max (430×932) in WebKit, and Android at 360×640, 400×510 (a short window) and 412×915 in Chromium. A second 400×510 Android runs with Chrome's forced dark mode. Each phone joins once per enabled language. With the sample quiz that covers English, Simplified Chinese, Spanish and Burmese. A desktop browser at 1440×900 joins in the first language. One more guest with no screen never answers, so no question ends before every tap is checked. The forced-dark phones sit out rounds 3 and 7, so the "you didn't answer" reveal is checked too.
+The phones are iPhone SE (375×667), iPhone SE with Safari's bars showing (375×553), iPhone 13 (390×844) and iPhone 15 Pro Max (430×932) in WebKit, and Android at 360×640, 400×510 (a short window) and 412×915 in Chromium. A second 400×510 Android runs with Chrome's forced dark mode. Each phone joins once per enabled language. The sample quiz starts in English and Simplified Chinese. A desktop browser at 1440×900 joins in the first language. One more guest with no screen never answers, so no question ends before every tap is checked. The forced-dark phones sit out rounds 3 and 7, so the "you didn't answer" reveal is checked too.
 
 The host side runs over the admin socket with auto-run off. It steps through every practice and scored round, reveal, leaderboard, photo break and podium place.
 

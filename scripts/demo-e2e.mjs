@@ -122,8 +122,17 @@ try {
   await click('Host')
   await click('Quiz')
   const languages = page.locator('.qe-languages select')
+  const quizFields = page.locator('.qe-languages')
+  const titleLanguages = () =>
+    quizFields.locator('input[type=text]').evaluateAll((inputs) => inputs.map((input) => input.lang))
+  assert.equal(await languages.count(), 2)
+  assert.equal(await quizFields.getByRole('checkbox').count(), 0)
+  assert.deepEqual(await titleLanguages(), ['en', 'zh-Hans'])
+  await languages.first().selectOption('zh')
+  assert.deepEqual(await titleLanguages(), ['zh-Hans', 'en'])
+  await languages.first().selectOption('en')
   await languages.nth(1).selectOption('es')
-  await page.locator('.qe-extra input:checked').uncheck()
+  assert.deepEqual(await titleLanguages(), ['en', 'es'])
   await click('Save quiz')
   await page
     .getByText(/Saved in this tab/)
@@ -135,6 +144,7 @@ try {
   await page.getByText('¿Cómo te llamas?').first().waitFor()
   await click('Host')
   await languages.first().selectOption('my')
+  assert.deepEqual(await titleLanguages(), ['my', 'es'])
   await click('Save quiz')
   await page
     .getByText(/Saved in this tab/)

@@ -218,7 +218,7 @@ describe('practice rounds', () => {
   })
 })
 
-it('saves a Spanish and Burmese quiz without English or Chinese and checks extra phone translations', () => {
+it('checks translations only for the two selected quiz languages', () => {
   const title = { es: 'Nuestra historia', my: 'တို့နှစ်ယောက်ရဲ့ ဇာတ်လမ်း' }
   const prompt = { es: '¿Dónde?', my: 'ဘယ်မှာလဲ။' }
   const answerLabel = { es: ' París ', my: 'ပါရီ' }
@@ -228,7 +228,7 @@ it('saves a Spanish and Burmese quiz without English or Chinese and checks extra
     ok: true,
     quiz: { languages: ['es', 'my'], questions: [{ prompt, answerLabel: { es: 'París', my: 'ပါရီ' } }] },
   })
-  const missing = checkDraft({ ...draft, languages: ['es', 'my', 'en'] })
+  const missing = checkDraft({ ...draft, languages: ['es', 'en'] })
   expect(missing.ok).toBe(false)
   if (!missing.ok)
     expect(missing.problems.map((p) => p.field)).toEqual(

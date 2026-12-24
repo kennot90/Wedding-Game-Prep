@@ -9,9 +9,9 @@ export type Lang = z.infer<typeof LangSchema>
 export const languageNames: Record<Lang, string> = { en: 'English', zh: '中文', es: 'Español', my: 'မြန်မာ' }
 export const languageTag = (lang: Lang) => (lang === 'zh' ? 'zh-Hans' : lang)
 export const defaultLanguages: Lang[] = ['en', 'zh']
-// The first two languages are projected. Further translations are available on phones.
+// Phones and the projector share the same ordered pair.
 export const LanguagesSchema = LangSchema.array()
-  .min(2)
+  .length(2)
   .refine((langs) => new Set(langs).size === langs.length, 'Choose different languages')
 export const I18nTextSchema = z.record(LangSchema, z.string().trim().min(1))
 export type I18nText = z.infer<typeof I18nTextSchema>
@@ -112,6 +112,21 @@ export const QuizSchema = z
       }
     })
   })
+// Older quizzes and drafts listed phone-only choices after the projector pair.
+// Keep their translated text so switching either language restores what was written.
+export function restoreLanguagePair<T>(quiz: T): T {
+  if (
+    quiz &&
+    typeof quiz === 'object' &&
+    'languages' in quiz &&
+    Array.isArray(quiz.languages) &&
+    quiz.languages.length > 2
+  )
+    return { ...quiz, languages: quiz.languages.slice(0, 2) }
+  return quiz
+}
+
+export const StoredQuizSchema = z.preprocess(restoreLanguagePair, QuizSchema)
 export type Quiz = z.infer<typeof QuizSchema>
 export type QuizInput = z.input<typeof QuizSchema>
 

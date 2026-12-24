@@ -4,7 +4,7 @@ I built Wedding Prep because I wanted a game about the two of us that everyone a
 
 **“Where did we first meet?”** A friend who was there might know the exact spot. A relative meeting one of us for the first time can still take a guess. Both drop a pin on a map. When the guesses appear on the big screen, we get to tell the story.
 
-I started with **English and Chinese** because I didn’t want anyone waiting for a translation while the clock was ticking. Today, the quiz also supports **Spanish and Burmese**. You can put any two languages on the big screen and offer all four on guests’ phones. I’d love to see that list grow.
+I started with **English and Chinese** because I didn’t want anyone waiting for a translation while the clock was ticking. Today, the quiz also supports **Spanish and Burmese**. Choose two languages for your wedding. The big screen shows both, and each guest picks one on their phone. I’d love to see that list grow.
 
 Before the game, there’s **“Where am I sitting?”** Couples and their helpers can mix round and rectangular tables, turn them to fit the room, and drag guests between seats. Guests can look up their seats on a floor plan. I’d like them to see [what’s for dinner](#try-drag-and-drop) there, too.
 
@@ -32,14 +32,13 @@ Before the game, there’s **“Where am I sitting?”** Couples and their helpe
 
 [Open the quiz editor](https://kennot90.github.io/Wedding-Game-Prep/#quiz) while the game is in the lobby. The same controls are in **Host → Quiz** at a live wedding.
 
-1. Pick **First language** and **Second language**. The projector shows both in that order. Any two of English, Simplified Chinese, Spanish and Burmese work together.
-2. For English and Spanish only, choose **English (EN)** and **Español (ES)**. Clear the two boxes under **Also offer on phones**. If some guests prefer Burmese, check **မြန်မာ** and they can play in Burmese while the projector stays in English and Spanish.
-3. Check the quiz title, then choose **Edit** on each round. Write each translation yourself. **Save quiz** flags missing translations.
-4. Choose **Guest** to check the language buttons and **Big screen** to check the order. In the demo, stay in the same tab. Use **Export questions** to keep your quiz and language settings.
+1. Choose **First language** and **Second language**. The sample starts in English and Chinese. For an English and Spanish wedding, change **Second language** to **Español (ES)**.
+2. Check the two titles, then choose **Edit** on each round. Write the question and answers in both languages. **Save quiz** flags missing translations.
+3. Open **Guest** to check the two choices. Open **Big screen** to see both languages in the order you selected. Stay in the same demo tab and choose **Export questions** to keep your work.
 
-[![Quiz editor with English first, Spanish second and optional Chinese and Burmese on phones](docs/languages.png)](https://kennot90.github.io/Wedding-Game-Prep/#quiz)
+[![Quiz editor showing two language selectors and two title fields for English and Spanish](docs/languages.png)](https://kennot90.github.io/Wedding-Game-Prep/#quiz)
 
-The sample includes all four languages. Older quizzes open in English and Chinese. The host controls are in English. [Find seat](https://kennot90.github.io/Wedding-Game-Prep/#seat) has its own language menu. Try searching for `မေသက်` to see a sample seat.
+You can pair any two of English, Simplified Chinese, Spanish and Burmese. Switching languages keeps your earlier translations. The host controls are in English. [Find seat](https://kennot90.github.io/Wedding-Game-Prep/#seat) has its own language menu. Try searching for `မေသက်` to see a sample seat.
 
 ## Try drag and drop
 

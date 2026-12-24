@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { QuizSchema, type Quiz } from '../../../../../shared/quiz'
+import { StoredQuizSchema, type Quiz } from '../../../../../shared/quiz'
 
 const text = z.string().trim().min(1)
 const browserQuiz = z.object({
@@ -13,7 +13,7 @@ export function readBrowserQuiz(source: string): Quiz {
   const embedded = /<script type="application\/json" id="wedding">([^<]*)<\/script>/.exec(source)
   const data: unknown = JSON.parse(embedded ? embedded[1] : source)
   const input = embedded ? browserQuiz.parse(data) : null
-  const quiz = QuizSchema.parse(
+  const quiz = StoredQuizSchema.parse(
     input
       ? {
           id: 'our-wedding',

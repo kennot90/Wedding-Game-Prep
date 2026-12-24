@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import path from 'node:path'
 import { z } from 'zod'
 import type { Timer } from '../../../shared/protocol'
-import { QuizSchema, type Quiz } from '../../../shared/quiz'
+import { StoredQuizSchema, type Quiz } from '../../../shared/quiz'
 import type { Config } from '../config'
 import { sampleQuiz } from '../sampleQuiz'
 import { RoomSchema, type Room } from './model'
@@ -12,7 +12,7 @@ import { isWaiting, waitSec } from './wait'
 const SavedSchema = z.object({ version: z.literal(1), savedAt: z.number(), rooms: z.array(RoomSchema) })
 export function loadRooms(config: Config, now: number) {
   const quizFile = path.join(config.contentDir, 'quiz.json')
-  const quiz = existsSync(quizFile) ? QuizSchema.parse(JSON.parse(readFileSync(quizFile, 'utf8'))) : sampleQuiz
+  const quiz = existsSync(quizFile) ? StoredQuizSchema.parse(JSON.parse(readFileSync(quizFile, 'utf8'))) : sampleQuiz
   const stateFile = path.join(config.dataDir, 'game-state.json')
   if (!existsSync(stateFile)) return new Map([[config.roomCode, createRoom(config.roomCode, quiz)]])
   const saved = SavedSchema.parse(JSON.parse(readFileSync(stateFile, 'utf8')))

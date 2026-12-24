@@ -41,6 +41,13 @@ describe('browser quiz handoff', () => {
       readBrowserQuiz(JSON.stringify({ ...sampleQuiz, questions: [withPhoto, ...sampleQuiz.questions.slice(1)] })),
     ).toThrow()
   })
+  it('opens older multilingual quizzes with the original pair and keeps unused translations', () => {
+    const oldQuiz = { ...sampleQuiz, languages: ['my', 'es', 'zh', 'en'] }
+    const quiz = readBrowserQuiz(JSON.stringify(oldQuiz))
+    expect(quiz.languages).toEqual(['my', 'es'])
+    expect(quiz.title).toEqual(oldQuiz.title)
+    expect(quiz.questions).toEqual(oldQuiz.questions)
+  })
   it('reads only the quiz data, including Chinese text and escaped markup', () => {
     const file =
       '<script>throw Error()</script><script type="application/json" id="wedding">{"title":"林","questions":[{"q":"\\u003c小猫>","a":["甲","乙"],"correct":1}]}</script>'

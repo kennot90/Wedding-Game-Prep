@@ -1,7 +1,7 @@
 import { pick } from '../../../../../shared/i18n'
 import { QuizLanguages } from '../../../lang'
 import { TranslationFields, problemsByField } from './fields'
-import { LangSchema, languageNames, defaultLanguages, type Lang } from '../../../../../shared/quiz'
+import { LangSchema, languageNames, defaultLanguages, restoreLanguagePair, type Lang } from '../../../../../shared/quiz'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { AdminToken } from '../../../../../shared/protocol'
 import type { Confirm } from '../actions'
@@ -114,7 +114,11 @@ export function QuizEditor({ token, editable }: { token: AdminToken; editable: b
   if (!draft) return <p className="admin-muted">{q.loading}</p>
 
   const languages = draft.languages ?? defaultLanguages
-  const changeLanguages = (next: Lang[]) => {
+  const changeLanguage = (index: number, lang: Lang) => {
+    const next = [...languages]
+    const other = 1 - index
+    if (next[other] === lang) next[other] = next[index]
+    next[index] = lang
     setDraft({ ...draft, languages: next })
     setNotice(null)
   }
@@ -197,15 +201,7 @@ export function QuizEditor({ token, editable }: { token: AdminToken; editable: b
                   <select
                     className="admin-input"
                     value={languages[i]}
-                    onChange={(e) => {
-                      const lang = LangSchema.parse(e.currentTarget.value)
-                      const next = [...languages]
-                      const previous = next.indexOf(lang)
-                      if (previous >= 2) next.splice(previous, 1)
-                      else if (previous >= 0) next[previous] = languages[i]
-                      next[i] = lang
-                      changeLanguages(next)
-                    }}
+                    onChange={(e) => changeLanguage(i, LangSchema.parse(e.currentTarget.value))}
                   >
                     {LangSchema.options.map((lang) => (
                       <option value={lang} key={lang}>
@@ -218,29 +214,6 @@ export function QuizEditor({ token, editable }: { token: AdminToken; editable: b
             </div>
             <p className="admin-muted">
               The big screen shows both languages in this order. Guests choose one on their phone.
-            </p>
-            <div className="qe-extra">
-              Also offer on phones
-              {LangSchema.options
-                .filter((lang) => !languages.slice(0, 2).includes(lang))
-                .map((lang) => (
-                  <label key={lang}>
-                    <input
-                      type="checkbox"
-                      checked={languages.includes(lang)}
-                      onChange={(e) =>
-                        changeLanguages(
-                          e.currentTarget.checked ? [...languages, lang] : languages.filter((l) => l !== lang),
-                        )
-                      }
-                    />
-                    {languageNames[lang]}
-                  </label>
-                ))}
-            </div>
-            <p className="admin-muted">
-              Write the title, questions and answers in every selected language. Clear any extra languages you don’t
-              need, then choose Save quiz.
             </p>
             <TranslationFields
               label="Quiz title"
@@ -527,12 +500,13 @@ function takeStoredDraft(saved: QuizDraft): StoredOutcome {
     const raw = window.localStorage.getItem(DRAFT_KEY)
     const parsed: unknown = raw ? JSON.parse(raw) : null
     if (!isStoredDraft(parsed)) return hadV1 ? { kind: 'stale' } : { kind: 'none' }
-    if (sameQuiz(parsed.draft, saved)) return { kind: 'none' }
-    if (!sameQuiz(parsed.basedOn, saved)) {
+    const draft = restoreLanguagePair(parsed.draft)
+    if (sameQuiz(draft, saved)) return { kind: 'none' }
+    if (!sameQuiz(restoreLanguagePair(parsed.basedOn), saved)) {
       window.localStorage.removeItem(DRAFT_KEY)
       return { kind: 'stale' }
     }
-    return { kind: 'restored', draft: parsed.draft }
+    return { kind: 'restored', draft }
   } catch {
     return { kind: 'none' }
   }

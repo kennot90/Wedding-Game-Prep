@@ -143,7 +143,7 @@ which both import.
 - `shared/scoring.ts` holds the pure scoring rule. `server/src/game/` holds the live game as pure state transitions
   plus the socket layer. `server/src/quiz-editor/` and `server/src/slideshow/` hold the editor and the albums.
 - `client/src/maps/provider.ts` is the only way game code reaches a map, so Google and OpenStreetMap are swappable.
-- Quiz JSON accepts an ordered `languages` list. For example, `["es", "my", "zh"]` projects Spanish and Burmese and offers Chinese as a third phone choice. Omit the list for older English and Chinese quizzes. Each enabled code needs a nonempty value in the title, prompts, choice options and map answer labels. Keep the other translations if you plan to use them later.
+- Set `languages` to two different codes in display order. For example, `["es", "my"]` shows Spanish and Burmese on the projector and gives guests the same two choices. Omitting the list defaults to English and Chinese. Older saved quizzes with more than two codes open with the first two. Each enabled code needs a nonempty value in the title, prompts, choice options and map answer labels. Keep the other translations if you plan to use them later.
 - To add another language, start with `LangSchema` and `languageNames` in `shared/quiz.ts`. Translate the guest, screen and seating messages in `shared/i18n.ts`, `client/src/pages/screen/strings.ts` and `client/src/pages/seat/strings.ts`. Keep the brace placeholders. Update the map labels, sample quiz, event example and phone test locales. Run `npm run check`, `npm run test:pages` and the phone check above.
 
 See [docs/BRIEF.md](BRIEF.md) for the design decisions and [CLAUDE.md](../CLAUDE.md) for the code rules.
