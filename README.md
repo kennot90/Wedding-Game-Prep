@@ -15,6 +15,20 @@ Before the game, there’s **“Where am I sitting?”** Couples and their helpe
   <a href="docs/first-meeting-phone.png"><img src="docs/first-meeting-phone.png" width="19.75%" style="width:19.75%;display:inline-block" alt="A guest playing in Chinese drops a pin on the map of Singapore."></a>
 </p>
 
+## What guests see on the big screen
+
+**As guests arrive**, choose **Host controls → Welcome**. In Docker, select **Open big screen window** and move that window to the projector. In the demo, select **Big screen**. Your names, date and venue appear in the center, followed by your photos. [Give each slide a name](#put-your-own-photos-on-the-welcome-screen) such as “How we met” or “Our first trip”.
+
+[![Alex and Sam’s welcome screen with a centered greeting, date and venue in English and Chinese](docs/welcome.png)](https://kennot90.github.io/Wedding-Game-Prep/#screen)
+
+**When the emcee is ready**, switch to **Game lobby**. The projector shows a QR code and room number. Wait for guests’ names to appear under **Players**, then choose **Start game**.
+
+| Where you’re playing                                                            | How to join                                                                                            |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [Browser demo](https://kennot90.github.io/Wedding-Game-Prep/)                   | Choose **Guest** in the same tab. Scanning the demo QR starts a separate rehearsal on the phone.       |
+| [Docker on one laptop](#start-wedding-prep)                                     | Open the [Guest tab](http://127.0.0.1:3090/play) on that laptop. The default address works only there. |
+| [Private Wi-Fi](docs/PHONE-REHEARSAL.md) or [a hosted wedding](docs/HOSTING.md) | Guests scan the lobby QR on their phones to join the same game. Guests only need a browser.            |
+
 ## Rehearse in one tab
 
 [Open the browser demo](https://kennot90.github.io/Wedding-Game-Prep/) to try a sample wedding without an account, installation, or download. The [in-app guide](https://kennot90.github.io/Wedding-Game-Prep/#guide) is under **How to use** on a laptop or **Guide** on a phone.
@@ -24,7 +38,7 @@ Before the game, there’s **“Where am I sitting?”** Couples and their helpe
 3. To try joining with your own name, start in **Guest**, choose a language and join. Switch to **Host** and choose **Start game**.
 4. In the lobby, open **Quiz → Edit**, change a question and choose **Save quiz**. Return to **Host controls → Start game** to play your version. In **Seating**, drag a sample guest to a chair or choose **Room** to arrange the tables.
 
-**A demo link opens the view you’re looking at.** For example, [Big screen](https://kennot90.github.io/Wedding-Game-Prep/#screen) opens the projector preview. Stay in the same tab to keep your game and edits. The **Game lobby** QR code opens a separate demo on your phone. Refreshing or opening a link in another tab also starts a fresh demo. Maps and place searches use online services. Use sample details when practising.
+**A demo link opens the view you’re looking at.** For example, [Big screen](https://kennot90.github.io/Wedding-Game-Prep/#screen) opens the projector preview. Stay in the same tab to keep your game and edits. Refreshing or opening a link in another tab starts a fresh demo. Maps and place searches use online services. Use sample details when practising.
 
 [![Wedding Prep host controls with the Start game button and the Host, Guest and Big screen tabs](docs/quiz-preview.png)](https://kennot90.github.io/Wedding-Game-Prep/)
 
@@ -74,6 +88,10 @@ Guests need a shared game on a Wedding Prep server. [Send the hosting guide to y
 
 ## Install Docker Desktop
 
+Docker runs the shared game and saves your work in the Wedding Prep folder. The browser demo and Docker use the same quiz, slideshow and seating editors. Your demo changes stay in the browser until you refresh. [Export your quiz and seating plan](#keep-your-work-or-host-a-live-game) and add your photos again in Docker.
+
+**Already have an older copy?** [Update Wedding Prep and keep your work](#update-wedding-prep-on-a-laptop).
+
 Skip this section if you only want to [try the standalone HTML](https://kennot90.github.io/Wedding-Game-Prep/). You can also follow the [laptop setup guide in the app](https://kennot90.github.io/Wedding-Game-Prep/#setup). Only the person running the game needs to install it.
 
 ### On a Mac
@@ -95,6 +113,24 @@ Skip this section if you only want to [try the standalone HTML](https://kennot90
 3. Double-click **Start on Mac.command** or **Start on Windows.cmd**. Keep Docker Desktop open. The first run needs the internet to download the software.
 4. When the host page opens, enter `wedding` and choose **Log in**. Look for **Lobby** and the green **Connected** indicator. Use this password only for the laptop rehearsal.
 5. [Play a practice round](#play-one-round-on-the-laptop). When you finish, [stop the app](#stop-or-fix-the-game). Open the same launcher next time.
+
+### Update Wedding Prep on a laptop
+
+1. Finish any game in progress. In Docker Desktop, open **Containers** and stop **wedding-prep-local**. Keep the old folder as a backup.
+2. [Get the latest ZIP](https://github.com/kennot90/Wedding-Game-Prep/archive/refs/heads/main.zip) and extract it into a **new folder**. If you only tried the samples, skip to step 4.
+3. Copy your saved files into the same places in the new folder. Keep the new sample files. If you use private Wi-Fi, also copy your private `wifi.env`.
+
+   | What to keep                                        | Copy from the old folder                                              |
+   | --------------------------------------------------- | --------------------------------------------------------------------- |
+   | Questions and clue photos                           | `content/quiz.json` and `content/media/`                              |
+   | Welcome screen and photo albums saved in the editor | The entire `data/presentation/` folder                                |
+   | Tables and guest list                               | `data/seating.json`                                                   |
+   | Custom albums set up by hand                        | `content/event.json` and your own folders inside `content/slideshow/` |
+
+4. Open **Start on Mac.command** or **Start on Windows.cmd** in the **new folder**. The launcher rebuilds the app. Clicking **Start** on the old container in Docker Desktop reuses its old code. For a phone rehearsal, use the [Wi-Fi command](docs/PHONE-REHEARSAL.md) from the new folder instead.
+5. Sign in and check **Quiz**, **Slideshow** and **Seating**. Choose **Host controls → Open big screen window**, then switch from **Welcome** to **Game lobby** to check the QR code. Keep using the new folder next time.
+
+This starts a fresh lobby. Players and scores from the previous session stay in your backup. Older slideshows open with one album per slide. You can rename each album before saving.
 
 ### Which address do I open?
 
@@ -244,6 +280,6 @@ Open Docker Desktop, choose **Containers**, and stop **wedding-prep-local**. Run
 | Scores disappear after a warm-up | Practice scores reset by design.                                                                     |
 | No map                           | Check internet access on the guest device. Try a multiple-choice round while you fix the connection. |
 
-Back up the **content** and **data** folders with the app stopped. Keep both private. The quiz editor saves `content/quiz.json` and clue photos under `content/media/`. The seating plan lives in `data/seating.json`.
+Back up the **content** and **data** folders with the app stopped. Keep both private. The quiz editor saves `content/quiz.json` and clue photos under `content/media/`. The seating plan lives in `data/seating.json`. Saved wedding details and slideshow photos live in `data/presentation/`.
 
 [Customize the welcome card and slideshow, run from source, or inspect the quiz format](docs/REFERENCE.md) · [MIT licence](LICENSE)
