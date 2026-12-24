@@ -115,7 +115,7 @@ function Rehearsal() {
       <section className="demo-admin" hidden={view !== 'host'}>
         <AdminWorkspace
           navigation={navigation}
-          demoSlides={{ sample: sampleShow, save: setShow, joinUrl: demoUrl + '#guest' }}
+          demoSlides={{ sample: sampleShow, save: setShow }}
           token={demoToken}
           feed={{ snapshot: host, offsetMs: 0 }}
           send={run}

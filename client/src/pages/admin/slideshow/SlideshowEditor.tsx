@@ -11,7 +11,7 @@ import { ConfirmDialog } from '../ConfirmDialog'
 import { localPhoto, originalAlbums, publish } from './photos'
 import './slideshow.css'
 
-export type DemoSlides = { joinUrl: string; sample: Presentation; save: (show: Presentation) => void }
+export type DemoSlides = { sample: Presentation; save: (show: Presentation) => void }
 type Props = { active: boolean; token: AdminToken; demo?: DemoSlides; snapshot: AdminSnapshot }
 const move = <T,>(items: T[], from: number, to: number) => {
   const next = [...items]
@@ -578,7 +578,8 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
             </label>
           ))}
           <p className="admin-muted admin-small">
-            Use Host controls → Welcome to show the loop before the quiz. Game breaks use the same photos.
+            Choose Host controls → Welcome for the slideshow. Switch to Game lobby to show the QR code. Game breaks use
+            the same photos.
           </p>
           <button className={small} onClick={reset}>
             {demo ? 'Restore sample photos' : 'Restore original albums'}
@@ -615,13 +616,7 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
         />
       )}
       {preview && active && (
-        <Preview
-          initial={preview}
-          draft={draft}
-          snapshot={snapshot}
-          joinUrl={demo?.joinUrl ?? snapshot.joinUrl}
-          close={() => setPreview(null)}
-        />
+        <Preview initial={preview} draft={draft} snapshot={snapshot} close={() => setPreview(null)} />
       )}
     </main>
   )
@@ -631,13 +626,11 @@ function Preview({
   initial,
   draft,
   snapshot,
-  joinUrl,
   close,
 }: {
   initial: string
   draft: Presentation
   snapshot: AdminSnapshot
-  joinUrl: string
   close: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -682,7 +675,7 @@ function Preview({
           <div className="scr__stage">
             <QuizLanguages.Provider value={snapshot.languages ?? defaultLanguages}>
               {start === 'welcome' ? (
-                <Welcome content={content} joinUrl={joinUrl} room={snapshot.room} />
+                <Welcome content={content} />
               ) : (
                 <SlidePreview key={start} content={content} albumId={start.slice(6)} />
               )}

@@ -5,9 +5,6 @@
   --wl-night: #140b0a;
   --wl-gold: #f2c983;
   --wl-cream: #fff7ea;
-  --wl-red: #9e1b1b;
-  --wl-ink: #2a1714;
-  --wl-paper: #fbf3e6;
   --wl-script: 'Great Vibes', 'Pinyon Script', cursive;
   --wl-brush: 'Ma Shan Zheng', 'Noto Serif SC', 'STKaiti', serif;
   --wl-glow: 0 calc(3 * var(--u)) calc(20 * var(--u)) rgba(0, 0, 0, 0.6);
@@ -179,64 +176,11 @@
   color: var(--wl-cream);
 }
 
-/* ---------- Join card: the QR code in the corner of the welcome scene ---------- */
-
-.scr-welcome-join {
-  position: absolute;
-  right: calc(56 * var(--u));
-  bottom: calc(56 * var(--u));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: calc(300 * var(--u));
-  padding: calc(20 * var(--u)) calc(20 * var(--u)) calc(18 * var(--u));
-  border-radius: calc(24 * var(--u));
-  background: var(--wl-paper);
-  color: var(--wl-ink);
-  text-align: center;
-  box-shadow: 0 calc(20 * var(--u)) calc(60 * var(--u)) rgba(0, 0, 0, 0.5);
-}
-.scr-welcome-join__qr {
-  width: calc(240 * var(--u));
-  height: calc(240 * var(--u));
-}
-.scr-welcome-join__qr img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-}
-.scr-welcome-join__head {
-  margin-top: calc(8 * var(--u));
-  font-size: calc(30 * var(--u));
-  font-weight: 800;
-  line-height: 1.2;
-}
-.scr-welcome-join__url {
-  margin: calc(4 * var(--u)) 0 0;
-  font-size: calc(24 * var(--u));
-  font-weight: 700;
-  word-break: break-all;
-}
-.scr-welcome-join__room {
-  margin: calc(6 * var(--u)) 0 0;
-  font-size: calc(24 * var(--u));
-  font-weight: 600;
-}
-.scr-welcome-join__room strong {
-  font-family: var(--serif);
-  font-size: 1.5em;
-  letter-spacing: 0.1em;
-  color: var(--wl-red);
-}
-
-/* Leave room for the join card even when the date takes two lines. */
 .scr-title-card {
   width: calc(1390 * var(--u));
   max-height: calc(1000 * var(--u));
   justify-content: center;
   overflow-wrap: anywhere;
-  margin-right: calc(300 * var(--u));
 }
 .scr-title-card__hello {
   max-width: 100%;

@@ -24,7 +24,7 @@ Before the game, there’s **“Where am I sitting?”** Couples and their helpe
 3. To try joining with your own name, start in **Guest**, choose a language and join. Switch to **Host** and choose **Start game**.
 4. In the lobby, open **Quiz → Edit**, change a question and choose **Save quiz**. Return to **Host controls → Start game** to play your version. In **Seating**, drag a sample guest to a chair or choose **Room** to arrange the tables.
 
-**A demo link opens the view you’re looking at.** For example, [Big screen](https://kennot90.github.io/Wedding-Game-Prep/#screen) opens the projector preview. Stay in the same tab to keep your game and edits. Refreshing, scanning the QR code or opening the link in another tab starts a fresh demo. Maps and place searches use online services. Use sample details when practising.
+**A demo link opens the view you’re looking at.** For example, [Big screen](https://kennot90.github.io/Wedding-Game-Prep/#screen) opens the projector preview. Stay in the same tab to keep your game and edits. The **Game lobby** QR code opens a separate demo on your phone. Refreshing or opening a link in another tab also starts a fresh demo. Maps and place searches use online services. Use sample details when practising.
 
 [![Wedding Prep host controls with the Start game button and the Host, Guest and Big screen tabs](docs/quiz-preview.png)](https://kennot90.github.io/Wedding-Game-Prep/)
 
@@ -182,7 +182,7 @@ An accurate pin earns more points. Faster answers earn more points at the same a
 2. Choose **Add photos** or drop one to three photos into the album. Use JPEG, PNG or WebP, up to 30 MB each. Export iPhone HEIC photos as JPEG first. If you pick more than will fit, the editor asks before creating extra albums.
 3. Choose **+ Add album** for the next topic. Drag albums into order or use the arrows. Drag a photo to another album to move it, or drop it onto a photo in a full album to swap them. The first photo in the first nonempty album becomes the welcome background.
 4. Choose **Preview** beside an album to check that slide. Enter your names, date and venue, then set the timing. Choose **Preview** at the top to watch the whole loop. Empty albums are skipped.
-5. Choose **Save slideshow**. In **Host controls**, choose **Welcome** and open the big screen. An open projector picks up saved changes automatically. Switch to **Game lobby** when you’re ready to play.
+5. Choose **Save slideshow**. In **Host controls**, choose **Welcome** and open the big screen. An open projector picks up saved changes automatically. The welcome screen keeps your names and wedding details centered. Switch to **Game lobby** to show guests the QR code and room number.
 
 [![Two separately titled slides, Places we love and Our first road trip](docs/slideshow.png)](https://kennot90.github.io/Wedding-Game-Prep/#slideshow)
 

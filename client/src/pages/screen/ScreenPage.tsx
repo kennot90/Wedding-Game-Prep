@@ -88,8 +88,7 @@ function Stage(props: { received: Received; content: ScreenContent }) {
 }
 function StageContent({ received, content }: { received: Received; content: ScreenContent }) {
   const { snap } = received
-  if (snap.screen === 'welcome')
-    return <Welcome key={content.version} content={content} joinUrl={snap.joinUrl} room={snap.room} />
+  if (snap.screen === 'welcome') return <Welcome key={content.version} content={content} />
   if (snap.stage.name === 'break')
     return (
       <PhotoBreak

@@ -106,7 +106,8 @@ function PlayGuide() {
         </p>
         <p>
           Enter your names, date and venue. Select <b>Preview</b> to watch the welcome loop or jump to an album. Choose{' '}
-          <b>Save slideshow</b> and open <b>Big screen</b> while the host is in <b>Welcome</b> mode.
+          <b>Save slideshow</b> and open <b>Big screen</b> while the host is in <b>Welcome</b> mode. Switch to{' '}
+          <b>Game lobby</b> to show the QR code. In this demo, scanning it opens a separate game.
         </p>
         <p>
           Demo photos stay in this tab until you refresh. Add them again on your live host page to save them on your

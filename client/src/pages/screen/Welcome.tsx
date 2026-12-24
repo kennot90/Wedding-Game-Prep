@@ -5,9 +5,6 @@ import { useEffect, useMemo, useState, useRef } from 'react'
 import type { EventInfo } from '../../../../shared/event'
 import type { I18nText } from '../../../../shared/quiz'
 import { useFitText } from './useFitText'
-import { Bi } from './Bi'
-import { useQrCode } from './Lobby'
-import { displayUrl } from './logic'
 import { Backdrop } from './PhotoSlide'
 import { Polaroids } from './PolaroidScene'
 import { st } from './strings'
@@ -23,7 +20,7 @@ type At = { key: string; n: number }
 /** The scene on screen and the one under it while it fades in. */
 type Showing = { current: At; leaving: At | null }
 
-export function Welcome({ content, joinUrl, room }: { content: ScreenContent; joinUrl: string; room: string }) {
+export function Welcome({ content }: { content: ScreenContent }) {
   const { albums, drop, event } = content
   const [showing, setShowing] = useState<Showing | null>(null)
   const scenes = useMemo(() => (albums ? sceneSequence(albums) : []), [albums])
@@ -51,15 +48,7 @@ export function Welcome({ content, joinUrl, room }: { content: ScreenContent; jo
   const render = (at: At | null, state: 'is-active' | 'is-leaving') => {
     const scene = at && scenes.find((s) => sceneKey(s) === at.key)
     return scene && at ? (
-      <SceneView
-        key={`${at.key}:${at.n}`}
-        scene={scene}
-        state={state}
-        event={event}
-        joinUrl={joinUrl}
-        room={room}
-        onBroken={drop}
-      />
+      <SceneView key={`${at.key}:${at.n}`} scene={scene} state={state} event={event} onBroken={drop} />
     ) : null
   }
 
@@ -86,15 +75,11 @@ function SceneView({
   scene,
   state,
   event,
-  joinUrl,
-  room,
   onBroken,
 }: {
   scene: Scene
   state: string
   event: EventInfo | null
-  joinUrl: string
-  room: string
   onBroken: (url: string) => void
 }) {
   switch (scene.kind) {
@@ -104,7 +89,6 @@ function SceneView({
           {scene.backdrop && <Backdrop slide={scene.backdrop} blurred={false} onBroken={onBroken} />}
           <div className="scr-scene__shade" />
           <TitleCard event={event} />
-          <JoinCard joinUrl={joinUrl} room={room} />
         </div>
       )
     case 'album':
@@ -174,20 +158,5 @@ function Pair({ text, className }: { text: I18nText; className: string }) {
         </>
       )}
     </div>
-  )
-}
-
-/** Guests arrive while the loop runs, so the way in is on the card the whole time. */
-function JoinCard({ joinUrl, room }: { joinUrl: string; room: string }) {
-  const qr = useQrCode(joinUrl)
-  return (
-    <aside className="scr-welcome-join">
-      <div className="scr-welcome-join__qr">{qr && <img src={qr} alt="" />}</div>
-      <Bi k="scanToJoin" className="scr-welcome-join__head" />
-      <p className="scr-welcome-join__url">{displayUrl(joinUrl)}</p>
-      <p className="scr-welcome-join__room">
-        <Bi k="roomCode" layout="inline" /> <strong>{room}</strong>
-      </p>
-    </aside>
   )
 }

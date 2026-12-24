@@ -114,7 +114,7 @@ function useDesignSize(ref: RefObject<HTMLElement | null>): { w: number; h: numb
 }
 
 /** Dark on white with a quiet zone: a pastel code does not scan off a projector. */
-export function useQrCode(url: string): string | null {
+function useQrCode(url: string): string | null {
   const [dataUrl, setDataUrl] = useState<string | null>(null)
   useEffect(() => {
     let live = true
