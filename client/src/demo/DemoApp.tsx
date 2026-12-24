@@ -4,6 +4,7 @@ import { adminSnapshot, playerSnapshot, screenSnapshot } from '../../../server/s
 import type { AdminCommand } from '../../../shared/protocol'
 import { CrashScreen } from '../CrashScreen'
 import { GuestLanguages, LangProvider, useLang } from '../lang'
+import { navigate, useNavigation } from '../pages/admin/navigation'
 import { AdminWorkspace } from '../pages/admin/AdminPage'
 import { LiveGame, usePlayTypeScale } from '../pages/play/PlayPage'
 import { PlayBar } from '../pages/play/PlayBar'
@@ -16,7 +17,6 @@ import { content } from './slideshow'
 import { Guide } from './Guide'
 import './demo.css'
 
-type View = 'host' | 'guest' | 'screen' | 'seat'
 const actions: GuestActions = {
   draft: (req) => {
     respond(req, false)
@@ -70,15 +70,8 @@ function GuestView() {
 }
 
 function Rehearsal() {
-  const [view, setView] = useState<View>(() =>
-    location.hash === '#seat'
-      ? 'seat'
-      : location.hash === '#guest'
-        ? 'guest'
-        : location.hash === '#screen'
-          ? 'screen'
-          : 'host',
-  )
+  const navigation = useNavigation()
+  const { view, host: hostView } = navigation
   const room = useSyncExternalStore(subscribe, getRoom)
   const { lang: preferred } = useLang()
   const languages = room.quiz.languages ?? defaultLanguages
@@ -86,7 +79,7 @@ function Rehearsal() {
   const run = async (cmd: AdminCommand) => {
     if (cmd.type === 'start' && room.phase.name === 'lobby') enter('Alex', lang)
     const result = send(cmd)
-    if (result.ok && cmd.type === 'start') setView('guest')
+    if (result.ok && cmd.type === 'start') navigate('guest')
     return result
   }
   const now = Date.now()
@@ -101,29 +94,30 @@ function Rehearsal() {
           <span>Demo · This tab only</span>
         </div>
         <nav aria-label="Preview as">
-          <button aria-pressed={view === 'host'} onClick={() => setView('host')}>
+          <button aria-pressed={view === 'host'} onClick={() => navigate(hostView)}>
             Host
           </button>
-          <button aria-pressed={view === 'guest'} onClick={() => setView('guest')}>
+          <button aria-pressed={view === 'guest'} onClick={() => navigate('guest')}>
             Guest
           </button>
-          <button aria-pressed={view === 'screen'} onClick={() => setView('screen')}>
+          <button aria-pressed={view === 'screen'} onClick={() => navigate('screen')}>
             Big screen
           </button>
-          <button aria-pressed={view === 'seat'} onClick={() => setView('seat')}>
+          <button aria-pressed={view === 'seat'} onClick={() => navigate('seat')}>
             Find seat
           </button>
         </nav>
-        <Guide />
+        <Guide returnTo={view === 'host' ? hostView : view} />
       </header>
       <section className="demo-admin" hidden={view !== 'host'}>
         <AdminWorkspace
+          navigation={navigation}
           token={demoToken}
           feed={{ snapshot: host, offsetMs: 0 }}
           send={run}
           connection="fixture"
           onLogout={null}
-          openScreen={() => setView('screen')}
+          openScreen={() => navigate('screen')}
         />
       </section>
       {view === 'guest' && (
@@ -134,7 +128,7 @@ function Rehearsal() {
       {view === 'seat' && <SeatPage />}
       {view === 'screen' && <PreviewScreen snapshot={{ ...screen, joinUrl: demoUrl + '#guest' }} content={content} />}
       {view === 'guest' && guest(room) && room.phase.name === 'lobby' && (
-        <button className="demo-return" onClick={() => setView('host')}>
+        <button className="demo-return" onClick={() => navigate(hostView)}>
           Go to Host to start the game
         </button>
       )}

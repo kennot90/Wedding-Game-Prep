@@ -85,6 +85,14 @@ try {
   const page = await desk.newPage()
   watch(page, 'desktop')
   await login(page)
+  check(page.url() === BASE + '/admin#seating', 'live link opens the seating planner')
+  await page.getByRole('button', { name: 'Room', exact: true }).click()
+  await page.waitForURL(BASE + '/admin#room')
+  await page.reload()
+  await page.getByRole('button', { name: 'Room', exact: true, pressed: true }).waitFor()
+  await page.goBack()
+  await page.getByRole('button', { name: 'Tables', exact: true, pressed: true }).waitFor()
+  check(page.url() === BASE + '/admin#seating', 'Back returns to Tables after reloading Room')
   // Start from an empty plan so reruns are repeatable.
   await page.evaluate(async () => {
     const token = sessionStorage.getItem('admin-token')

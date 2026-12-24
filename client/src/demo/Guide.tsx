@@ -14,7 +14,7 @@ function initialTopic(): Topic {
   return 'guide'
 }
 
-export function Guide() {
+export function Guide({ returnTo }: { returnTo: string }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [topic, setTopic] = useState<Topic>(initialTopic)
   useEffect(() => {
@@ -23,19 +23,26 @@ export function Guide() {
       if (hash === '#guide' || hash === '#setup' || hash === '#phones') {
         setTopic(initialTopic())
         dialog.current?.showModal()
+      } else {
+        dialog.current?.close()
       }
     }
     showGuide()
     window.addEventListener('hashchange', showGuide)
     return () => window.removeEventListener('hashchange', showGuide)
   }, [])
+  const clearGuideLink = () => {
+    if (['#guide', '#setup', '#phones'].includes(location.hash)) {
+      history.replaceState(history.state, '', '#' + returnTo)
+    }
+  }
   return (
     <>
       <button className="demo-help" type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
         <span>How to use</span>
         <span>Guide</span>
       </button>
-      <dialog className="demo-guide" ref={dialog} aria-labelledby="demo-guide-title">
+      <dialog className="demo-guide" onClose={clearGuideLink} ref={dialog} aria-labelledby="demo-guide-title">
         <header>
           <h2 id="demo-guide-title">How to use Wedding Prep</h2>
           <button type="button" onClick={() => dialog.current?.close()} aria-label="Close guide">

@@ -6,6 +6,7 @@ import type { AdminToken } from '../../../../shared/protocol'
 import { getSocket, useConnected } from '../../live/socket'
 import { useFixture } from '../../live/useFixture'
 import { HostControls, type Connection } from './HostControls'
+import { navigate, useNavigation } from './navigation'
 import { Login } from './Login'
 import { readToken, sendCommand, storeToken, useAdminFeed, type LoginError, type SendCommand, type Feed } from './live'
 import { QuizEditor } from './quiz/QuizEditor'
@@ -60,16 +61,27 @@ function LiveAdmin() {
 
 function AuthedAdmin({ token, onLeave }: { token: AdminToken; onLeave: (error: LoginError | null) => void }) {
   const socket = getSocket()
+  const navigation = useNavigation()
   const connected = useConnected(socket)
   const feed = useAdminFeed(socket, token, () => onLeave('session-ended'))
   const send = useCallback<SendCommand>((command) => sendCommand(socket, token, command), [socket, token])
   const connection: Connection = connected ? 'live' : 'reconnecting'
 
   if (!feed) return <Splash text={connected ? s.connWaiting : s.connReconnecting} onLogout={() => onLeave(null)} />
-  return <AdminWorkspace token={token} feed={feed} connection={connection} send={send} onLogout={() => onLeave(null)} />
+  return (
+    <AdminWorkspace
+      navigation={navigation}
+      token={token}
+      feed={feed}
+      connection={connection}
+      send={send}
+      onLogout={() => onLeave(null)}
+    />
+  )
 }
 
 export function AdminWorkspace({
+  navigation,
   token,
   feed,
   connection,
@@ -78,31 +90,27 @@ export function AdminWorkspace({
   openScreen,
 }: {
   token: AdminToken
+  navigation: ReturnType<typeof useNavigation>
   feed: Feed
   connection: Connection
   send: SendCommand
   onLogout: (() => void) | null
   openScreen?: () => void
 }) {
-  const [tab, setTab] = useState<'host' | 'quiz' | 'seating'>(() =>
-    ['#quiz', '#browser-quiz'].includes(window.location.hash)
-      ? 'quiz'
-      : ['#seating', '#room'].includes(window.location.hash)
-        ? 'seating'
-        : 'host',
-  )
+  const { host, seating } = navigation
+  const tab = host === 'room' ? 'seating' : host
 
   // Both views stay mounted, so switching tabs never throws away an unsaved quiz draft.
   return (
     <div className="admin-shell">
       <nav className="admin-tabs" aria-label={s.pageTitle}>
-        <button type="button" aria-pressed={tab === 'host'} onClick={() => setTab('host')}>
+        <button type="button" aria-pressed={tab === 'host'} onClick={() => navigate('host')}>
           {q.tabHost}
         </button>
-        <button type="button" aria-pressed={tab === 'quiz'} onClick={() => setTab('quiz')}>
+        <button type="button" aria-pressed={tab === 'quiz'} onClick={() => navigate('quiz')}>
           {q.tabQuiz}
         </button>
-        <button type="button" aria-pressed={tab === 'seating'} onClick={() => setTab('seating')}>
+        <button type="button" aria-pressed={tab === 'seating'} onClick={() => navigate(seating)}>
           {sp.tab}
         </button>
       </nav>
@@ -121,7 +129,7 @@ export function AdminWorkspace({
         </main>
       </div>
       <div className="admin admin-shell__view" hidden={tab !== 'seating'}>
-        <SeatingPlanner token={token} />
+        <SeatingPlanner token={token} view={seating} />
       </div>
     </div>
   )

@@ -23,6 +23,7 @@ import {
   type Move,
   type MoveError,
 } from '../../../../../shared/seatingMoves'
+import { navigate, type SeatingView } from '../navigation'
 import type { Confirm } from '../actions'
 import { ConfirmDialog } from '../ConfirmDialog'
 import { importCsv, planToCsv } from './csv'
@@ -45,7 +46,7 @@ function newId(): string {
 }
 
 /** The "Seating" tab on /admin: guests, tables and the room, autosaved. */
-export function SeatingPlanner({ token }: { token: AdminToken }) {
+export function SeatingPlanner({ token, view }: { token: AdminToken; view: SeatingView }) {
   const sync = usePlanSync(token)
   switch (sync.kind) {
     case 'loading':
@@ -60,7 +61,7 @@ export function SeatingPlanner({ token }: { token: AdminToken }) {
         </p>
       )
     case 'ready':
-      return <Planner sync={sync} />
+      return <Planner sync={sync} view={view} />
     default: {
       const _exhaustive: never = sync
       return _exhaustive
@@ -68,16 +69,15 @@ export function SeatingPlanner({ token }: { token: AdminToken }) {
   }
 }
 
-function Planner({ sync }: { sync: Ready }) {
+function Planner({ sync, view }: { sync: Ready; view: SeatingView }) {
   const { plan, change } = sync
-  const [view, setView] = useState<'tables' | 'room'>(() => (window.location.hash === '#room' ? 'room' : 'tables'))
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
   const [confirm, setConfirm] = useState<{ confirm: Confirm; run: () => void } | null>(null)
   const [newShape, setNewShape] = useState<TableShape>('round')
   const [activeTable, setActiveTable] = useState<string | null>(() =>
-    window.location.hash === '#room' ? (plan.tables.find((t) => t.shape === 'rectangle')?.id ?? null) : null,
+    view === 'room' ? (plan.tables.find((t) => t.shape === 'rectangle')?.id ?? null) : null,
   )
   const [newSeats, setNewSeats] = useState(SEATS_DEFAULT)
   const planInput = useRef<HTMLInputElement>(null)
@@ -196,10 +196,10 @@ function Planner({ sync }: { sync: Ready }) {
         <h2 className="admin-card__title sp-bar__title">{sp.title}</h2>
         <SaveStatus save={sync.save} dirty={sync.dirty} onRetry={sync.retry} />
         <div className="sp-views" role="group" aria-label={sp.title}>
-          <button type="button" aria-pressed={view === 'tables'} onClick={() => setView('tables')}>
+          <button type="button" aria-pressed={view === 'seating'} onClick={() => navigate('seating')}>
             {sp.viewTables}
           </button>
-          <button type="button" aria-pressed={view === 'room'} onClick={() => setView('room')}>
+          <button type="button" aria-pressed={view === 'room'} onClick={() => navigate('room')}>
             {sp.viewRoom}
           </button>
         </div>
@@ -262,7 +262,7 @@ function Planner({ sync }: { sync: Ready }) {
         </p>
       )}
 
-      {view === 'tables' ? (
+      {view === 'seating' ? (
         <TablesView
           plan={plan}
           query={query}

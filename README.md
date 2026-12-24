@@ -24,7 +24,7 @@ Before the game, there’s **“Where am I sitting?”** Couples and their helpe
 3. To try joining with your own name, start in **Guest**, choose a language and join. Switch to **Host** and choose **Start game**.
 4. In the lobby, open **Quiz → Edit**, change a question and choose **Save quiz**. Return to **Host controls → Start game** to play your version. In **Seating**, drag a sample guest to a chair or choose **Room** to arrange the tables.
 
-**Refreshing resets the demo.** Switch views in the same tab to follow one game. A QR scan or a new tab starts a separate demo. Maps and place searches use online services. Use sample details when practising.
+**A demo link opens the view you’re looking at.** For example, [Big screen](https://kennot90.github.io/Wedding-Game-Prep/#screen) opens the projector preview. Stay in the same tab to keep your game and edits. Refreshing, scanning the QR code or opening the link in another tab starts a fresh demo. Maps and place searches use online services. Use sample details when practising.
 
 [![Wedding Prep host controls with the Start game button and the Host, Guest and Big screen tabs](docs/quiz-preview.png)](https://kennot90.github.io/Wedding-Game-Prep/)
 
