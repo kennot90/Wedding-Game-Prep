@@ -94,3 +94,15 @@ export function titleFromFolder(folder: string): I18nText {
   const title = words.charAt(0).toUpperCase() + words.slice(1)
   return { en: title, zh: title }
 }
+
+// One published welcome loop. Revisions let two hosts edit without silently replacing each other's work.
+export const PresentationSchema = SlideshowSchema.extend({
+  event: EventInfoSchema,
+  version: z.string().min(1),
+  seconds: z.number().int().min(4).max(30),
+  welcomeSeconds: z.number().int().min(4).max(60),
+})
+  .strict()
+  .refine((show) => new Set(show.albums.map((a) => a.id)).size === show.albums.length, 'Duplicate album')
+export type Presentation = z.infer<typeof PresentationSchema>
+export const defaultTiming = { seconds: 7, welcomeSeconds: 12 }

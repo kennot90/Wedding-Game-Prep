@@ -1,5 +1,6 @@
 // Exercise the actual single-file build with no Wedding Prep backend.
 import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 const browser = await chromium.launch()
@@ -40,6 +41,36 @@ try {
   await expectView('room', 'Host', 'Seating', 'Room')
   await click('Tables')
   await expectView('seating', 'Tables')
+  await click('Slideshow')
+  await expectView('slideshow', 'Slideshow')
+  await click('Start with my photos')
+  await click('Start fresh')
+  const photos = page.locator('.show-photo')
+  const files = ['01-sunset-sea', '02-mountains'].map((name) =>
+    fileURLToPath(new URL('../content/slideshow/01-places/' + name + '.jpg', import.meta.url)),
+  )
+  await page.getByLabel('Slideshow photos').setInputFiles(files)
+  await photos.nth(1).waitFor()
+  const first = await photos.first().locator('img').getAttribute('src')
+  await photos.first().dragTo(photos.last())
+  assert.equal(await photos.last().locator('img').getAttribute('src'), first)
+  await page.getByLabel('Couple’s names').fill('Ari & Min')
+  await page.getByLabel('Album name').fill('Our first trip')
+  await page.getByLabel('Photos per slide').selectOption('1')
+  await click('Preview')
+  await page.locator('.scr-title-card__names').getByText('Ari & Min').waitFor()
+  await page.getByLabel('Preview from').selectOption({ label: 'Our first trip' })
+  await page.locator('.scr-print').first().waitFor()
+  assert.equal(await page.locator('.scr-print').count(), 1)
+  await click('Close preview')
+  await click('Save slideshow')
+  await click('Big screen')
+  await page.locator('.scr-title-card__names').getByText('Ari & Min').waitFor()
+  await click('Host')
+  await click('Restore sample photos')
+  await click('Restore albums')
+  await photos.nth(4).waitFor()
+  await click('Save slideshow')
   await click('How to use')
   const guide = page.getByRole('dialog')
   await guide.getByText('You opened the standalone HTML file.').waitFor()

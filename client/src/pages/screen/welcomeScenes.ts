@@ -28,6 +28,7 @@ export interface LoadedAlbum {
   title: I18nText
   perPage: number
   prints: Print[]
+  pageMs?: number
 }
 
 export type Scene =
@@ -38,12 +39,12 @@ export type Scene =
 export const WELCOME_MS = 12_000
 
 /** How long a scene stays: an album stays for every page of its prints. */
-export function sceneMs(scene: Scene): number {
+export function sceneMs(scene: Scene, welcomeMs = WELCOME_MS): number {
   switch (scene.kind) {
     case 'welcome':
-      return WELCOME_MS
+      return welcomeMs
     case 'album':
-      return pagesOf(scene.album.prints, scene.album.perPage).length * PAGE_MS
+      return pagesOf(scene.album.prints, scene.album.perPage).length * (scene.album.pageMs ?? PAGE_MS)
     default: {
       const _exhaustive: never = scene
       return _exhaustive

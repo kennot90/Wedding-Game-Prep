@@ -7,6 +7,7 @@ import { getSocket, useConnected } from '../../live/socket'
 import { useFixture } from '../../live/useFixture'
 import { HostControls, type Connection } from './HostControls'
 import { navigate, useNavigation } from './navigation'
+import { SlideshowEditor, type DemoSlides } from './slideshow/SlideshowEditor'
 import { Login } from './Login'
 import { readToken, sendCommand, storeToken, useAdminFeed, type LoginError, type SendCommand, type Feed } from './live'
 import { QuizEditor } from './quiz/QuizEditor'
@@ -88,7 +89,9 @@ export function AdminWorkspace({
   send,
   onLogout,
   openScreen,
+  demoSlides,
 }: {
+  demoSlides?: DemoSlides
   token: AdminToken
   navigation: ReturnType<typeof useNavigation>
   feed: Feed
@@ -110,6 +113,9 @@ export function AdminWorkspace({
         <button type="button" aria-pressed={tab === 'quiz'} onClick={() => navigate('quiz')}>
           {q.tabQuiz}
         </button>
+        <button type="button" aria-pressed={tab === 'slideshow'} onClick={() => navigate('slideshow')}>
+          Slideshow
+        </button>
         <button type="button" aria-pressed={tab === 'seating'} onClick={() => navigate(seating)}>
           {sp.tab}
         </button>
@@ -127,6 +133,14 @@ export function AdminWorkspace({
             <QuizEditor token={token} editable={feed.snapshot.stage.name === 'lobby'} />
           </section>
         </main>
+      </div>
+      <div className="admin admin-shell__view" hidden={tab !== 'slideshow'}>
+        <SlideshowEditor
+          active={tab === 'slideshow' && navigation.view === 'host'}
+          demo={demoSlides}
+          token={token}
+          snapshot={feed.snapshot}
+        />
       </div>
       <div className="admin admin-shell__view" hidden={tab !== 'seating'}>
         <SeatingPlanner token={token} view={seating} />

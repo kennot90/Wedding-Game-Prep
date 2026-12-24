@@ -7,12 +7,21 @@ import exifr from 'exifr'
 import express from 'express'
 import sharp from 'sharp'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { EventFileSchema, SlideshowSchema, type AlbumSettings } from '../../../shared/event'
+import { createAdminAuth } from '../auth'
+import {
+  EventFileSchema,
+  SlideshowSchema,
+  SlideshowPhotoSchema,
+  PresentationSchema,
+  eventInfo,
+  type AlbumSettings,
+} from '../../../shared/event'
 import { slideshowRouter } from '.'
 
 let root: string
 let http: Server | undefined
 let base: string
+const auth = createAdminAuth('photo-test')
 
 beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), 'slideshow-'))
@@ -25,7 +34,15 @@ afterEach(async () => {
 
 async function start(albums: Record<string, AlbumSettings> = {}) {
   const app = express()
-  app.use(slideshowRouter({ contentDir: path.join(root, 'content'), dataDir: path.join(root, 'data'), albums }))
+  app.use(
+    slideshowRouter({
+      contentDir: path.join(root, 'content'),
+      dataDir: path.join(root, 'data'),
+      albums,
+      auth,
+      event: eventInfo(EventFileSchema.parse({})),
+    }).router,
+  )
   http = createServer(app)
   await new Promise<void>((resolve) => http?.listen(0, '127.0.0.1', resolve))
   base = `http://127.0.0.1:${(http.address() as AddressInfo).port}`
@@ -154,5 +171,76 @@ describe('event file', () => {
     expect(EventFileSchema.safeParse({ nmaes: 'Alex' }).success).toBe(false)
     expect(EventFileSchema.safeParse({ title: '' }).success).toBe(false)
     expect(EventFileSchema.safeParse({ albums: { trip: { perPage: 4 } } }).success).toBe(false)
+  })
+})
+
+describe('host slideshow editor', () => {
+  it('keeps drafts private, publishes a clean copy, survives restart and rejects stale changes', async () => {
+    await start()
+    const login = auth.login('photo-test', Date.now())
+    if (!login.ok) throw new Error('test login failed')
+    const endpoint = () => base + '/api/admin/slideshow'
+    const initial = PresentationSchema.parse(await (await fetch(base + '/api/slideshow')).json())
+    const headers = { 'x-admin-token': login.token }
+    const put = (body: unknown) =>
+      fetch(endpoint(), {
+        method: 'PUT',
+        headers: { ...headers, 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+    expect((await fetch(endpoint(), { method: 'PUT' })).status).toBe(401)
+    expect((await fetch(endpoint() + '/photos', { method: 'POST' })).status).toBe(401)
+    expect((await fetch(endpoint() + '/originals')).status).toBe(401)
+    const upload = (data: Buffer) =>
+      fetch(endpoint() + '/photos', {
+        method: 'POST',
+        headers: { ...headers, 'content-type': 'image/jpeg' },
+        body: new Uint8Array(data),
+      })
+    expect((await upload(Buffer.from('bad photo'))).status).toBe(422)
+    const photo = SlideshowPhotoSchema.parse(await (await upload(await phonePhoto(400, 300))).json())
+    expect(photo).toMatchObject({ width: 300, height: 400 })
+    expect((await fetch(base + photo.url)).status).toBe(404)
+    const draft = {
+      ...initial,
+      seconds: 5,
+      albums: [{ id: 'trip', title: { en: 'Trip' }, perPage: 1, photos: [photo] }],
+    }
+    expect((await put({ ...draft, seconds: 0 })).status).toBe(400)
+    const saved = PresentationSchema.parse(await (await put(draft)).json())
+    expect(saved.version).not.toBe(initial.version)
+    expect((await put(initial)).status).toBe(409)
+    expect((await fetch(base + '/api/slideshow?since=' + saved.version)).status).toBe(204)
+    await new Promise<void>((resolve) => http?.close(() => resolve()))
+    await start()
+    expect(await (await fetch(base + '/api/slideshow')).json()).toEqual(saved)
+    const response = await fetch(base + photo.url)
+    expect(response.headers.get('content-type')).toBe('image/webp')
+    expect((await sharp(Buffer.from(await response.arrayBuffer())).metadata()).exif).toBeUndefined()
+    expect((await put({ ...saved, albums: [] })).status).toBe(200)
+    expect((await fetch(base + photo.url)).status).toBe(404)
+  })
+
+  it('refuses external photo URLs and preserves original albums when editing a copy', async () => {
+    put('garden', 'one.jpg', await phonePhoto(400, 300))
+    await start()
+    const login = auth.login('photo-test', Date.now())
+    if (!login.ok) throw new Error('test login failed')
+    const initial = PresentationSchema.parse(await (await fetch(base + '/api/slideshow')).json())
+    const photo = initial.albums[0].photos[0]
+    const originalUrl = photo.url
+    const save = () =>
+      fetch(base + '/api/admin/slideshow', {
+        method: 'PUT',
+        headers: { 'x-admin-token': login.token, 'content-type': 'application/json' },
+        body: JSON.stringify(initial),
+      })
+    photo.url = 'https://example.org/photo.jpg'
+    expect((await save()).status).toBe(400)
+    photo.url = originalUrl
+    const saved = PresentationSchema.parse(await (await save()).json())
+    expect(saved.albums[0].photos[0].url).not.toBe(originalUrl)
+    expect((await fetch(base + saved.albums[0].photos[0].url)).status).toBe(200)
+    expect(readdirSync(path.join(root, 'content/slideshow/garden'))).toEqual(['one.jpg'])
   })
 })

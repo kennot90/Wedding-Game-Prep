@@ -22,8 +22,7 @@ runs one live event at a time, so reliability beats features.
   map only through the `MapProvider` interface.
 - One laptop drives the projector (`/screen`). After one tap on Start the game can run itself (timed answers,
   leaderboards, photo breaks and the podium); the password-protected host page can pause, skip or change timings.
-- Before the game the big screen loops a welcome card (from `content/event.json`) and the photo albums in
-  `content/slideshow/` as polaroids. Photo breaks show the same photos full screen.
+- Hosts edit the welcome card, albums, photo order and timing in **Slideshow**. The projector updates after save. Photo breaks show the same photos full screen.
 - Clue photos stay private: served only to guests in the room once their question starts, never indexed. Every photo
   the server serves is stripped of metadata.
 - Theme is light pastel and white on phones, deep tones on the big screen. Working title "Wedding Prep".
@@ -64,4 +63,4 @@ imported by both.
 
 Run `npm ci` and `npm run build:pages` from the repository root. Open `client/dist-pages/index.html` directly in a browser. The links `#guide`, `#setup`, and `#phones` open the relevant section of the built-in guide. On GitHub Pages, **Save standalone HTML** downloads the same file without the current tab’s data. Maps, place search and web fonts use the internet. To run the browser check, install Chromium with `npx playwright install chromium` and run `npm run test:pages`.
 
-The Pages build uses the host workspace, guest game, seat lookup, projector and game engine from the live app. The demo keeps the room, quiz and seating plan in memory for one tab. Its slideshow includes only the listed sample illustrations. GitHub Pages serves the built file at the project root and at `try.html`. On a live installation the old `/try.html` link opens the host quiz editor and requires a login.
+The Pages build uses the host workspace, guest game, seat lookup, projector and game engine from the live app. The demo keeps the room, quiz, slideshow and seating plan in memory for one tab. Its slideshow includes only the listed sample illustrations. GitHub Pages serves the built file at the project root and at `try.html`. On a live installation the old `/try.html` link opens the host quiz editor and requires a login.

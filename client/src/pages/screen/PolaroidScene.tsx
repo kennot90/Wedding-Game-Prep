@@ -31,10 +31,10 @@ export function Polaroids({
     if (at.page >= pages.length - 1) return
     const id = window.setTimeout(
       () => setAt(at.leaving ? { page: at.page + 1, leaving: false } : { ...at, leaving: true }),
-      at.leaving ? FLIP_OUT_MS : PAGE_MS - FLIP_OUT_MS,
+      at.leaving ? FLIP_OUT_MS : (album.pageMs ?? PAGE_MS) - FLIP_OUT_MS,
     )
     return () => window.clearTimeout(id)
-  }, [at, pages.length])
+  }, [at, pages.length, album.pageMs])
   const page = pages[Math.min(at.page, pages.length - 1)] ?? []
   const placed = placements(page, mirror)
   return (

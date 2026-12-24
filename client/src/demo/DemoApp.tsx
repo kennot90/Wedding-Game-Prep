@@ -1,5 +1,5 @@
 import { languageTag, defaultLanguages } from '../../../shared/quiz'
-import { useState, useSyncExternalStore } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
 import { adminSnapshot, playerSnapshot, screenSnapshot } from '../../../server/src/game/snapshots'
 import type { AdminCommand } from '../../../shared/protocol'
 import { CrashScreen } from '../CrashScreen'
@@ -13,7 +13,8 @@ import type { GuestActions } from '../pages/play/useGuestSession'
 import { SeatPage } from '../pages/seat/SeatPage'
 import { PreviewScreen } from '../pages/screen/ScreenPage'
 import { demoToken, enter, getRoom, guest, leaveGame, respond, send, subscribe } from './room'
-import { content } from './slideshow'
+import { sampleShow } from './slideshow'
+import { screenContent } from '../pages/screen/useScreenContent'
 import { Guide } from './Guide'
 import './demo.css'
 
@@ -70,6 +71,8 @@ function GuestView() {
 }
 
 function Rehearsal() {
+  const [show, setShow] = useState(sampleShow)
+  const content = useMemo(() => screenContent(show), [show])
   const navigation = useNavigation()
   const { view, host: hostView } = navigation
   const room = useSyncExternalStore(subscribe, getRoom)
@@ -112,6 +115,7 @@ function Rehearsal() {
       <section className="demo-admin" hidden={view !== 'host'}>
         <AdminWorkspace
           navigation={navigation}
+          demoSlides={{ sample: sampleShow, save: setShow, joinUrl: demoUrl + '#guest' }}
           token={demoToken}
           feed={{ snapshot: host, offsetMs: 0 }}
           send={run}

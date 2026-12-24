@@ -1,9 +1,10 @@
 import { useQuizLanguages } from '../../lang'
 import { languageTag } from '../../../../shared/quiz'
 import { pick } from '../../../../shared/i18n'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useRef } from 'react'
 import type { EventInfo } from '../../../../shared/event'
 import type { I18nText } from '../../../../shared/quiz'
+import { useFitText } from './useFitText'
 import { Bi } from './Bi'
 import { useQrCode } from './Lobby'
 import { displayUrl } from './logic'
@@ -22,14 +23,24 @@ type At = { key: string; n: number }
 /** The scene on screen and the one under it while it fades in. */
 type Showing = { current: At; leaving: At | null }
 
-export function Welcome({ content, joinUrl, room }: { content: ScreenContent; joinUrl: string; room: string }) {
+export function Welcome({
+  content,
+  joinUrl,
+  room,
+  start = 'welcome',
+}: {
+  content: ScreenContent
+  joinUrl: string
+  room: string
+  start?: string
+}) {
   const { albums, drop, event } = content
   const [showing, setShowing] = useState<Showing | null>(null)
   const scenes = useMemo(() => (albums ? sceneSequence(albums) : []), [albums])
 
   useEffect(() => {
-    if (albums !== null && showing === null) setShowing({ current: { key: 'welcome', n: 0 }, leaving: null })
-  }, [albums, showing])
+    if (albums !== null && showing === null) setShowing({ current: { key: start, n: 0 }, leaving: null })
+  }, [albums, showing, start])
 
   // One timer per scene shown, as long as that scene asks for. A scene that has gone (an album whose photos all
   // broke) moves on at once.
@@ -42,10 +53,10 @@ export function Welcome({ content, joinUrl, room }: { content: ScreenContent; jo
           current: { key: sceneKey(nextScene(scenes, showing.current.key)), n: showing.current.n + 1 },
           leaving: showing.current,
         }),
-      scene ? sceneMs(scene) : 0,
+      scene ? sceneMs(scene, content.welcomeMs) : 0,
     )
     return () => window.clearTimeout(id)
-  }, [showing, scenes])
+  }, [showing, scenes, content.welcomeMs])
 
   const render = (at: At | null, state: 'is-active' | 'is-leaving') => {
     const scene = at && scenes.find((s) => sceneKey(s) === at.key)
@@ -113,8 +124,10 @@ function SceneView({
 function TitleCard({ event }: { event: EventInfo | null }) {
   const [first, second] = useQuizLanguages()
   const headline = event?.names ?? event?.title
+  const card = useRef<HTMLDivElement>(null)
+  useFitText(card, JSON.stringify([event, first, second]))
   return (
-    <div className="scr-title-card">
+    <div ref={card} className="scr-title-card">
       <div className="scr-title-card__hello">
         <span className="scr-title-card__script" lang={languageTag(first)}>
           {st(first, 'welcome')}

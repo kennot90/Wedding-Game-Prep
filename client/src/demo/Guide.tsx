@@ -95,6 +95,21 @@ function PlayGuide() {
         </p>
       </details>
       <details>
+        <summary>Show your own photos</summary>
+        <p>
+          Open <b>Host → Slideshow</b>. Choose <b>Start with my photos</b> to clear the sample albums, then{' '}
+          <b>Add photos</b>. Drag a photo or tap the arrows to change its position.
+        </p>
+        <p>
+          Enter your names, date and venue. Select <b>Preview</b> to watch the welcome loop or jump to an album. Choose{' '}
+          <b>Save slideshow</b> and open <b>Big screen</b> while the host is in <b>Welcome</b> mode.
+        </p>
+        <p>
+          Demo photos stay in this tab until you refresh. Add them again on your live host page to save them on your
+          server.
+        </p>
+      </details>
+      <details>
         <summary>Write a question or plan tables</summary>
         <p>
           In the lobby, choose <b>Host → Quiz → Edit</b>. Edit each selected language and choose <b>Save quiz</b>. Use{' '}

@@ -22,7 +22,7 @@ import { useScreenFeed, type Received } from './useScreenFeed'
 
 // The projector page. Designed on a 1920×1080 stage that scales to any 16:9 window (see screen.css).
 
-const DISPLAY_FONTS =
+export const DISPLAY_FONTS =
   'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Great+Vibes&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700&display=swap'
 
 export function ScreenPage() {
@@ -88,9 +88,17 @@ function Stage(props: { received: Received; content: ScreenContent }) {
 }
 function StageContent({ received, content }: { received: Received; content: ScreenContent }) {
   const { snap } = received
-  if (snap.screen === 'welcome') return <Welcome content={content} joinUrl={snap.joinUrl} room={snap.room} />
+  if (snap.screen === 'welcome')
+    return <Welcome key={content.version} content={content} joinUrl={snap.joinUrl} room={snap.room} />
   if (snap.stage.name === 'break')
-    return <PhotoBreak key={snap.stage.index} stage={snap.stage} offset={received.offset} content={content} />
+    return (
+      <PhotoBreak
+        key={snap.stage.index + ':' + content.version}
+        stage={snap.stage}
+        offset={received.offset}
+        content={content}
+      />
+    )
   const showFooter = snap.stage.name === 'question' || snap.stage.name === 'leaderboard'
   return (
     <>

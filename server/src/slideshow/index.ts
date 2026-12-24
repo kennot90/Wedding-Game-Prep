@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises'
 import path from 'node:path'
+import { mountEditor } from './editor'
+import type { AdminAuth } from '../auth'
+import type { EventInfo } from '../../../shared/event'
 import { Router } from 'express'
 import sharp from 'sharp'
 import {
@@ -29,9 +32,11 @@ export interface SlideshowDeps {
   dataDir: string
   /** From event.json: titles and photos per page, by folder name. */
   albums: Record<string, AlbumSettings>
+  auth: AdminAuth
+  event: EventInfo
 }
 
-export function slideshowRouter({ contentDir, dataDir, albums: settings }: SlideshowDeps): Router {
+export function slideshowRouter({ contentDir, dataDir, albums: settings, auth, event }: SlideshowDeps) {
   const router = Router()
   const sourceDir = path.join(contentDir, 'slideshow')
   const copyDir = path.join(dataDir, 'slideshow')
@@ -106,14 +111,7 @@ export function slideshowRouter({ contentDir, dataDir, albums: settings }: Slide
   }
   current().catch((err: unknown) => console.error('slideshow: could not prepare the photos', err))
 
-  router.get('/api/slideshow', async (_req, res, next) => {
-    try {
-      res.setHeader('Cache-Control', 'no-cache')
-      res.json(await current())
-    } catch (err) {
-      next(err)
-    }
-  })
+  const readEvent = mountEditor(router, dataDir, auth, event, current)
 
   router.get('/media/slideshow/:file', (req, res) => {
     if (!COPY_FILE.test(req.params.file)) return res.sendStatus(404)
@@ -135,5 +133,5 @@ export function slideshowRouter({ contentDir, dataDir, albums: settings }: Slide
     )
   })
 
-  return router
+  return { router, readEvent }
 }

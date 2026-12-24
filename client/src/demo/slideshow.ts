@@ -1,5 +1,5 @@
 import { eventInfo, EventFileSchema } from '../../../shared/event'
-import type { ScreenContent } from '../pages/screen/useScreenContent'
+import { defaultTiming, type Presentation } from '../../../shared/event'
 
 // Restrict the Pages build to the two illustrated albums distributed with the project.
 const photos = import.meta.glob<string>(
@@ -19,15 +19,16 @@ const photos = import.meta.glob<string>(
 const file = EventFileSchema.parse(
   Object.values(import.meta.glob('../../../content/event.example.json', { eager: true, import: 'default' }))[0],
 )
-export const content: ScreenContent = {
+export const sampleShow: Presentation = {
+  ...defaultTiming,
+  version: 'original',
   event: eventInfo(file),
   albums: Object.entries(file.albums).map(([id, album]) => ({
     id,
     title: album.title ?? file.title,
     perPage: album.perPage,
-    prints: Object.entries(photos)
+    photos: Object.entries(photos)
       .filter(([path]) => path.includes('/' + id + '/'))
-      .map(([, url]) => ({ url, aspect: 1.5 })),
+      .map(([, url]) => ({ url, width: 3, height: 2 })),
   })),
-  drop: () => {},
 }

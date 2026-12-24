@@ -141,7 +141,7 @@
   max-width: calc(1300 * var(--u));
   font-family: var(--serif);
   font-weight: 700;
-  font-size: calc(150 * var(--u));
+  font-size: calc(150 * var(--u) * var(--fit, 1));
   line-height: 1.1;
   color: var(--wl-cream);
 }
@@ -233,6 +233,9 @@
 /* Leave room for the join card even when the date takes two lines. */
 .scr-title-card {
   width: calc(1390 * var(--u));
+  max-height: calc(1000 * var(--u));
+  justify-content: center;
+  overflow-wrap: anywhere;
   margin-right: calc(300 * var(--u));
 }
 .scr-title-card__hello {
@@ -249,6 +252,6 @@
 .scr-title-card__occasion,
 .scr-title-card__venue {
   max-width: 100%;
-  font-size: calc(48 * var(--u));
+  font-size: calc(48 * var(--u) * var(--fit, 1));
   text-wrap: balance;
 }

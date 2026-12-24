@@ -8,7 +8,7 @@ I started with **English and Chinese** because I didn’t want anyone waiting fo
 
 Before the game, there’s **“Where am I sitting?”** Couples and their helpers can mix round and rectangular tables, turn them to fit the room, and drag guests between seats. Guests can look up their seats on a floor plan. I’d like them to see [what’s for dinner](#try-drag-and-drop) there, too.
 
-**[Try the wedding quiz](https://kennot90.github.io/Wedding-Game-Prep/)** · [Arrange the tables](https://kennot90.github.io/Wedding-Game-Prep/#room) · [Find a sample seat](https://kennot90.github.io/Wedding-Game-Prep/#seat)
+**[Try the wedding quiz](https://kennot90.github.io/Wedding-Game-Prep/)** · [Try your photos](https://kennot90.github.io/Wedding-Game-Prep/#slideshow) · [Arrange the tables](https://kennot90.github.io/Wedding-Game-Prep/#room) · [Find a sample seat](https://kennot90.github.io/Wedding-Game-Prep/#seat)
 
 <p>
   <a href="docs/first-meeting.png"><img src="docs/first-meeting.png" width="76%" style="width:76%;display:inline-block" alt="The projector asks Where did we first meet? in English and Chinese."></a>
@@ -174,9 +174,20 @@ An accurate pin earns more points. Faster answers earn more points at the same a
 
 ### Put your own photos on the welcome screen
 
-1. Open `content/slideshow` in the game folder. Make a new folder named `03-our-story`. Copy in a few JPEG, PNG, or WebP pictures. Export iPhone HEIC photos as JPEG first.
-2. Move the two sample folders out of `slideshow` when you are ready to replace them. Reload the **Big screen** tab and select **Welcome** on the host page. Check that only your pictures appear.
-3. To replace Alex and Sam's details, duplicate `content/event.example.json` as `content/event.json`. Open the copy in a plain-text editor. Replace the names, date, and venue inside the quotes. Keep the punctuation. In Docker Desktop, restart **wedding-prep-local**, then refresh the big screen. [See the example file and album settings](docs/REFERENCE.md).
+[Open the slideshow editor](https://kennot90.github.io/Wedding-Game-Prep/#slideshow) to try it privately. The demo keeps photos in this tab until you refresh. For the wedding, sign in to **/admin** on your live site and open **Slideshow**.
+
+1. Choose **Start with my photos → Start fresh** to replace the sample albums. Enter an album name, such as “Our first trip”.
+2. Choose **Add photos** or drop several files into the box. Use JPEG, PNG or WebP, up to 30 MB each. Export iPhone HEIC photos as JPEG first.
+3. Drag photos and albums into order or use the arrows. The first photo in the first nonempty album becomes the welcome background. Choose **Replace** to swap a picture or **×** to remove it.
+4. Enter your names, date and venue. Choose one to three photos per slide and set the timing for the welcome card and photo slides.
+5. Choose **Preview**. Use the menu at the top to jump straight to an album. Close the preview and choose **Save slideshow**.
+6. In **Host controls**, choose **Welcome** and open the big screen. An open projector picks up saved changes automatically. Switch to **Game lobby** when you’re ready to play.
+
+[![The slideshow editor with photo thumbnails, album controls and welcome screen details](docs/slideshow.png)](https://kennot90.github.io/Wedding-Game-Prep/#slideshow)
+
+**Who can see the photos?** Anyone who can open your live projector link can view the saved slideshow. Photo breaks show the same photos full screen on the game timer. Keep your original files. The server saves resized copies without location metadata.
+
+**Want to start over?** Choose **Discard changes** before saving, **Restore sample photos** in the demo, or **Restore original albums** on the live site. Restoring albums keeps your wedding details. Preview the result before saving.
 
 ## Choose how guests join
 

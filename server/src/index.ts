@@ -19,6 +19,13 @@ const app = express()
 const http = createServer(app)
 const io = new Server<ClientToServerEvents, ServerToClientEvents>(http, { pingInterval: 10_000, pingTimeout: 8_000 })
 const auth = createAdminAuth(config.adminPassword)
+const slides = slideshowRouter({
+  contentDir: config.contentDir,
+  dataDir: config.dataDir,
+  albums: event.albums,
+  event: eventInfo(event),
+  auth,
+})
 
 app.disable('x-powered-by')
 app.use((_req, res, next) => {
@@ -38,7 +45,7 @@ app.get('/api/config', (_req, res) => {
     languages: game.hostRoom().quiz.languages,
     publicUrl: config.publicUrl,
     map: config.map,
-    event: eventInfo(event),
+    event: slides.readEvent(),
   }
   res.json(body)
 })
@@ -46,7 +53,7 @@ app.get('/api/config', (_req, res) => {
 const game = registerGame({ io, config, auth })
 app.use('/media/quiz', game.mediaRouter)
 app.use(quizEditorRouter({ config, auth, game }))
-app.use(slideshowRouter({ contentDir: config.contentDir, dataDir: config.dataDir, albums: event.albums }))
+app.use(slides.router)
 app.use(createSeatingRouter({ config, auth }))
 
 if (config.production && existsSync(config.clientDist)) {

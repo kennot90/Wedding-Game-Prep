@@ -398,7 +398,8 @@ export interface ClientToServerEvents {
 /**
  * Routes:
  *   GET  /api/config            → SiteConfig
- *   GET  /api/slideshow         → Slideshow (shared/event.ts), the big screen's photo albums
+ *   GET  /api/slideshow         → Presentation (shared/event.ts), or 204 for an unchanged ?since= version
+ *   PUT /api/admin/slideshow, POST /api/admin/slideshow/photos, GET /api/admin/slideshow/originals (admin only)
  *   GET  /media/quiz/:file      game clue media, served only once its question has started
  *   GET  /media/slideshow/:file a slideshow photo, resized and stripped of metadata
  *   GET  /api/admin/quiz, PUT /api/admin/quiz, POST /api/admin/quiz/photos   the quiz editor (server/src/quiz-editor),

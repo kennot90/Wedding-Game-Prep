@@ -4,7 +4,7 @@
 
 ## Your event
 
-Quiz and slideshow files live in `content/`. The seating plan lives in `data/seating.json`. Keep personal photos in a new album folder. The two sample album folders are tracked in Git.
+The host can edit the [slideshow](../README.md#put-your-own-photos-on-the-welcome-screen) in the browser. The first save creates `data/presentation/show.json` and WebP copies in the same folder. Back up that folder together with the seating plan. The original albums and event file in `content/` supply the initial slideshow. After saving, use **Restore original albums** to load folder changes into the editor, then preview and save. Wedding details come from the editor after the first save. The seating plan lives in `data/seating.json`. Keep personal photos in a new album folder. The two sample album folders are tracked in Git.
 
 ### Event details: `content/event.json`
 
@@ -36,11 +36,9 @@ Each folder in `content/slideshow/` is an album, shown in folder-name order, wit
 
 Photos can be JPEG, PNG or WebP. HEIC (the iPhone default) is not supported, so export those as JPEG first. The
 server turns each photo upright, shrinks it to at most 1920 px, saves it as WebP without any metadata in
-`DATA_DIR/slideshow/` and serves only that copy. Photos added while the server runs show the next time the big
-screen is reloaded. Photo breaks during the game show the same photos full screen.
+`DATA_DIR/slideshow/` and serves only that copy. Before the first editor save, reloading the big screen picks up added photos. Photo breaks during the game show the same photos full screen.
 
-The two sample albums (`01-places`, `02-city-lights`) are drawn by `scripts/make-sample-photos.ts`. Delete them when
-you add your own.
+The two sample albums (`01-places`, `02-city-lights`) are drawn by `scripts/make-sample-photos.ts`. Choose **Start with my photos** in the editor to replace them without deleting any originals. Removed editor uploads stop being served on save. The server cleans up unused copies older than a day at startup and after saves.
 
 ### The quiz: `content/quiz.json`
 
