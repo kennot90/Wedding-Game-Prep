@@ -29,10 +29,6 @@
   font-size: 13px;
   color: #f7dfe3;
 }
-.demo-bar a {
-  color: #fff;
-  text-underline-offset: 3px;
-}
 .demo-bar nav {
   display: flex;
   gap: 3px;
@@ -40,7 +36,7 @@
   border-radius: 30px;
   background: #514554;
 }
-.demo-bar button {
+.demo-bar nav button {
   background: none;
   border: none;
   color: white;
@@ -49,11 +45,11 @@
   font: inherit;
   cursor: pointer;
 }
-.demo-bar button[aria-pressed='true'] {
+.demo-bar nav button[aria-pressed='true'] {
   background: var(--blush);
   color: #662d41;
 }
-.demo-bar button:hover {
+.demo-bar nav button:hover {
   box-shadow: 0 0 0 1px var(--blush);
 }
 .demo-admin {
@@ -95,7 +91,7 @@
   .demo-title strong {
     display: none;
   }
-  .demo-bar button {
+  .demo-bar nav button {
     padding: 9px 13px;
   }
 }
@@ -107,17 +103,12 @@
     padding: env(safe-area-inset-top) 10px 0;
     font-size: 13px;
   }
-  .demo-title span {
-    font-size: 11px;
-    display: block;
-    max-width: 65px;
-    line-height: 1.3;
-  }
-  .demo-bar a {
+  .demo-title {
     display: none;
   }
-  .demo-bar button {
-    padding: 10px clamp(6px, 2.3vw, 12px);
+  .demo-bar nav {
+    flex: 1;
+    justify-content: space-evenly;
   }
   .rehearsal .admin-tabs {
     padding: 8px;
@@ -129,11 +120,158 @@
   }
 }
 
-@media (max-width: 380px) {
-  .demo-title {
+.demo-help {
+  padding: 8px 14px;
+  color: white;
+  background: transparent;
+  border: 1px solid #a899a7;
+  border-radius: 22px;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.demo-help span:last-child {
+  display: none;
+}
+.demo-help:hover {
+  background: #514554;
+}
+.demo-guide {
+  padding: 0;
+  width: min(570px, calc(100vw - 24px));
+  max-height: min(92dvh, calc(100dvh - 24px));
+  border: none;
+  box-shadow: 0 16px 80px #32223233;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 16px/1.48 var(--font);
+  overflow: hidden;
+}
+.demo-guide[open] {
+  display: flex;
+  flex-direction: column;
+}
+.demo-guide::backdrop {
+  background: #271c2b99;
+}
+.demo-guide header,
+.guide-topics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex: none;
+}
+.demo-guide header {
+  padding: 19px 22px 12px;
+}
+.demo-guide h2 {
+  margin: 0;
+  font: 800 21px/1.15 var(--font);
+}
+.demo-guide button {
+  border: none;
+  background: var(--surface-soft);
+  border-radius: 22px;
+  color: var(--ink);
+  font: 700 14px/1.2 var(--font);
+  cursor: pointer;
+  min-height: 40px;
+}
+.demo-guide header button {
+  min-width: 40px;
+  font-size: 24px;
+}
+.guide-topics {
+  padding: 0 22px 15px;
+  border-bottom: 1px solid var(--line);
+}
+.guide-topics button {
+  flex: 1;
+  padding: 7px;
+}
+.guide-topics button[aria-pressed='true'] {
+  background: #823b55;
+  color: white;
+}
+.demo-guide section {
+  padding: 20px 24px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.demo-guide h3 {
+  font-size: 19px;
+  margin: 0;
+}
+.demo-guide p {
+  margin: 6px 0 12px;
+}
+.demo-guide li {
+  padding-left: 4px;
+  margin-bottom: 10px;
+}
+.demo-guide li::marker {
+  color: #8c4259;
+  font-weight: 800;
+}
+.demo-guide ol {
+  padding-left: 20px;
+}
+.demo-guide summary {
+  font-weight: 800;
+  cursor: pointer;
+}
+.demo-guide a,
+.demo-guide summary {
+  color: #823b55;
+  text-underline-offset: 3px;
+}
+.demo-guide aside {
+  background: var(--surface-soft);
+  padding: 15px 18px;
+  border-radius: 14px;
+  margin-top: 18px;
+}
+.demo-guide aside p:last-child {
+  margin-bottom: 0;
+}
+.demo-guide code {
+  overflow-wrap: anywhere;
+  font-size: 0.9em;
+}
+@media (max-width: 680px) {
+  .demo-help {
+    padding: 9px;
+  }
+  .demo-help span:first-child {
     display: none;
   }
+  .demo-help span:last-child {
+    display: inline;
+  }
+  .demo-bar nav button {
+    padding: 10px 5px;
+  }
+  .demo-guide header,
+  .guide-topics,
+  .demo-guide section {
+    padding-inline: 16px;
+  }
+  .guide-topics button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
   .demo-bar {
-    justify-content: center;
+    padding-inline: 4px;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .demo-bar nav button {
+    padding-inline: 4px;
+  }
+  .demo-help {
+    padding-inline: 6px;
   }
 }

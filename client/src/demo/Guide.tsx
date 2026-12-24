@@ -1,0 +1,186 @@
+import { useEffect, useRef, useState } from 'react'
+
+const repo = 'https://github.com/kennot90/Wedding-Game-Prep'
+const topics = {
+  guide: 'Play a round',
+  setup: 'Laptop setup',
+  phones: 'Guest phones',
+}
+type Topic = keyof typeof topics
+
+function initialTopic(): Topic {
+  if (location.hash === '#setup') return 'setup'
+  if (location.hash === '#phones') return 'phones'
+  return 'guide'
+}
+
+export function Guide() {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [topic, setTopic] = useState<Topic>(initialTopic)
+  useEffect(() => {
+    const showGuide = () => {
+      const hash = location.hash
+      if (hash === '#guide' || hash === '#setup' || hash === '#phones') {
+        setTopic(initialTopic())
+        dialog.current?.showModal()
+      }
+    }
+    showGuide()
+    window.addEventListener('hashchange', showGuide)
+    return () => window.removeEventListener('hashchange', showGuide)
+  }, [])
+  return (
+    <>
+      <button className="demo-help" type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+        <span>How to use</span>
+        <span>Guide</span>
+      </button>
+      <dialog className="demo-guide" ref={dialog} aria-labelledby="demo-guide-title">
+        <header>
+          <h2 id="demo-guide-title">How to use Wedding Prep</h2>
+          <button type="button" onClick={() => dialog.current?.close()} aria-label="Close guide">
+            ×
+          </button>
+        </header>
+        <div className="guide-topics" role="group" aria-label="Choose a guide">
+          {(['guide', 'setup', 'phones'] satisfies Topic[]).map((key) => (
+            <button key={key} type="button" aria-pressed={topic === key} onClick={() => setTopic(key)}>
+              {topics[key]}
+            </button>
+          ))}
+        </div>
+        <section key={topic}>
+          {topic === 'guide' ? <PlayGuide /> : topic === 'setup' ? <SetupGuide /> : <PhonesGuide />}
+        </section>
+      </dialog>
+    </>
+  )
+}
+
+function PlayGuide() {
+  return (
+    <>
+      <h3>Try the quiz in this tab</h3>
+      <p>Play here without an account or Docker.</p>
+      <ol>
+        <li>
+          Close this guide. Select <b>Start game</b> in Host controls to play as Alex.
+        </li>
+        <li>
+          Tap the map near the Merlion in Singapore. Choose <b>Confirm</b>.
+        </li>
+        <li>
+          Choose <b>Big screen</b> to see the answer. Return to <b>Guest</b> for the next question.
+        </li>
+        <li>
+          To stop, choose <b>Host → Reset to lobby → Reset everything</b>. This clears scores and players.
+        </li>
+      </ol>
+      <details>
+        <summary>Write a question or plan tables</summary>
+        <p>
+          In the lobby, choose <b>Host → Quiz → Edit</b>. Edit both languages and choose <b>Save quiz</b>. Use{' '}
+          <b>All rounds → Export questions</b> to keep a private copy with answers. Add photos again when you host.
+        </p>
+        <p>
+          In <b>Host → Seating</b>, drag Jordan Chen to chair 4 at Table 1. Choose <b>Find seat</b> and search for
+          Jordan Chen. Use <b>Export CSV</b> in Seating to keep the guest list.
+        </p>
+      </details>
+      <aside>
+        <b>{location.protocol === 'file:' ? 'You opened the standalone HTML file.' : 'Keep a copy of the demo'}</b>
+        <p>
+          Refreshing resets the demo. The file includes only the samples. Maps and place searches need internet access.
+        </p>
+        {location.protocol !== 'file:' && (
+          <a href={location.pathname} download="Wedding Prep.html">
+            Save standalone HTML
+          </a>
+        )}
+      </aside>
+    </>
+  )
+}
+
+function SetupGuide() {
+  return (
+    <>
+      <h3>Keep your work on one laptop</h3>
+      <p>Docker Desktop runs the app on your computer. Keep the extracted folder to keep your work.</p>
+      <ol>
+        <li>
+          Install Docker Desktop for{' '}
+          <a target="_blank" rel="noreferrer" href="https://docs.docker.com/desktop/setup/install/mac-install/">
+            Mac
+          </a>{' '}
+          or{' '}
+          <a target="_blank" rel="noreferrer" href="https://docs.docker.com/desktop/setup/install/windows-install/">
+            Windows
+          </a>
+          . Open Docker Desktop and wait until it says the engine is running.
+        </li>
+        <li>
+          <a href={repo + '/archive/refs/heads/main.zip'}>Get the Wedding Prep ZIP</a>. On Mac, double-click the ZIP. On
+          Windows, right-click it and choose <b>Extract All</b>.
+        </li>
+        <li>
+          Open the extracted folder. Double-click <b>Start on Mac.command</b> or <b>Start on Windows.cmd</b>. Keep
+          Docker Desktop open while the app starts.
+        </li>
+        <li>
+          When the host page opens, enter <b>wedding</b> and select <b>Log in</b>. Look for <b>Lobby</b> and{' '}
+          <b>Connected</b>.
+        </li>
+      </ol>
+      <aside>
+        <b>Why does the address start with 127.0.0.1?</b>
+        <p>
+          It means this device. The number 3090 tells your browser which app to open. After the launcher finishes, use{' '}
+          <code>http://127.0.0.1:3090/admin</code> on that laptop. Phones need a different address.
+        </p>
+        <a target="_blank" rel="noreferrer" href={repo + '#install-docker-desktop'}>
+          Installation and troubleshooting
+        </a>
+      </aside>
+    </>
+  )
+}
+
+function PhonesGuide() {
+  return (
+    <>
+      <h3>Play together on different phones</h3>
+      <p>
+        The demo gives each visitor a separate game. For a shared scoreboard, connect everyone to the same Wedding Prep
+        server.
+      </p>
+      <ul>
+        <li>
+          At home, follow the{' '}
+          <a target="_blank" rel="noreferrer" href={repo + '/blob/main/docs/PHONE-REHEARSAL.md'}>
+            private Wi-Fi guide
+          </a>
+          . Use the laptop’s Wi-Fi address.
+        </li>
+        <li>
+          For a wedding, send the{' '}
+          <a target="_blank" rel="noreferrer" href={repo + '/blob/main/docs/HOSTING.md'}>
+            hosting guide
+          </a>{' '}
+          to your website helper. Ask for the public website address and your private host login.
+        </li>
+      </ul>
+      <aside>
+        <b>Test before the wedding</b>
+        <p>
+          Sign in at <code>/admin</code> on your own site. Choose <b>Game lobby → Open big screen window</b>. Scan the
+          QR code on a phone, pick a language and enter a name.
+        </p>
+        <p>
+          When the name appears under <b>Players</b>, choose <b>Start game</b>. Guests use <code>/play</code> for the
+          quiz and <code>/seat</code> to find a table.
+        </p>
+      </aside>
+    </>
+  )
+}

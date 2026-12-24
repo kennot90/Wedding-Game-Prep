@@ -12,6 +12,7 @@ import { SeatPage } from '../pages/seat/SeatPage'
 import { PreviewScreen } from '../pages/screen/ScreenPage'
 import { demoToken, enter, getRoom, guest, leaveGame, respond, send, subscribe } from './room'
 import { content } from './slideshow'
+import { Guide } from './Guide'
 import './demo.css'
 
 type View = 'host' | 'guest' | 'screen' | 'seat'
@@ -110,13 +111,7 @@ function Rehearsal() {
             Find seat
           </button>
         </nav>
-        <a
-          href="https://github.com/kennot90/Wedding-Game-Prep#let-guests-play-on-their-phones"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Host your own ↗
-        </a>
+        <Guide />
       </header>
       <section className="demo-admin" hidden={view !== 'host'}>
         <AdminWorkspace

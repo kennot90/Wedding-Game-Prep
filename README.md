@@ -1,21 +1,32 @@
 # Wedding Prep
 
-Run a wedding quiz in English and Chinese. Guests can drop a pin on a map, answer questions about the couple and see the results on the big screen.
+**[Open Wedding Prep in your browser](https://kennot90.github.io/Wedding-Game-Prep/)** · [How to play](https://kennot90.github.io/Wedding-Game-Prep/#guide)
 
-**[Try Wedding Prep in your browser](https://kennot90.github.io/Wedding-Game-Prep/)** · [Edit the quiz](https://kennot90.github.io/Wedding-Game-Prep/#quiz) · [Plan the tables](https://kennot90.github.io/Wedding-Game-Prep/#seating) · [Find a seat](https://kennot90.github.io/Wedding-Game-Prep/#seat)
+Try a wedding quiz in English and Chinese, edit the questions, or arrange the tables. The app opens as one standalone HTML page. You can try it without installing Docker, signing in, or downloading anything.
 
-The demo uses the same screens, sample rounds and scoring as the Docker app. No sign-in or download needed.
+**For your first round**, choose **Start game**. Tap the map near the Merlion in Singapore. Choose **Confirm**, then **Big screen** to see the answer.
+
+| What do you want to do?                   | Where to start                                                                                                                                                                                                                              |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Try the quiz or seating planner           | [Edit questions](https://kennot90.github.io/Wedding-Game-Prep/#quiz), [arrange tables](https://kennot90.github.io/Wedding-Game-Prep/#seating), or [find a sample seat](https://kennot90.github.io/Wedding-Game-Prep/#seat) in your browser. |
+| Keep a copy of the demo                   | [Open the guide](https://kennot90.github.io/Wedding-Game-Prep/#guide) and choose **Save standalone HTML**. Double-click **Wedding Prep.html** on your laptop to reopen it.                                                                  |
+| Keep changes between sessions on a laptop | [Install Docker Desktop](#install-docker-desktop) and start the laptop app.                                                                                                                                                                 |
+| Collect answers from guest phones         | [Rehearse on private Wi-Fi](docs/PHONE-REHEARSAL.md) or [give your website helper the hosting guide](docs/HOSTING.md).                                                                                                                      |
+
+The HTML file starts with the sample wedding each time. To keep your edits, use **Save quiz** in the editor, then **All rounds → Export questions** and **Seating → Export CSV** before closing the tab. Keep the files private. The quiz file includes answers and map pins. Keep the original photos separately.
 
 [![Wedding Prep host controls with the Start game button and the Host, Guest and Big screen tabs](docs/quiz-preview.png)](https://kennot90.github.io/Wedding-Game-Prep/)
 
 ## Rehearse in one tab
+
+Choose **How to use** at the top of the app to open the guide. On a phone, choose **Guide**.
 
 1. Choose **Start game** to play as Alex. Tap the map near the Merlion in Singapore, then choose **Confirm**. This first round is practice.
 2. Choose **Big screen** at the top to see the answer. Switch back to **Guest** for the next question. Choose **Host** to pause the game or **Reset to lobby** to end the rehearsal.
 3. To try joining with your own name, start in **Guest**, choose a language and join. Switch to **Host** and choose **Start game**.
 4. In the lobby, open **Quiz → Edit**, change a question and choose **Save quiz**. Return to **Host controls → Start game** to play your version. In **Seating**, drag a sample guest to a chair or choose **Room** to arrange the tables.
 
-**Refreshing resets the demo.** The three views share one game in this tab. A QR scan or a new tab starts a separate demo. Maps and place searches use online services. Use sample details when practising.
+**Refreshing resets the demo.** Switch views in the same tab to follow one game. A QR scan or a new tab starts a separate demo. Maps and place searches use online services. Use sample details when practising.
 
 ## Try drag and drop
 
@@ -33,18 +44,52 @@ Guests need a shared game on a Wedding Prep server. [Send the hosting guide to y
 2. Sign in at **/admin** on your live site. In the lobby, choose **Quiz → Import browser quiz** and select `quiz.json`. Choose **Preview questions**, check the answers, then **Save quiz**. Saving replaces all live rounds.
 3. Choose **Host controls → Game lobby → Open big screen window**. Move only that window to the projector. Guests scan the QR code or open **/play**. When their names appear under **Players**, choose **Start game**.
 
-## 1. Start the live game on your laptop
+## Install Docker Desktop
 
-1. [Install Docker Desktop](https://docs.docker.com/get-docker/) for Mac or Windows. Open it and wait for the engine to start.
-2. [Get the Wedding Prep source ZIP](https://github.com/kennot90/Wedding-Game-Prep/archive/refs/heads/main.zip) and extract it. Open the folder that contains `compose.local.yaml`. Keep this folder together because the game saves your work here.
-3. Double-click **Start on Mac.command** or **Start on Windows.cmd**. The first start downloads and builds the app. Leave Docker Desktop running.
-4. When the [host page](http://127.0.0.1:3090/admin) opens, type `wedding` and select **Log in**. Look for **Lobby** and the green **Connected** indicator.
+Skip this section if you only want to [try the standalone HTML](https://kennot90.github.io/Wedding-Game-Prep/). You can also follow the [laptop setup guide in the app](https://kennot90.github.io/Wedding-Game-Prep/#setup). Only the person running the game needs to install it.
 
-If the launcher cannot run, open a terminal in the extracted folder. On Mac, open Terminal, type `cd ` with a trailing space, drag the folder into the window, and press Return. On Windows, open the folder in File Explorer, type `powershell` in its address bar, and press Enter. Run this command, then open the host page above.
+### On a Mac
+
+1. Open **Apple menu → About This Mac**. If the chip name starts with Apple, choose **Apple silicon**. For an Intel processor, choose **Intel**.
+2. [Download Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/). Open `Docker.dmg` and drag Docker into **Applications**.
+3. Open **Docker** from **Applications**. Complete the setup prompts and wait for the engine to run.
+
+### On Windows
+
+1. [Download Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/). Open `Docker Desktop Installer.exe`.
+2. Follow the setup prompts. Keep the default WSL 2 option if offered. Restart Windows if prompted.
+3. Open **Docker Desktop** from the Start menu. Wait for the engine to run.
+
+### Start Wedding Prep
+
+1. [Get the Wedding Prep ZIP](https://github.com/kennot90/Wedding-Game-Prep/archive/refs/heads/main.zip). On Mac, double-click the ZIP. On Windows, right-click it and choose **Extract All**.
+2. Open the extracted folder containing `compose.local.yaml`. Keep this folder together. It holds your saved questions, photos, and seating plan.
+3. Double-click **Start on Mac.command** or **Start on Windows.cmd**. Keep Docker Desktop open. The first run needs the internet to download the software.
+4. When the host page opens, enter `wedding` and choose **Log in**. Look for **Lobby** and the green **Connected** indicator. Use this password only for the laptop rehearsal.
+5. [Play a practice round](#play-one-round-on-the-laptop). When you finish, [stop the app](#stop-or-fix-the-game). Open the same launcher next time.
+
+### Which address do I open?
+
+The launcher opens [http://127.0.0.1:3090/admin](http://127.0.0.1:3090/admin) on **the computer running Wedding Prep**. You can also use `http://localhost:3090/admin` there.
+
+- `127.0.0.1` and `localhost` mean the device you are using. If you open that link on a phone, it looks for the game on the phone itself.
+- `3090` is the port the launcher uses for Wedding Prep. Leave it as shown. The room code `1234` appears inside the game.
+- `/admin` opens the host controls. The other pages use the same address with different endings.
+
+If the browser says it cannot connect, check that Docker Desktop is running and start Wedding Prep from the extracted folder. The public HTML demo works even when your laptop app is off.
+
+**To connect a phone**, follow the [private Wi-Fi instructions](docs/PHONE-REHEARSAL.md). The normal launcher accepts connections only from the laptop. Changing the number in the link alone will not connect a phone.
+
+<details>
+<summary>If the launcher cannot run</summary>
+
+Open a terminal in the extracted folder. On Mac, open Terminal, type `cd ` with a trailing space, drag the folder into the window, and press Return. On Windows, open the folder in File Explorer, type `powershell` in its address bar, and press Enter. Run this command, then open the host page above.
 
 ```sh
 docker compose -f compose.local.yaml up -d --build --wait app
 ```
+
+</details>
 
 ### Try your own questions on the laptop
 
@@ -52,7 +97,7 @@ Open [Quiz](http://127.0.0.1:3090/admin#quiz) to edit the rounds or import a `qu
 
 **Save quiz** replaces the rounds. **Discard changes** cancels the import before you save.
 
-## 2. Play one round by yourself
+## Play one round on the laptop
 
 These steps use the sample game. If your first round is multiple choice, tap an answer instead of placing a pin. Only rounds marked **Practice** are excluded from the score.
 
@@ -69,11 +114,11 @@ Use three browser tabs on the same laptop. The links below work while the local 
 ![The host has selected Game lobby. Alex appears in Players and Online reads 1 of 1.](docs/host-joined.png)
 
 1. Return to **Host controls**. When Alex appears under **Players**, select **Start game**.
-2. Switch to the **Guest** tab. The first question asks you to find the Merlion. Tap the map, move the pin, and select **Confirm**. [See the guest's phone](docs/pin.png).
+2. Switch to the **Guest** tab. In the sample quiz, the first question asks you to find the Merlion. Tap the map, move the pin, and select **Confirm**. [See the guest's phone](docs/pin.png).
 3. Watch the **Big screen**. The answer appears when everyone answers or the timer expires. Practice points do not count. The first scored round asks where the couple met.
 4. To finish the rehearsal early, choose **Reset to lobby** under **Other actions**. Confirm **Reset everything**. This clears the players and scores. Your saved questions and seating plan stay in place.
 
-## 3. Write a question about the couple
+## Write a question about the couple
 
 You can edit questions while the game is in **Lobby**. In **Quiz**, choose **Edit** on a sample round or scroll down to **+ Choice round**.
 
@@ -105,7 +150,7 @@ An accurate pin earns more points. Faster answers earn more points at the same a
 2. Move the two sample folders out of `slideshow` when you are ready to replace them. Reload the **Big screen** tab and select **Welcome** on the host page. Check that only your pictures appear.
 3. To replace Alex and Sam's details, duplicate `content/event.example.json` as `content/event.json`. Open the copy in a plain-text editor. Replace the names, date, and venue inside the quotes. Keep the punctuation. In Docker Desktop, restart **wedding-prep-local**, then refresh the big screen. [See the example file and album settings](docs/REFERENCE.md).
 
-## 4. Choose how guests join
+## Choose how guests join
 
 | Where people are                     | Use this guide                                                                                     |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------- |
@@ -115,7 +160,7 @@ An accurate pin earns more points. Faster answers earn more points at the same a
 
 Docker Desktop runs the game on your computer. To keep it available when the laptop closes, run it on an internet-connected server. You can deploy the ZIP directly. If your host asks you to push an image, follow the [optional Docker Hub instructions](docs/DOCKER-HUB.md).
 
-## 5. Run the quiz at the wedding
+## Run the quiz at the wedding
 
 - Before guests arrive, connect the projector as an **extended display**. Select **Open big screen window** and move only that window to the projector. The host screen shows the answers.
 - Select **Welcome** for photos. When the emcee is ready, select **Game lobby**. Scan the QR code from a phone with Wi-Fi turned off to check the public link.
