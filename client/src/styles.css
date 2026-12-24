@@ -1338,3 +1338,36 @@ button {
   word-break: normal;
   overflow-wrap: anywhere;
 }
+
+/* Shared floor plan symbols. All lengths inside the SVG are room units. */
+.floor-table__top {
+  fill: var(--blush);
+  stroke: var(--rose);
+  stroke-width: 0.4;
+}
+.floor-table__chair {
+  fill: white;
+  stroke: var(--rose-deep);
+  stroke-width: 0.33;
+}
+.floor-table__name {
+  fill: #813a52;
+  font-weight: 800;
+  pointer-events: none;
+}
+.floor-table.is-selected .floor-table__top {
+  fill: #af526e;
+  stroke: #8f3953;
+}
+.floor-table.is-selected .floor-table__name {
+  fill: white;
+}
+.floor-table.is-selected .floor-table__chair {
+  fill: var(--blush);
+  stroke: #9b425c;
+}
+.floor-table.is-selected .floor-table__chair.is-mine {
+  fill: #ffce57;
+  stroke: var(--ink);
+  stroke-width: 0.5;
+}

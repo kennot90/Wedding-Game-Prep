@@ -95,7 +95,15 @@ function PlayGuide() {
         </p>
         <p>
           In <b>Host → Seating</b>, drag Jordan Chen to chair 4 at Table 1. Choose <b>Find seat</b> and search for
-          Jordan Chen. Use <b>Export CSV</b> in Seating to keep the guest list.
+          Jordan Chen. The gold dot marks the assigned seat.
+        </p>
+        <p>
+          In <b>Seating → Room</b>, select Table 2 and drag it into place. Choose <b>Round</b> or <b>Rectangular</b> and
+          use <b>Rotate</b> to set the angle. On a phone, press and hold before dragging.
+        </p>
+        <p>
+          Choose <b>Save plan</b> below the floor plan to keep the layout and guest list. Use <b>Open plan</b> to bring
+          them back. The file contains private notes.
         </p>
       </details>
       <aside>

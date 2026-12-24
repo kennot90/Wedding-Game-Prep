@@ -1,3 +1,4 @@
+import { clampTable } from './seatingRoom'
 import {
   FIXTURE_LABEL_MAX,
   NAME_MAX,
@@ -10,6 +11,7 @@ import {
   type Point,
   type SeatingPlan,
   type Table,
+  type TableShape,
 } from './seating'
 
 // Every change to a seating plan, as pure functions: the planner applies them, the tests pin them down.
@@ -127,8 +129,13 @@ export function nextTableName(plan: SeatingPlan): string {
   return `Table ${n}`
 }
 
-export function addTable(plan: SeatingPlan, id: string, seats: number = SEATS_DEFAULT): SeatingPlan {
-  const table: Table = { id, name: nextTableName(plan), seats: clampSeats(seats) }
+export function addTable(
+  plan: SeatingPlan,
+  id: string,
+  seats: number = SEATS_DEFAULT,
+  shape: TableShape = 'round',
+): SeatingPlan {
+  const table: Table = { id, name: nextTableName(plan), seats: clampSeats(seats), shape }
   return { ...plan, tables: [...plan.tables, table] }
 }
 
@@ -177,12 +184,22 @@ export function removeTable(plan: SeatingPlan, tableId: string): SeatingPlan {
 }
 
 export const placeTable = (plan: SeatingPlan, tableId: string, at: Point): SeatingPlan =>
-  withTable(plan, tableId, (t) => ({ ...t, at }))
+  withTable(plan, tableId, (t) => ({ ...t, at: clampTable(t, at) }))
+
+export type TableChange = { shape: TableShape } | { rotation: number }
+export function arrangeTable(plan: SeatingPlan, tableId: string, change: TableChange): SeatingPlan {
+  return withTable(plan, tableId, (table) => {
+    const next = { ...table, ...change }
+    if (next.rotation !== undefined) next.rotation = ((Math.round(next.rotation) % 360) + 360) % 360
+    if (next.at) next.at = clampTable(next, next.at)
+    return next
+  })
+}
 
 /** Back to the automatic grid. */
 export const clearLayout = (plan: SeatingPlan): SeatingPlan => ({
   ...plan,
-  tables: plan.tables.map(({ at: _at, ...table }) => table),
+  tables: plan.tables.map(({ at: _at, rotation: _rotation, ...table }) => table),
 })
 
 // ---------- Fixtures (stage, entrance) ----------

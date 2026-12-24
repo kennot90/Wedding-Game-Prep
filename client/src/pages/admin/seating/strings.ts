@@ -55,6 +55,13 @@ export const sp = {
 
   // Tables
   addTable: 'Add table',
+  shape: 'Shape',
+  round: 'Round',
+  rectangle: 'Rectangular',
+  rotate: 'Rotate',
+  move: 'Move',
+  selectedTable: 'Selected table',
+
   seatsPerTable: 'Seats',
   noTables: 'No tables yet. Add one to start seating guests.',
   tableName: 'Table name',
@@ -71,11 +78,11 @@ export const sp = {
   tooManyToShrink: '{table} has {n} guests, so it needs at least {n} seats.',
 
   // Room
-  roomLead: 'Drag tables and landmarks to match the room. Guests see this plan with their table highlighted.',
+  roomLead: 'Drag a table to move it. Select a table to turn it or use the arrows for small adjustments.',
   addLandmark: 'Add landmark',
   landmarkName: 'Landmark (e.g. Stage, Entrance)',
   removeLandmark: 'Remove {label}',
-  resetLayout: 'Reset table layout',
+  resetLayout: 'Reset positions and angles',
 
   // CSV
   exportCsv: 'Export CSV',

@@ -158,7 +158,9 @@ describe('GET /api/seat', () => {
 
   it('finds a guest with their table and seat, and nothing private', async () => {
     await start()
-    await savedVersion(examplePlan())
+    const mixed = examplePlan()
+    mixed.tables[0] = { ...mixed.tables[0], shape: 'rectangle', rotation: 43, at: { x: 37, y: 40 } }
+    await savedVersion(mixed)
     const body = SeatLookupSchema.parse(await json(await seat('mei lin')))
     if (body.kind !== 'found') throw new Error(body.kind)
     expect(body.matches).toEqual([
@@ -168,6 +170,7 @@ describe('GET /api/seat', () => {
     const text = JSON.stringify(body)
     for (const secret of ['vegetarian', '王小明', 'Priya', '"g1"']) expect(text).not.toContain(secret)
     expect(body.room.tables.map((t) => t.name)).toEqual(['Table 1', 'Table 2'])
+    expect(body.room.tables[0]).toMatchObject({ shape: 'rectangle', rotation: 43, at: { x: 37, y: 40 } })
   })
 
   it('finds a single Chinese character and pinyin, and says when a guest has no table yet', async () => {

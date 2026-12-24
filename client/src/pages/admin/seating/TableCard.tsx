@@ -1,6 +1,16 @@
+import { chairPositions, tableSize } from '../../../../../shared/seatingRoom'
+import type { TableChange } from '../../../../../shared/seatingMoves'
 import { useDraggable, useDroppable } from '@dnd-kit/core'
 import { useEffect, useState } from 'react'
-import { SEATS_MAX, SEATS_MIN, type Guest, type Table } from '../../../../../shared/seating'
+import {
+  SEATS_MAX,
+  SEATS_MIN,
+  TableShapeSchema,
+  type Guest,
+  type Table,
+  type TableShape,
+  type Point,
+} from '../../../../../shared/seating'
 import type { Drop, GuestDrag } from './dnd'
 import { initials } from './dnd'
 import { fmt, sp } from './strings'
@@ -13,13 +23,42 @@ export interface TableCardProps {
   selectedId: string | null
   onSelect: (guestId: string) => void
   onRename: (name: string) => void
+  onArrange: (change: TableChange) => void
   onSeats: (seats: number) => void
   onRemove: () => void
 }
 
 const SEAT_OPTIONS = Array.from({ length: SEATS_MAX - SEATS_MIN + 1 }, (_, i) => SEATS_MIN + i)
 
-/** One round table: the ring of seats to drop guests on, and the same seats as a list with full names. */
+export function ShapeSelect({
+  value,
+  label,
+  onChange,
+}: {
+  value: TableShape
+  label: string
+  onChange: (shape: TableShape) => void
+}) {
+  return (
+    <label className="sp-inline">
+      {sp.shape}
+      <select
+        className="sp-select"
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(TableShapeSchema.parse(e.currentTarget.value))}
+      >
+        {TableShapeSchema.options.map((shape) => (
+          <option key={shape} value={shape}>
+            {sp[shape]}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+/** A drop target for each numbered chair and a matching list with full names. */
 export function TableCard({
   table,
   seats,
@@ -27,9 +66,15 @@ export function TableCard({
   selectedId,
   onSelect,
   onRename,
+  onArrange,
   onSeats,
   onRemove,
 }: TableCardProps) {
+  const chairs = chairPositions(table)
+  const rectangle = table.shape === 'rectangle'
+  const { width, height } = tableSize(table)
+  const scale = 100 / (rectangle ? 24 : 16.6)
+  const angle = table.rotation ?? 0
   const seated = seats.filter((g) => g !== null).length
   const full = seated >= table.seats
   const centre = useDroppable({ id: `table:${table.id}`, data: { type: 'table', tableId: table.id } satisfies Drop })
@@ -46,12 +91,32 @@ export function TableCard({
           {full && <b> {sp.fullBadge}</b>}
         </span>
       </header>
+      <div className="sp-table__settings">
+        <ShapeSelect
+          value={table.shape ?? 'round'}
+          label={`Shape of ${table.name}`}
+          onChange={(shape) => onArrange({ shape })}
+        />
+        <button
+          type="button"
+          className="sp-turn"
+          aria-label={`Rotate ${table.name} 90 degrees clockwise`}
+          onClick={() => onArrange({ rotation: angle + 90 })}
+        >
+          ↻ 90°
+        </button>
+      </div>
       <div className="sp-table__body">
-        <div className="sp-ring">
+        <div
+          ref={centre.setNodeRef}
+          className={`sp-ring ${rectangle ? 'sp-ring--rectangle' : ''}`}
+          data-rotation={angle}
+        >
           <div
-            ref={centre.setNodeRef}
+            style={{ width: `${width * scale}%`, height: `${height * scale}%` }}
             className={`sp-ring__table ${centre.isOver ? (full ? 'is-over-full' : 'is-over') : ''}`}
           >
+            <div className="sp-top" style={{ transform: `rotate(${angle}deg)` }} />
             <span>{table.name}</span>
           </div>
           {seats.map((guest, i) => (
@@ -59,7 +124,9 @@ export function TableCard({
               key={i}
               tableId={table.id}
               number={i + 1}
-              total={table.seats}
+              position={chairs[i]}
+              scale={scale}
+              compact={table.seats > 12 && rectangle}
               guest={guest}
               match={guest !== null && matches.has(guest.id)}
               selected={guest !== null && guest.id === selectedId}
@@ -166,9 +233,9 @@ function seatClass(base: string, p: SeatProps, state: { isOver: boolean; isDragg
     .join(' ')
 }
 
-function RingSeat(props: SeatProps & { total: number }) {
+function RingSeat(props: SeatProps & { position: Point; scale: number; compact: boolean }) {
   const seat = useSeat(props, 'ring')
-  const angle = -Math.PI / 2 + (2 * Math.PI * (props.number - 1)) / props.total
+
   const label = props.guest
     ? `${fmt(sp.seatLabel, { n: props.number })}: ${props.guest.name}`
     : fmt(sp.seatLabel, { n: props.number })
@@ -177,7 +244,11 @@ function RingSeat(props: SeatProps & { total: number }) {
       type="button"
       ref={seat.ref}
       className={seatClass('sp-ring__seat', props, seat)}
-      style={{ left: `${50 + 41 * Math.cos(angle)}%`, top: `${50 + 41 * Math.sin(angle)}%` }}
+      style={{
+        left: `${50 + props.scale * props.position.x}%`,
+        top: `${50 + props.scale * props.position.y}%`,
+        ...(props.compact ? { width: '9.6%', height: '9.6%', margin: '-4.8% 0 0 -4.8%' } : {}),
+      }}
       title={label}
       aria-label={label}
       onClick={() => props.guest && props.onSelect(props.guest.id)}

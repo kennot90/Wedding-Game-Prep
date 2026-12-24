@@ -87,7 +87,7 @@ export function AdminWorkspace({
   const [tab, setTab] = useState<'host' | 'quiz' | 'seating'>(() =>
     ['#quiz', '#browser-quiz'].includes(window.location.hash)
       ? 'quiz'
-      : window.location.hash === '#seating'
+      : ['#seating', '#room'].includes(window.location.hash)
         ? 'seating'
         : 'host',
   )

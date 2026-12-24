@@ -1,9 +1,17 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import type { AdminToken } from '../../../../../shared/protocol'
-import { SEATS_DEFAULT, SEATS_MAX, SEATS_MIN, type SeatingPlan } from '../../../../../shared/seating'
+import {
+  SeatingPlanSchema,
+  SEATS_DEFAULT,
+  SEATS_MAX,
+  SEATS_MIN,
+  type SeatingPlan,
+  type TableShape,
+} from '../../../../../shared/seating'
 import {
   addGuests,
   addTable,
+  arrangeTable,
   applyMove,
   findTable,
   guestsAt,
@@ -21,6 +29,7 @@ import { importCsv, planToCsv } from './csv'
 import { GuestEditor } from './GuestEditor'
 import { RoomView } from './RoomView'
 import { fmt, sp } from './strings'
+import { ShapeSelect } from './TableCard'
 import { TablesView } from './TablesView'
 import { usePlanSync, type PlanSync, type SaveState } from './usePlanSync'
 import '../controls.css'
@@ -35,7 +44,7 @@ function newId(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-/** The "Seating" tab on /admin: guests, round tables and the room, autosaved. */
+/** The "Seating" tab on /admin: guests, tables and the room, autosaved. */
 export function SeatingPlanner({ token }: { token: AdminToken }) {
   const sync = usePlanSync(token)
   switch (sync.kind) {
@@ -61,12 +70,17 @@ export function SeatingPlanner({ token }: { token: AdminToken }) {
 
 function Planner({ sync }: { sync: Ready }) {
   const { plan, change } = sync
-  const [view, setView] = useState<'tables' | 'room'>('tables')
+  const [view, setView] = useState<'tables' | 'room'>(() => (window.location.hash === '#room' ? 'room' : 'tables'))
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
   const [confirm, setConfirm] = useState<{ confirm: Confirm; run: () => void } | null>(null)
+  const [newShape, setNewShape] = useState<TableShape>('round')
+  const [activeTable, setActiveTable] = useState<string | null>(() =>
+    window.location.hash === '#room' ? (plan.tables.find((t) => t.shape === 'rectangle')?.id ?? null) : null,
+  )
   const [newSeats, setNewSeats] = useState(SEATS_DEFAULT)
+  const planInput = useRef<HTMLInputElement>(null)
   const csvInput = useRef<HTMLInputElement>(null)
   const selected = plan.guests.find((g) => g.id === selectedId) ?? null
 
@@ -126,13 +140,43 @@ function Planner({ sync }: { sync: Ready }) {
     if (names.length > 1) setNotice({ tone: 'ok', text: fmt(sp.addedGuests, { n: names.length }) })
   }
 
-  const exportCsv = () => {
-    const url = URL.createObjectURL(new Blob([planToCsv(plan)], { type: 'text/csv;charset=utf-8' }))
+  const download = (name: string, text: string, type: string) => {
+    const url = URL.createObjectURL(new Blob([text], { type }))
     const link = document.createElement('a')
     link.href = url
-    link.download = 'seating.csv'
+    link.download = name
     link.click()
-    URL.revokeObjectURL(url)
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  const openPlan = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      if (file.size > 1024 * 1024) throw new Error('File too large')
+      const next = SeatingPlanSchema.parse(JSON.parse(await file.text()))
+      if (new Blob([JSON.stringify({ plan: next })]).size > 1024 * 1024) throw new Error('Plan too large')
+      setConfirm({
+        confirm: {
+          title: 'Replace this seating plan?',
+          body: `Open ${file.name} with ${next.tables.length} tables and ${next.guests.length} guests? This replaces the current tables, guests and notes.`,
+          ok: 'Replace plan',
+          danger: true,
+        },
+        run: () => {
+          setSelectedId(null)
+          setActiveTable(null)
+          setQuery('')
+          update(next)
+        },
+      })
+    } catch {
+      setNotice({
+        tone: 'error',
+        text: 'Could not open this plan. Choose a Wedding Prep seating plan (.json) under 1 MB.',
+      })
+    }
   }
 
   const readCsv = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -160,6 +204,7 @@ function Planner({ sync }: { sync: Ready }) {
           </button>
         </div>
         <div className="sp-row sp-row--wrap sp-bar__tools">
+          <ShapeSelect value={newShape} label="New table shape" onChange={setNewShape} />
           <label className="sp-inline">
             {sp.seatsPerTable}
             <select className="sp-select" value={newSeats} onChange={(e) => setNewSeats(Number(e.target.value))}>
@@ -173,11 +218,19 @@ function Planner({ sync }: { sync: Ready }) {
           <button
             type="button"
             className="admin-btn admin-btn--primary"
-            onClick={() => update(addTable(plan, newId(), newSeats))}
+            onClick={() => {
+              const id = newId()
+              setActiveTable(id)
+              update(addTable(plan, id, newSeats, newShape))
+            }}
           >
             {sp.addTable}
           </button>
-          <button type="button" className="admin-btn admin-btn--quiet" onClick={exportCsv}>
+          <button
+            type="button"
+            className="admin-btn admin-btn--quiet"
+            onClick={() => download('seating.csv', planToCsv(plan), 'text/csv;charset=utf-8')}
+          >
             {sp.exportCsv}
           </button>
           <button type="button" className="admin-btn admin-btn--quiet" onClick={() => csvInput.current?.click()}>
@@ -219,6 +272,10 @@ function Planner({ sync }: { sync: Ready }) {
           onAdd={addNames}
           onMove={move}
           onRename={(tableId, name) => update(renameTable(plan, tableId, name))}
+          onArrange={(id, change) => {
+            setActiveTable(id)
+            update(arrangeTable(plan, id, change))
+          }}
           onSeats={resizeTable}
           onRemoveTable={askRemoveTable}
           editor={
@@ -236,7 +293,31 @@ function Planner({ sync }: { sync: Ready }) {
           }
         />
       ) : (
-        <RoomView plan={plan} onChange={update} newId={newId} />
+        <>
+          <RoomView plan={plan} onChange={update} newId={newId} selectedId={activeTable} onSelect={setActiveTable} />
+          <div className="sp-row sp-row--wrap sp-backup">
+            <button
+              type="button"
+              className="admin-btn admin-btn--outline"
+              onClick={() => download('seating-plan.json', JSON.stringify(plan), 'application/json')}
+            >
+              Save plan
+            </button>
+            <button type="button" className="admin-btn admin-btn--outline" onClick={() => planInput.current?.click()}>
+              Open plan
+            </button>
+            <input
+              ref={planInput}
+              type="file"
+              accept=".json,application/json"
+              hidden
+              onChange={(e) => void openPlan(e)}
+            />
+            <p className="admin-small admin-muted">
+              Save your room layout and guest list together. Keep the file private. It includes names and notes.
+            </p>
+          </div>
+        </>
       )}
 
       {confirm && (

@@ -177,6 +177,10 @@ try {
   await page.getByLabel('Landmark (e.g. Stage, Entrance)').fill('Entrance')
   await page.getByRole('button', { name: 'Add landmark' }).click()
   const familyPin = page.locator('.sp-room__table', { hasText: 'Family' })
+  await familyPin.click()
+  await page.getByLabel('Shape of Family').selectOption('rectangle')
+  await page.getByRole('button', { name: 'Rotate 15 degrees right' }).click()
+  await familyPin.locator('[data-shape="rectangle"][data-rotation="15"]').waitFor()
   const before = await familyPin.boundingBox()
   const entrance = page.locator('.sp-room__fixture', { hasText: 'Entrance' })
   const room = await page.locator('.sp-room').boundingBox()
@@ -263,6 +267,11 @@ try {
   await g.getByLabel('Your name').fill('mei lin')
   await g.locator('.seat-room').waitFor()
   check((await g.locator('.seat__where').innerText()).includes('Table 1'), 'guest: Mei Lin sees Table 1')
+  check(
+    (await g.locator('.floor-table[data-shape="rectangle"][data-rotation="15"]').count()) === 1,
+    'guest: rotated rectangular table persisted on the shared plan',
+  )
+  check((await g.locator('.seat-room__mine .is-mine[data-seat="5"]').count()) === 1, 'guest: seat 5 is marked')
   check((await g.locator('.seat-room__mine').count()) === 1, 'guest: own table highlighted on the floor plan')
   await g.screenshot({ path: path.join(OUT, 'seat-390x844-en.png'), fullPage: true })
   await g.getByRole('combobox', { name: /Language/ }).selectOption('zh')

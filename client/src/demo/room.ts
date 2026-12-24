@@ -92,7 +92,7 @@ export function writeQuiz(quiz: Quiz) {
 let plan = SeatingPlanSchema.parse({
   tables: [
     { id: 'one', name: 'Table 1', seats: 10 },
-    { id: 'two', name: 'Table 2', seats: 10 },
+    { id: 'two', name: 'Table 2', seats: 10, shape: 'rectangle', rotation: 30 },
   ],
   fixtures: [
     { id: 'stage', label: 'Stage', at: { x: 50, y: 10 } },

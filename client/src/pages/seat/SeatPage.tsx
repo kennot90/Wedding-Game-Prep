@@ -165,7 +165,7 @@ function Matches({ matches, room }: { matches: SeatMatch[]; room: PublicRoom }) 
           <h2 id="seat-room-title" className="seat__subtitle">
             {st(lang, 'roomTitle', { table: pick.table.name })}
           </h2>
-          <RoomPlan room={room} highlight={pick.table.id} />
+          <RoomPlan seat={pick.seat} room={room} highlight={pick.table.id} />
         </section>
       )}
     </div>

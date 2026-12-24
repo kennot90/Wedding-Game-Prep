@@ -13,7 +13,7 @@ import {
 } from '@dnd-kit/core'
 import { useState, type ReactNode } from 'react'
 import type { Guest, SeatingPlan } from '../../../../../shared/seating'
-import type { Move } from '../../../../../shared/seatingMoves'
+import type { Move, TableChange } from '../../../../../shared/seatingMoves'
 import { dropMove, GuestDragSchema, nameMatches } from './dnd'
 import { GuestPanel } from './GuestPanel'
 import { sp } from './strings'
@@ -29,6 +29,7 @@ export interface TablesViewProps {
   onAdd: (names: string[]) => void
   onMove: (move: Move) => void
   onRename: (tableId: string, name: string) => void
+  onArrange: (id: string, change: TableChange) => void
   onSeats: (tableId: string, seats: number) => void
   onRemoveTable: (tableId: string) => void
 }
@@ -36,10 +37,12 @@ export interface TablesViewProps {
 /** Under the finger or cursor first; nearest overlap when the pointer is between targets. */
 const collision: CollisionDetection = (args) => {
   const under = pointerWithin(args)
-  return under.length > 0 ? under : rectIntersection(args)
+  // A chair is inside the table diagram. Always prefer it to a general drop on the table.
+  const chair = under.find((hit) => hit.data?.droppableContainer.data.current?.type === 'seat')
+  return chair ? [chair] : under.length > 0 ? under : rectIntersection(args)
 }
 
-/** Guests on the left, round tables on the right; drag a guest between them. */
+/** Guests on the left, tables on the right; drag a guest between them. */
 export function TablesView(props: TablesViewProps) {
   const { plan, query, selectedId, onMove } = props
   const [dragging, setDragging] = useState<Guest | null>(null)
@@ -100,6 +103,7 @@ export function TablesView(props: TablesViewProps) {
               selectedId={selectedId}
               onSelect={props.onSelect}
               onRename={(name) => props.onRename(table.id, name)}
+              onArrange={(change) => props.onArrange(table.id, change)}
               onSeats={(seats) => props.onSeats(table.id, seats)}
               onRemove={() => props.onRemoveTable(table.id)}
             />

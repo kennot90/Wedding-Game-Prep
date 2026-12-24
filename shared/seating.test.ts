@@ -5,6 +5,7 @@ import {
   addGuests,
   addTable,
   applyMove,
+  arrangeTable,
   clearLayout,
   firstFreeSeat,
   nextTableName,
@@ -18,7 +19,7 @@ import {
   updateGuest,
   type Move,
 } from './seatingMoves'
-import { clampPoint, gridPoint, publicRoom, tablePoints } from './seatingRoom'
+import { chairPositions, clampTable, clampPoint, gridPoint, publicRoom, tablePoints } from './seatingRoom'
 
 function counter() {
   let n = 0
@@ -268,5 +269,51 @@ describe('room', () => {
     expect(room.fixtures).toEqual([{ label: 'Stage', at: { x: 50, y: 5 } }])
     expect(room.tables.map((t) => t.name)).toEqual(['Table 1', 'Table 2'])
     expect(JSON.stringify(room)).not.toContain('Mei Lin')
+  })
+})
+
+describe('mixed floor plans', () => {
+  it('keeps assignments through shape changes, rotation and a saved plan round trip', () => {
+    const original = plan()
+    const rectangular = arrangeTable(original, 't1', { shape: 'rectangle' })
+    const turned = arrangeTable(placeTable(rectangular, 't1', { x: 46, y: 38 }), 't1', { rotation: -15 })
+    const saved = SeatingPlanSchema.parse(JSON.parse(JSON.stringify(turned)))
+    expect(saved.guests).toEqual(original.guests)
+    expect(publicRoom(saved).tables[0]).toMatchObject({
+      shape: 'rectangle',
+      rotation: 345,
+      at: { x: 46, y: 38 },
+      seats: 10,
+    })
+    expect(clearLayout(saved).tables[0]).toEqual(rectangular.tables[0])
+    expect(arrangeTable(saved, 't1', { rotation: 375 }).tables[0].rotation).toBe(15)
+  })
+  it('keeps old round tables pointing up and rejects invalid angles or shapes', () => {
+    const t = { id: 'a', name: 'A', seats: 10 }
+    const old = SeatingPlanSchema.parse({ ...EMPTY_PLAN, tables: [t] })
+    expect(chairPositions(old.tables[0])[0]).toMatchObject({ x: 0, y: -6.8 })
+    for (const invalid of [{ shape: 'triangle' }, { rotation: -15 }, { rotation: 360 }, { rotation: 1.5 }]) {
+      expect(SeatingPlanSchema.safeParse({ ...EMPTY_PLAN, tables: [{ ...t, ...invalid }] }).success).toBe(false)
+    }
+  })
+  it('keeps each numbered chair distinct and inside the room at every supported capacity', () => {
+    for (const shape of ['round', 'rectangle'] as const)
+      for (let seats = 2; seats <= 16; seats++)
+        for (const rotation of [0, 37, 90, 135, 180, 270, 359]) {
+          const t = { shape, seats, rotation }
+          const offsets = chairPositions(t)
+          expect(offsets).toHaveLength(seats)
+          expect(new Set(offsets.map((p) => JSON.stringify(p))).size).toBe(seats)
+          const at = clampTable(t, { x: -50, y: 900 })
+          expect(offsets.every((p) => at.x + p.x >= 1.6 - 1e-8 && at.y + p.y <= ROOM.height - 1.6 + 1e-8)).toBe(true)
+        }
+  })
+  it('turns the chairs clockwise with the tabletop', () => {
+    const table = { shape: 'rectangle', seats: 9 } as const
+    const before = chairPositions(table)
+    chairPositions({ ...table, rotation: 90 }).forEach((p, i) => {
+      expect(p.x).toBeCloseTo(-before[i].y)
+      expect(p.y).toBeCloseTo(before[i].x)
+    })
   })
 })

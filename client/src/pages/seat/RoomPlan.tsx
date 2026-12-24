@@ -1,11 +1,10 @@
+import { FloorTable } from '../../FloorTable'
 import { ROOM, type PublicRoom } from '../../../../shared/seating'
 import { useLang } from '../../lang'
 import { st } from './strings'
 
-const TABLE_R = 5.5
-
 /** The room from above: every table and landmark, with the guest's own table filled in. */
-export function RoomPlan({ room, highlight }: { room: PublicRoom; highlight: string }) {
+export function RoomPlan({ room, highlight, seat }: { room: PublicRoom; highlight: string; seat: number | null }) {
   const { lang } = useLang()
   const mine = room.tables.find((t) => t.id === highlight)
   return (
@@ -37,23 +36,11 @@ export function RoomPlan({ room, highlight }: { room: PublicRoom; highlight: str
       {room.tables.map((t) => {
         const isMine = t.id === highlight
         return (
-          <g key={t.id} className={isMine ? 'seat-room__mine' : undefined}>
-            {isMine && <circle className="seat-room__pulse" cx={t.at.x} cy={t.at.y} r={TABLE_R + 2.2} />}
-            <circle className="seat-room__table" cx={t.at.x} cy={t.at.y} r={TABLE_R} />
-            <text className="seat-room__name" x={t.at.x} y={t.at.y + 1.2} textAnchor="middle">
-              {shortName(t.name)}
-            </text>
+          <g key={t.id} className={isMine ? 'seat-room__mine' : undefined} transform={`translate(${t.at.x} ${t.at.y})`}>
+            <FloorTable table={t} selected={isMine} seat={isMine ? seat : null} />
           </g>
         )
       })}
     </svg>
   )
-}
-
-/** "Table 7" fits in a circle as "7"; other names are cut to a few characters. */
-function shortName(name: string): string {
-  const numbered = /^table\s*(\d+)$/i.exec(name.trim())
-  if (numbered?.[1]) return numbered[1]
-  const chars = [...name.trim()]
-  return chars.length > 6 ? `${chars.slice(0, 5).join('')}…` : name.trim()
 }

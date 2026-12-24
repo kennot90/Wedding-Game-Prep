@@ -71,11 +71,11 @@ Skip this section for a demo export or a previously saved playable HTML quiz. Us
 
 To move an existing rehearsal to a **fresh** server, stop both copies first. Back up any existing server files. Use SFTP to copy these items from the laptop into the same paths on the server. Keep the server's `.env` file.
 
-| Copy from the laptop                          | What it contains                           |
-| --------------------------------------------- | ------------------------------------------ |
-| `content/quiz.json` and `content/media/`      | Saved questions and uploaded clues         |
-| `content/event.json` and `content/slideshow/` | Optional welcome text and photo albums     |
-| `data/seating.json`                           | Optional round-table plan with guest names |
+| Copy from the laptop                          | What it contains                                |
+| --------------------------------------------- | ----------------------------------------------- |
+| `content/quiz.json` and `content/media/`      | Saved questions and uploaded clues              |
+| `content/event.json` and `content/slideshow/` | Optional welcome text and photo albums          |
+| `data/seating.json`                           | Seating plan with table layouts and guest names |
 
 Do not bring the game snapshot or player sessions from a rehearsal. Start the server with `docker compose up -d`. On the host page, check **Quiz** and **Seating** before guests arrive. A saved game can take precedence over a manually replaced quiz. For later changes, use **Quiz** in the live editor.
 

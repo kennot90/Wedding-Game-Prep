@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-// Seating for a Chinese banquet: round tables, guests in numbered seats, and a simple floor plan.
+// Guests keep their numbered seats as tables move, rotate or change shape.
 // The whole plan is admin only. Guests only ever get their own matches for a typed name.
 
 export const SEATS_MIN = 2
@@ -22,7 +22,12 @@ export const PointSchema = z.object({
 })
 export type Point = z.infer<typeof PointSchema>
 
+export const TableShapeSchema = z.enum(['round', 'rectangle'])
+export type TableShape = z.infer<typeof TableShapeSchema>
 export const TableSchema = z.object({
+  // Plans saved before shape and rotation were introduced are round and face 0°.
+  shape: TableShapeSchema.optional(),
+  rotation: z.number().int().min(0).max(359).optional(),
   id: IdSchema,
   name: z.string().trim().min(1).max(TABLE_NAME_MAX),
   seats: z.number().int().min(SEATS_MIN).max(SEATS_MAX).default(SEATS_DEFAULT),
@@ -123,7 +128,9 @@ export function seatQueryLongEnough(query: string): boolean {
 
 /** The room as guests see it: table names and places, never who sits where. */
 export const PublicRoomSchema = z.object({
-  tables: z.array(z.object({ id: IdSchema, name: z.string(), at: PointSchema })),
+  tables: z.array(
+    TableSchema.pick({ id: true, name: true, shape: true, seats: true, rotation: true }).extend({ at: PointSchema }),
+  ),
   fixtures: z.array(z.object({ label: z.string(), at: PointSchema })),
 })
 export type PublicRoom = z.infer<typeof PublicRoomSchema>

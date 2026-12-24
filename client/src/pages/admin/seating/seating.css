@@ -231,7 +231,6 @@
   display: inline-flex;
   align-items: center;
   border-color: var(--rose);
-  box-shadow: var(--shadow-md);
   cursor: grabbing;
 }
 
@@ -239,7 +238,7 @@
 
 .sp-tables {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 14px;
   align-content: start;
 }
@@ -316,39 +315,85 @@
 .sp-ring {
   position: relative;
   flex: none;
-  width: 220px;
+  width: min(100%, 244px);
   aspect-ratio: 1;
   margin: 0 auto;
 }
 
-.sp-ring__table {
-  position: absolute;
-  inset: 25%;
+.sp-ring--rectangle {
+  width: min(100%, 276px);
+}
+.sp-table__settings,
+.sp-adjust .sp-inline {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 6px;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sp-table__foot {
+  flex-wrap: wrap;
+}
+.sp-table__settings .sp-select {
+  max-width: 145px;
+}
+.sp-turn,
+.sp-adjust__buttons button {
+  font: inherit;
+  font-weight: 800;
+  color: var(--rose-deep);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-height: 40px;
+  background: white;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.sp-turn:hover,
+.sp-adjust__buttons button:hover {
+  background: var(--blush);
+}
+.sp-ring__table {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  text-align: center;
+}
+.sp-ring__table span {
+  position: relative;
+  max-width: 80%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sp-ring--rectangle .sp-ring__table span {
+  max-width: 40%;
+}
+.sp-top {
+  position: absolute;
+  inset: 0;
   border: 2px solid var(--line);
   border-radius: 50%;
   background: var(--surface-soft);
-  text-align: center;
-  font-size: var(--text-xs);
-  font-weight: 800;
-  color: var(--muted);
-  overflow: hidden;
 }
-
-.sp-ring__table.is-over {
+.sp-ring--rectangle .sp-top {
+  border-radius: 14px;
+}
+.sp-ring__table.is-over .sp-top {
   border-color: var(--sage-deep);
   background: var(--sage);
 }
-
-.sp-ring__table.is-over-full {
+.sp-ring__table.is-over-full .sp-top {
   border-color: var(--admin-danger);
   background: var(--coral-soft);
 }
 
-/* Centred with margins, not transform: dnd-kit measures drop targets ignoring transforms. */
+/* Centred with margins because the drag sensor ignores transforms. */
 .sp-ring__seat {
   position: absolute;
   width: 34px;
@@ -459,17 +504,91 @@
   gap: 12px;
 }
 
+.sp-floor {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+}
 .sp-room {
   position: relative;
-  /* As wide as fits, but never taller than the screen below the header. */
-  width: min(100%, 1100px, calc((100dvh - 280px) * 100 / 70));
+  width: min(100%, calc(100% - 300px), max(550px, calc((100dvh - 280px) * 100 / 70)));
   border: 2px solid var(--line);
   border-radius: var(--radius);
-  background: var(--surface) repeating-linear-gradient(0deg, transparent 0 39px, var(--surface-soft) 39px 40px);
   overflow: hidden;
   touch-action: none;
+  background:
+    radial-gradient(circle, #e9dfe3 1px, transparent 1.1px) center/22px 22px,
+    var(--surface);
 }
-
+.sp-adjust {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  width: 280px;
+}
+.sp-adjust__title,
+.sp-adjust__group {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 800;
+}
+.sp-adjust__title select {
+  width: 100%;
+  color: var(--ink);
+  font-weight: 700;
+}
+.sp-adjust__group {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.sp-adjust__group label {
+  display: flex;
+  justify-content: space-between;
+}
+.sp-adjust__group output {
+  font-variant-numeric: tabular-nums;
+  color: var(--rose-deep);
+}
+.sp-adjust__group input {
+  width: 100%;
+  height: 26px;
+  accent-color: var(--rose-deep);
+  cursor: pointer;
+}
+.sp-adjust__buttons {
+  display: flex;
+  gap: 6px;
+}
+.sp-adjust__buttons button {
+  flex: 1;
+  min-width: 0;
+  padding: 3px;
+  white-space: nowrap;
+  font-size: 15px;
+}
+.sp-adjust__group:last-child button {
+  font-size: 22px;
+}
+@media (max-width: 865px) {
+  .sp-floor {
+    gap: 12px;
+  }
+  .sp-room,
+  .sp-adjust {
+    width: 100%;
+  }
+  .sp-adjust {
+    gap: 8px;
+    padding: 12px 16px;
+  }
+}
 .sp-room__table,
 .sp-room__fixture {
   position: absolute;
@@ -484,18 +603,32 @@
 }
 
 .sp-room__table {
-  width: 9%;
+  width: 24%;
   aspect-ratio: 1;
-  min-width: 56px;
-  border: 2px solid var(--rose);
-  border-radius: 50%;
-  background: var(--blush);
   color: var(--rose-deep);
-  font-size: var(--text-xs);
-  text-align: center;
-  line-height: 1.1;
+  pointer-events: none;
 }
-
+.sp-room__table svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sp-room__table .floor-table {
+  pointer-events: visiblePainted;
+}
+.sp-room__table:focus-visible {
+  outline: none;
+}
+.sp-room__table:focus-visible .floor-table__top {
+  stroke: var(--ink);
+  stroke-width: 0.7;
+}
+.sp-room__table[aria-pressed='true'] {
+  z-index: 1;
+}
+.sp-room__table.is-dragging svg {
+  filter: drop-shadow(0 4px 5px #69435333);
+}
 .sp-room__fixture {
   padding: 6px 14px;
   border-radius: 10px;
@@ -508,7 +641,6 @@
 .sp-room__table.is-dragging,
 .sp-room__fixture.is-dragging {
   z-index: 2;
-  box-shadow: var(--shadow-md);
   cursor: grabbing;
 }
 
@@ -551,5 +683,32 @@
 @media (min-width: 1100px) {
   .sp-layout {
     grid-template-columns: 320px minmax(0, 1fr);
+  }
+}
+
+.sp-backup {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.sp-backup p {
+  flex: 1 1 260px;
+}
+.sp-roomview .sp-row input {
+  min-width: 0;
+}
+.sp-roomview .sp-row button {
+  flex-shrink: 0;
+}
+@media (max-width: 480px) {
+  .sp-inline,
+  .sp-select {
+    font-size: 14px;
+  }
+  .sp-roomview .sp-row .admin-btn {
+    font-size: 14px;
+    padding-inline: 12px;
+  }
+  .sp-table__foot .admin-btn {
+    padding-inline: 10px;
   }
 }
