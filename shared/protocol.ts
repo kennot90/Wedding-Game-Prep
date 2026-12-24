@@ -300,6 +300,7 @@ export type PlayerStage =
 
 export interface PlayerSnapshot {
   role: 'player'
+  languages?: Lang[]
   serverNow: number
   room: RoomCode
   rounds: RoundCounts
@@ -338,6 +339,7 @@ export type ScreenStage =
 
 export interface ScreenSnapshot {
   role: 'screen'
+  languages?: Lang[]
   serverNow: number
   room: RoomCode
   joinUrl: string
@@ -407,6 +409,7 @@ export interface ClientToServerEvents {
 export type MapConfig = { provider: 'osm' } | { provider: 'google'; apiKey: string; mapId: string }
 
 export interface SiteConfig {
+  languages?: Lang[]
   roomCode: RoomCode
   publicUrl: string
   map: MapConfig

@@ -1,3 +1,7 @@
+import { pick } from '../../../../../shared/i18n'
+import { QuizLanguages } from '../../../lang'
+import { TranslationFields, problemsByField } from './fields'
+import { LangSchema, languageNames, defaultLanguages, type Lang } from '../../../../../shared/quiz'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { AdminToken } from '../../../../../shared/protocol'
 import type { Confirm } from '../actions'
@@ -109,6 +113,11 @@ export function QuizEditor({ token, editable }: { token: AdminToken; editable: b
   if (loadError) return <p className="admin-alert admin-alert--error">{loadError}</p>
   if (!draft) return <p className="admin-muted">{q.loading}</p>
 
+  const languages = draft.languages ?? defaultLanguages
+  const changeLanguages = (next: Lang[]) => {
+    setDraft({ ...draft, languages: next })
+    setNotice(null)
+  }
   const rounds = draft.questions
   const openRoundById = (id: string | null, toProblem = false) => {
     if (openId === null) listScrollTop.current = root.current?.closest('.admin')?.scrollTop ?? 0
@@ -177,179 +186,251 @@ export function QuizEditor({ token, editable }: { token: AdminToken; editable: b
 
   return (
     <div className="qe" ref={root}>
-      {!editable && <p className="admin-alert admin-alert--info">{q.readOnly}</p>}
-      {restored && (
-        <p className="admin-alert admin-alert--info">
-          {q.restoredDraft}{' '}
-          <button
-            type="button"
-            className="admin-btn admin-btn--quiet admin-btn--small"
-            onClick={() => setDiscarding(true)}
-          >
-            {q.discard}
-          </button>
-        </p>
-      )}
-
-      {openRound ? (
-        <section className="qe-form" aria-label={fmt(q.editingRound, { n: open + 1 })}>
-          <div className="qe-form__head">
-            <button
-              type="button"
-              className="admin-btn admin-btn--outline admin-btn--small"
-              onClick={() => openRoundById(null)}
-            >
-              {q.backToRounds}
-            </button>
-            <h3>{fmt(q.editingRound, { n: open + 1 })}</h3>
-            <div className="qe-kind-switch" role="group" aria-label={q.roundType}>
-              {(['map', 'choice'] as const).map((kind) => (
-                <button
-                  key={kind}
-                  type="button"
-                  className={`admin-btn admin-btn--small ${openRound.kind === kind ? 'admin-btn--primary' : 'admin-btn--outline'}`}
-                  aria-pressed={openRound.kind === kind}
-                  disabled={disabled}
-                  onClick={() => changeKind(openRound, kind)}
-                >
-                  {kind === 'map' ? q.kindMap : q.kindChoice}
-                </button>
+      <QuizLanguages.Provider value={languages}>
+        {!openRound && (
+          <fieldset className="qe-languages" disabled={disabled}>
+            <legend>Quiz languages</legend>
+            <div className="qe-bilingual">
+              {[0, 1].map((i) => (
+                <label className="qe-field__label" key={i}>
+                  {i === 0 ? 'First language' : 'Second language'}
+                  <select
+                    className="admin-input"
+                    value={languages[i]}
+                    onChange={(e) => {
+                      const lang = LangSchema.parse(e.currentTarget.value)
+                      const next = [...languages]
+                      const previous = next.indexOf(lang)
+                      if (previous >= 2) next.splice(previous, 1)
+                      else if (previous >= 0) next[previous] = languages[i]
+                      next[i] = lang
+                      changeLanguages(next)
+                    }}
+                  >
+                    {LangSchema.options.map((lang) => (
+                      <option value={lang} key={lang}>
+                        {languageNames[lang]} ({lang.toUpperCase()})
+                      </option>
+                    ))}
+                  </select>
+                </label>
               ))}
             </div>
-          </div>
-          {openRound.kind === 'map' ? (
-            <MapRoundForm
-              key={openRound.id}
-              round={openRound}
-              onChange={updateRound}
-              problems={roundProblems(open)}
-              token={token}
-              disabled={disabled}
-            />
-          ) : (
-            <ChoiceRoundForm
-              key={openRound.id}
-              round={openRound}
-              onChange={updateRound}
-              problems={roundProblems(open)}
-              token={token}
-              disabled={disabled}
-            />
-          )}
-        </section>
-      ) : (
-        <>
-          {editable && !dirty && (
-            <ImportQuiz
-              disabled={disabled}
-              onImport={(quiz) => {
-                setDraft(quiz)
-                setShowProblems(false)
-                setRestored(false)
-                setConflict(false)
-                setNotice({ tone: 'info', text: q.importNotice })
-              }}
-            />
-          )}
-          {import.meta.env.MODE === 'pages' && !dirty && (
-            <div>
-              <button className="admin-btn admin-btn--outline" type="button" onClick={() => exportQuestions(draft)}>
-                Export questions
-              </button>
-              <p className="admin-muted admin-small">
-                Keep a private copy for your live game. Includes answers and map pins. Add photos again on the live
-                site.
-              </p>
+            <p className="admin-muted">
+              The big screen shows both languages in this order. Guests choose one on their phone.
+            </p>
+            <div className="qe-extra">
+              Also offer on phones
+              {LangSchema.options
+                .filter((lang) => !languages.slice(0, 2).includes(lang))
+                .map((lang) => (
+                  <label key={lang}>
+                    <input
+                      type="checkbox"
+                      checked={languages.includes(lang)}
+                      onChange={(e) =>
+                        changeLanguages(
+                          e.currentTarget.checked ? [...languages, lang] : languages.filter((l) => l !== lang),
+                        )
+                      }
+                    />
+                    {languageNames[lang]}
+                  </label>
+                ))}
             </div>
-          )}
-          <ol className="qe-list">
-            {rounds.map((round, i) => (
-              <RoundRow
-                key={round.id}
-                round={round}
-                index={i}
-                count={rounds.length}
-                token={token}
-                hasProblems={roundProblems(i).length > 0}
-                disabled={disabled}
-                onEdit={() => openRoundById(round.id)}
-                onCopy={() => copyAt(i)}
-                onMove={(by) => changeRounds((rs) => moveRound(rs, i, by))}
-                onDelete={() => setDeleting(round)}
-              />
-            ))}
-          </ol>
-          {rounds.length === 0 && <p className="admin-muted">{q.noRounds}</p>}
-          <div className="qe-add">
-            <button
-              type="button"
-              className="admin-btn admin-btn--outline"
+            <p className="admin-muted">
+              Write the title, questions and answers in every selected language. Clear any extra languages you don’t
+              need, then choose Save quiz.
+            </p>
+            <TranslationFields
+              label="Quiz title"
+              value={draft.title}
+              onChange={(title) => {
+                setDraft({ ...draft, title })
+                setNotice(null)
+              }}
+              errors={problemsByField(live.filter((p) => p.round === null))}
+              path="title"
               disabled={disabled}
-              onClick={() => addRound(newMapRound())}
-            >
-              {q.addMap}
-            </button>
+            />
+          </fieldset>
+        )}
+        {!editable && <p className="admin-alert admin-alert--info">{q.readOnly}</p>}
+        {restored && (
+          <p className="admin-alert admin-alert--info">
+            {q.restoredDraft}{' '}
             <button
               type="button"
-              className="admin-btn admin-btn--outline"
-              disabled={disabled}
-              onClick={() => addRound(newChoiceRound())}
-            >
-              {q.addChoice}
-            </button>
-          </div>
-        </>
-      )}
-
-      <div className="qe-save">
-        {live.length > 0 && (
-          <p className="admin-alert admin-alert--error" role="alert">
-            {fixFirstText(live)}
-          </p>
-        )}
-        {notice && (
-          <p className={`admin-alert admin-alert--${notice.tone}`} role={notice.tone === 'error' ? 'alert' : 'status'}>
-            {notice.text}
-          </p>
-        )}
-        {live.length > 0 && (
-          <ul className="qe-problems">
-            {live.map((p) => (
-              <li key={`${p.round}-${p.field}-${p.text}`}>
-                {p.round !== null && rounds[p.round] ? (
-                  <button type="button" onClick={() => openRoundById(rounds[p.round ?? 0].id, true)}>
-                    {p.text}
-                  </button>
-                ) : (
-                  p.text
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="qe-save__row">
-          <span className="admin-small admin-muted">{dirty ? q.unsaved : q.allSaved}</span>
-          {dirty && (
-            <button
-              type="button"
-              className="admin-btn admin-btn--outline qe-save__discard"
-              disabled={saving}
+              className="admin-btn admin-btn--quiet admin-btn--small"
               onClick={() => setDiscarding(true)}
             >
               {q.discard}
             </button>
-          )}
-          <button
-            type="button"
-            className="admin-btn admin-btn--primary"
-            disabled={disabled || !dirty}
-            onClick={() => void save()}
-          >
-            {saving ? q.saving : q.save}
-          </button>
-        </div>
-      </div>
+          </p>
+        )}
 
+        {openRound ? (
+          <section className="qe-form" aria-label={fmt(q.editingRound, { n: open + 1 })}>
+            <div className="qe-form__head">
+              <button
+                type="button"
+                className="admin-btn admin-btn--outline admin-btn--small"
+                onClick={() => openRoundById(null)}
+              >
+                {q.backToRounds}
+              </button>
+              <h3>{fmt(q.editingRound, { n: open + 1 })}</h3>
+              <div className="qe-kind-switch" role="group" aria-label={q.roundType}>
+                {(['map', 'choice'] as const).map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    className={`admin-btn admin-btn--small ${openRound.kind === kind ? 'admin-btn--primary' : 'admin-btn--outline'}`}
+                    aria-pressed={openRound.kind === kind}
+                    disabled={disabled}
+                    onClick={() => changeKind(openRound, kind)}
+                  >
+                    {kind === 'map' ? q.kindMap : q.kindChoice}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {openRound.kind === 'map' ? (
+              <MapRoundForm
+                key={openRound.id}
+                round={openRound}
+                onChange={updateRound}
+                problems={roundProblems(open)}
+                token={token}
+                disabled={disabled}
+              />
+            ) : (
+              <ChoiceRoundForm
+                key={openRound.id}
+                round={openRound}
+                onChange={updateRound}
+                problems={roundProblems(open)}
+                token={token}
+                disabled={disabled}
+              />
+            )}
+          </section>
+        ) : (
+          <>
+            {editable && !dirty && (
+              <ImportQuiz
+                disabled={disabled}
+                onImport={(quiz) => {
+                  setDraft(quiz)
+                  setShowProblems(false)
+                  setRestored(false)
+                  setConflict(false)
+                  setNotice({ tone: 'info', text: q.importNotice })
+                }}
+              />
+            )}
+            {import.meta.env.MODE === 'pages' && !dirty && (
+              <div>
+                <button className="admin-btn admin-btn--outline" type="button" onClick={() => exportQuestions(draft)}>
+                  Export questions
+                </button>
+                <p className="admin-muted admin-small">
+                  Keep a private copy for your live game. Includes answers and map pins. Add photos again on the live
+                  site.
+                </p>
+              </div>
+            )}
+            <ol className="qe-list">
+              {rounds.map((round, i) => (
+                <RoundRow
+                  key={round.id}
+                  round={round}
+                  index={i}
+                  count={rounds.length}
+                  token={token}
+                  hasProblems={roundProblems(i).length > 0}
+                  disabled={disabled}
+                  onEdit={() => openRoundById(round.id)}
+                  onCopy={() => copyAt(i)}
+                  onMove={(by) => changeRounds((rs) => moveRound(rs, i, by))}
+                  onDelete={() => setDeleting(round)}
+                />
+              ))}
+            </ol>
+            {rounds.length === 0 && <p className="admin-muted">{q.noRounds}</p>}
+            <div className="qe-add">
+              <button
+                type="button"
+                className="admin-btn admin-btn--outline"
+                disabled={disabled}
+                onClick={() => addRound(newMapRound())}
+              >
+                {q.addMap}
+              </button>
+              <button
+                type="button"
+                className="admin-btn admin-btn--outline"
+                disabled={disabled}
+                onClick={() => addRound(newChoiceRound())}
+              >
+                {q.addChoice}
+              </button>
+            </div>
+          </>
+        )}
+
+        <div className="qe-save">
+          {live.length > 0 && (
+            <p className="admin-alert admin-alert--error" role="alert">
+              {fixFirstText(live)}
+            </p>
+          )}
+          {notice && (
+            <p
+              className={`admin-alert admin-alert--${notice.tone}`}
+              role={notice.tone === 'error' ? 'alert' : 'status'}
+            >
+              {notice.text}
+            </p>
+          )}
+          {live.length > 0 && (
+            <ul className="qe-problems">
+              {live.map((p) => (
+                <li key={`${p.round}-${p.field}-${p.text}`}>
+                  {p.round !== null && rounds[p.round] ? (
+                    <button type="button" onClick={() => openRoundById(rounds[p.round ?? 0].id, true)}>
+                      {p.text}
+                    </button>
+                  ) : (
+                    p.text
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="qe-save__row">
+            <span className="admin-small admin-muted">{dirty ? q.unsaved : q.allSaved}</span>
+            {dirty && (
+              <button
+                type="button"
+                className="admin-btn admin-btn--outline qe-save__discard"
+                disabled={saving}
+                onClick={() => setDiscarding(true)}
+              >
+                {q.discard}
+              </button>
+            )}
+            <button
+              type="button"
+              className="admin-btn admin-btn--primary"
+              disabled={disabled || !dirty}
+              onClick={() => void save()}
+            >
+              {saving ? q.saving : q.save}
+            </button>
+          </div>
+        </div>
+      </QuizLanguages.Provider>
       {switching && (
         <ConfirmDialog
           confirm={{
@@ -489,7 +570,7 @@ function fixFirstText(problems: QuizProblem[]): string {
 function deleteConfirm(round: RoundDraft, index: number): Confirm {
   return {
     title: fmt(q.deleteTitle, { n: index + 1 }),
-    body: round.prompt.en.trim() ? `“${round.prompt.en.trim()}” ${q.deleteBody}` : q.deleteBody,
+    body: pick('en', round.prompt).trim() ? `“${pick('en', round.prompt).trim()}” ${q.deleteBody}` : q.deleteBody,
     ok: q.deleteOk,
     danger: true,
   }

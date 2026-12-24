@@ -9,7 +9,7 @@ import {
   type PlayerToken,
   type RoomCode,
 } from '../../../../shared/protocol'
-import type { Lang } from '../../../../shared/quiz'
+import { defaultLanguages, LanguagesSchema, type Lang } from '../../../../shared/quiz'
 import { submitOutcome, type SubmitOutcome } from '../../game/round'
 import { createServerClock, getSocket, useConnected } from '../../live/socket'
 import {
@@ -42,11 +42,14 @@ export interface GuestActions {
   submit(req: AnswerRequest): Promise<SubmitOutcome>
 }
 
-export function useGuestSession(lang: Lang) {
+export function useGuestSession(preferred: Lang) {
   const socket = getSocket()
   const connected = useConnected(socket)
   const [join, dispatch] = useReducer(joinReducer, initialJoin)
   const [live, setLive] = useState<LiveSnapshot | null>(null)
+  const [available, setAvailable] = useState<Lang[]>(defaultLanguages)
+  const languages = live?.snapshot.languages ?? available
+  const lang = languages.includes(preferred) ? preferred : languages[0]
   const langRef = useRef(lang)
   langRef.current = lang
   const sentLang = useRef(lang)
@@ -87,19 +90,24 @@ export function useGuestSession(lang: Lang) {
   useEffect(() => {
     if (join.step !== 'finding-room') return
     const fromUrl = roomFromSearch(window.location.search)
-    if (fromUrl) {
-      dispatch({ type: 'room-found', room: fromUrl, saved: readSaved(fromUrl) })
-      return
-    }
     let cancelled = false
     fetch('/api/config')
       .then((res) => (res.ok ? res.json() : null))
       .then((body: unknown) => {
         if (cancelled) return
-        const room = parseConfigRoom(body)
+        const room = fromUrl ?? parseConfigRoom(body)
+        const options = LanguagesSchema.safeParse(
+          body && typeof body === 'object' && 'languages' in body ? body.languages : null,
+        )
+        setAvailable(options.success ? options.data : defaultLanguages)
         dispatch(room ? { type: 'room-found', room, saved: readSaved(room) } : { type: 'room-missing' })
       })
-      .catch(() => !cancelled && dispatch({ type: 'room-missing' }))
+      .catch(() => {
+        if (!cancelled)
+          dispatch(
+            fromUrl ? { type: 'room-found', room: fromUrl, saved: readSaved(fromUrl) } : { type: 'room-missing' },
+          )
+      })
     return () => {
       cancelled = true
     }
@@ -207,7 +215,7 @@ export function useGuestSession(lang: Lang) {
     if (join.step === 'elsewhere') dispatch({ type: 'play-here', saved: readSaved(join.room) })
   }
 
-  return { join, dispatch, live, connected, actions, leave, playHere }
+  return { join, dispatch, live, connected, actions, leave, playHere, languages }
 }
 
 /** Whether the page is in front, kept current; a tab switch or a locked phone hides it. */

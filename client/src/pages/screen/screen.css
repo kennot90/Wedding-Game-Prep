@@ -370,3 +370,16 @@
   background: #9e1b1b;
   font-variant-numeric: tabular-nums;
 }
+
+.scr [lang='my'] {
+  font-family: var(--font);
+  letter-spacing: normal;
+  line-height: 1.65;
+}
+.scr [lang='zh-Hans'] {
+  word-break: normal;
+}
+.scr :is(.scr-title__zh, .scr-title-card__brush, .scr-polaroids__brush):is([lang='es'], [lang='en']) {
+  font-family: var(--serif);
+  letter-spacing: normal;
+}

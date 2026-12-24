@@ -1,13 +1,11 @@
 import { t } from '../../../../shared/i18n'
 import type { Me } from '../../../../shared/protocol'
-import type { Lang } from '../../../../shared/quiz'
-import { useLang } from '../../lang'
-
-const LANG_LABELS: Record<Lang, string> = { en: 'EN', zh: '中文' }
+import { LanguagePicker, useLang, useQuizLanguages } from '../../lang'
 
 /** Top strip on every play screen: who you are and your score, plus the language toggle. */
 export function PlayBar({ me, reconnecting }: { me: Me | null; reconnecting: boolean }) {
-  const { lang, setLang } = useLang()
+  const { lang } = useLang()
+  const languages = useQuizLanguages()
   return (
     <header className="play__bar">
       {me ? (
@@ -18,19 +16,7 @@ export function PlayBar({ me, reconnecting }: { me: Me | null; reconnecting: boo
       ) : (
         <p className="play__brand">{t(lang, 'appName')}</p>
       )}
-      <div className="segmented" role="group" aria-label="Language / 语言">
-        {(['en', 'zh'] as const).map((l) => (
-          <button
-            key={l}
-            type="button"
-            className={l === lang ? 'active' : ''}
-            aria-pressed={l === lang}
-            onClick={() => setLang(l)}
-          >
-            {LANG_LABELS[l]}
-          </button>
-        ))}
-      </div>
+      <LanguagePicker languages={languages} />
       {reconnecting && (
         <p className="play__banner" role="status">
           {t(lang, 'reconnecting')}

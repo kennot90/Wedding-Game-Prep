@@ -1,5 +1,5 @@
 // Plays a whole game on simulated phones and checks every screen fits: every round, practice and scored, in
-// English and Chinese, on iPhone sizes in WebKit and Android sizes in Chromium (one with forced dark mode).
+// Each configured language on iPhone sizes in WebKit and Android sizes in Chromium (one with forced dark mode).
 // See docs/PHONE-E2E.md. One command, from the repo root:
 //   node scripts/phone-e2e.mjs                         build the client, start a private server on :3111, play
 //   node scripts/phone-e2e.mjs --content /path/to/content   use another quiz folder (default: ./content)
@@ -124,17 +124,17 @@ async function run() {
   const host = await connectHost(server.url, PASSWORD)
   await host.command({ type: 'reset' })
   await host.command({ type: 'set-auto', auto: { on: false } })
-  const { roomCode } = await (await fetch(`${server.url}/api/config`)).json()
+  const { roomCode, languages = ['en', 'zh'] } = await (await fetch(`${server.url}/api/config`)).json()
   const holdout = await joinHoldout(server.url, roomCode)
 
   const browsers = { webkit: await webkit.launch(), chromium: await chromium.launch(), dark: await launchDark() }
   for (const profile of PROFILES)
-    for (const lang of profile.desktop ? ['en'] : ['en', 'zh'])
+    for (const lang of profile.desktop ? languages.slice(0, 1) : languages)
       guests.push(await openGuest(browsers[profile.engine], profile, lang))
   await Promise.all(guests.map(joinGame))
   const names = guests.map((g) => g.name)
   await host.until((s) => names.every((n) => s.roster.some((r) => r.name === n && r.connected)), 20000, 'every guest')
-  log(`${guests.length} phones joined`)
+  log(`${guests.length} browsers joined`)
 
   await host.command({ type: 'start' })
   let stage = await host.until((s) => s.stage.name !== 'lobby' && s.stage)
@@ -218,7 +218,7 @@ async function openGuest(browser, profile, lang) {
     hasTouch: !profile.desktop,
     userAgent: profile.ua,
     colorScheme: profile.engine === 'dark' ? 'dark' : 'light',
-    locale: lang === 'zh' ? 'zh-CN' : 'en-SG',
+    locale: { en: 'en-SG', zh: 'zh-CN', es: 'es-ES', my: 'my-MM' }[lang],
   })
   const page = await context.newPage()
   const guest = {
@@ -244,7 +244,12 @@ async function joinGame(g) {
     await check(g, 'card')
   })
   await guarded(g, 'lobby', async () => {
-    await press(g, g.page.locator('.play-lang').nth(g.lang === 'en' ? 0 : 1))
+    await press(
+      g,
+      g.page
+        .locator('.play-lang')
+        .filter({ hasText: { en: 'English', zh: '中文', es: 'Español', my: 'မြန်မာ' }[g.lang] }),
+    )
     await g.page.locator('#play-name').fill(g.name)
     await press(g, g.page.locator('button[type=submit]'))
     await g.page.locator('.play-count').waitFor({ timeout: 15000 })

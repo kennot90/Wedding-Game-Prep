@@ -1,3 +1,4 @@
+import { pick } from '../../../../../shared/i18n'
 import { useEffect, useRef, useState } from 'react'
 import type { Quiz } from '../../../../../shared/quiz'
 import { ConfirmDialog } from '../ConfirmDialog'
@@ -64,7 +65,7 @@ export function ImportQuiz({ disabled, onImport }: { disabled: boolean; onImport
         <ConfirmDialog
           confirm={{
             title: q.importTitle,
-            body: fmt(q.importBody, { name: state.quiz.title.en, n: state.quiz.questions.length }),
+            body: fmt(q.importBody, { name: pick('en', state.quiz.title), n: state.quiz.questions.length }),
             ok: q.importConfirm,
             danger: false,
           }}

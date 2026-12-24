@@ -1,4 +1,14 @@
-import { QuizSchema, type I18nText, type LatLng, type Quiz, type QuizInput } from '../../../../../shared/quiz'
+import {
+  LangSchema,
+  defaultLanguages,
+  languageNames,
+  type Lang,
+  QuizSchema,
+  type I18nText,
+  type LatLng,
+  type Quiz,
+  type QuizInput,
+} from '../../../../../shared/quiz'
 
 // The host's unsaved quiz on /admin. Plain data shaped like quiz.json, so QuizSchema checks it as is.
 
@@ -119,14 +129,13 @@ export function hasTypeSpecificWork(round: RoundDraft): boolean {
     const fresh = newMapRound()
     return (
       round.answer !== null ||
-      round.answerLabel.en !== '' ||
-      round.answerLabel.zh !== '' ||
+      Object.values(round.answerLabel).some(Boolean) ||
       round.fullRadiusKm !== fresh.fullRadiusKm ||
       round.falloffKm !== fresh.falloffKm ||
       round.view.zoom !== fresh.view.zoom
     )
   }
-  return round.options.some((o) => o.en !== '' || o.zh !== '')
+  return round.options.some((o) => Object.values(o).some(Boolean))
 }
 
 /** Turns a round into the other type. The question, photo, time limit, points and practice flag carry over. */
@@ -158,10 +167,17 @@ export function removeOption(round: ChoiceRoundDraft, index: number): ChoiceRoun
   return { ...round, options, correctIndex }
 }
 
-const trimmed = (text: I18nText): I18nText => ({ en: text.en.trim(), zh: text.zh.trim() })
+function trimText(text: I18nText, languages: Lang[]): I18nText {
+  const result: I18nText = {}
+  for (const lang of LangSchema.options) {
+    const value = text[lang]?.trim()
+    if (value || languages.includes(lang)) result[lang] = value ?? ''
+  }
+  return result
+}
 
-/** Spaces alone would pass the schema's "not empty" rule and show a blank on the big screen. */
-function trimRound(round: RoundDraft): RoundDraft {
+function trimRound(round: RoundDraft, languages: Lang[]): RoundDraft {
+  const trimmed = (text: I18nText) => trimText(text, languages)
   const prompt = trimmed(round.prompt)
   switch (round.kind) {
     case 'map':
@@ -188,12 +204,17 @@ export interface QuizProblem {
 export type Checked = { ok: true; quiz: Quiz } | { ok: false; problems: QuizProblem[] }
 
 export function checkDraft(draft: QuizDraft): Checked {
-  const result = QuizSchema.safeParse({ ...draft, questions: draft.questions.map(trimRound) })
+  const languages = draft.languages ?? defaultLanguages
+  const result = QuizSchema.safeParse({
+    ...draft,
+    title: trimText(draft.title, languages),
+    questions: draft.questions.map((round) => trimRound(round, languages)),
+  })
   if (result.success) return { ok: true, quiz: result.data }
   return { ok: false, problems: result.error.issues.map((i) => describeProblem(i.path, i.message)) }
 }
 
-const LANGUAGE: Record<string, string> = { en: 'English', zh: '中文' }
+const LANGUAGE: Record<string, string> = languageNames
 /** QuizSchema's message for a quiz of practice rounds only, which shares the `questions` path with an empty quiz. */
 const SCORED_ROUND_NEEDED = 'needs at least one scored round'
 

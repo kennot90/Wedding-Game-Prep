@@ -1,17 +1,15 @@
 import { z } from 'zod'
-import type { I18nText } from './quiz'
+import { I18nTextSchema, type I18nText } from './quiz'
 
 // The event's own words, from CONTENT_DIR/event.json: what the big screen says between rounds, and the titles of
 // the slideshow albums. Everything is optional, so an empty file (or none) still gives a working screen.
 
 /** A plain string, or one per language. Chinese falls back to English, so a name need not be typed twice. */
 export const EventTextSchema = z
-  .union([
-    z.string().trim().min(1),
-    z.object({ en: z.string().trim().min(1), zh: z.string().trim().min(1).optional() }),
-  ])
+  .union([z.string().trim().min(1), I18nTextSchema.refine((text) => Object.keys(text).length > 0)])
   .transform(
-    (text): I18nText => (typeof text === 'string' ? { en: text, zh: text } : { en: text.en, zh: text.zh ?? text.en }),
+    (text): I18nText =>
+      typeof text === 'string' ? { en: text, zh: text } : text.en ? { ...text, zh: text.zh ?? text.en } : text,
   )
 
 /** The most photos on one slideshow page. */
@@ -29,7 +27,12 @@ export type AlbumSettings = z.infer<typeof AlbumSettingsSchema>
 export const EventFileSchema = z
   .object({
     /** The occasion, such as "Wedding celebration". */
-    title: EventTextSchema.default({ en: 'Wedding celebration', zh: '婚礼庆典' }),
+    title: EventTextSchema.default({
+      en: 'Wedding celebration',
+      zh: '婚礼庆典',
+      es: 'Celebración de la boda',
+      my: 'မင်္ဂလာဧည့်ခံပွဲ',
+    }),
     /** Who it is for, such as "Alex & Sam". Shown largest on the welcome screen. */
     names: EventTextSchema.optional(),
     date: EventTextSchema.optional(),
@@ -40,8 +43,8 @@ export const EventFileSchema = z
   .strict()
 export type EventFile = z.infer<typeof EventFileSchema>
 
-/** Text as it travels to the screen, both languages filled in. */
-const BothSchema = z.object({ en: z.string(), zh: z.string() })
+/** Text as it travels to the screen, with optional translations. */
+const BothSchema = I18nTextSchema
 
 /** What the big screen shows of the event, sent in /api/config. */
 export const EventInfoSchema = z.object({

@@ -259,6 +259,7 @@ function answerCard(title: string, [en, zh]: [string, string]): HTMLElement {
     ['scr-tag__title', en],
     ['scr-tag__detail', zh],
   ] as const) {
+    if (className === 'scr-tag__detail' && zh === en) continue
     const line = document.createElement('div')
     line.className = className
     line.textContent = text

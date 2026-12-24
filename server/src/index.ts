@@ -35,6 +35,7 @@ app.get('/robots.txt', (_req, res) => {
 app.get('/api/config', (_req, res) => {
   const body: SiteConfig = {
     roomCode: config.roomCode,
+    languages: game.hostRoom().quiz.languages,
     publicUrl: config.publicUrl,
     map: config.map,
     event: eventInfo(event),

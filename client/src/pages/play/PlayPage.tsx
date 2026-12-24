@@ -1,6 +1,7 @@
+import { languageTag } from '../../../../shared/quiz'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { PlayerSnapshot } from '../../../../shared/protocol'
-import { useLang } from '../../lang'
+import { GuestLanguages, useLang } from '../../lang'
 import { googleLabelLanguage } from '../../maps/google'
 import { quietStage, reloadForMapLanguage } from '../../maps/mapLanguage'
 import { useNewVersionReload } from '../../live/newVersion'
@@ -21,12 +22,37 @@ export function PlayPage() {
   const [fixtureMode] = useState(
     () => import.meta.env.DEV && new URLSearchParams(window.location.search).has('fixture'),
   )
-  return <div className="screen play">{fixtureMode ? <FixturePlay /> : <LivePlay />}</div>
+  return fixtureMode ? (
+    <PlayFrame>
+      <FixturePlay />
+    </PlayFrame>
+  ) : (
+    <LivePlay />
+  )
+}
+function PlayFrame({ children }: { children: ReactNode }) {
+  const { lang } = useLang()
+  return (
+    <div className="screen play" lang={languageTag(lang)}>
+      {children}
+    </div>
+  )
 }
 
 function LivePlay() {
   const { lang } = useLang()
-  const { join, dispatch, live, connected, actions, leave, playHere } = useGuestSession(lang)
+  const session = useGuestSession(lang)
+  return (
+    <GuestLanguages languages={session.languages}>
+      <PlayFrame>
+        <GuestFlow session={session} />
+      </PlayFrame>
+    </GuestLanguages>
+  )
+}
+function GuestFlow({ session }: { session: ReturnType<typeof useGuestSession> }) {
+  const { lang } = useLang()
+  const { join, dispatch, live, connected, actions, leave, playHere } = session
   // Here rather than in the game screen, so a stale page on the join form (whose join the server refuses) updates too.
   // Not a tab that stepped aside: reloaded, it would take the guest from the window beside it. It updates once back.
   useNewVersionReload(join.step !== 'elsewhere' && (live ? quietStage(live.snapshot.stage.name) : true))

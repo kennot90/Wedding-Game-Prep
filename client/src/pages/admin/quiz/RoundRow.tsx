@@ -1,3 +1,6 @@
+import { useContext } from 'react'
+import { languageTag } from '../../../../../shared/quiz'
+import { QuizLanguages } from '../../../lang'
 import type { AdminToken } from '../../../../../shared/protocol'
 import { useAdminImage } from './api'
 import { DOUBLE_POINTS, type RoundDraft } from './draft'
@@ -28,6 +31,7 @@ export function RoundRow({
   onMove,
   onDelete,
 }: Props) {
+  const languages = useContext(QuizLanguages)
   const n = index + 1
   return (
     // The whole row opens the round; the buttons inside stop the click so they only do their own job.
@@ -44,8 +48,11 @@ export function RoundRow({
           {round.practice && <span className="qe-row__practice">{q.practiceShort}</span>}
           {hasProblems && <span className="qe-row__warn">{q.needsWork}</span>}
         </div>
-        <p className="qe-row__prompt">{round.prompt.en || q.noPrompt}</p>
-        {round.prompt.zh && <p className="qe-row__zh">{round.prompt.zh}</p>}
+        {languages.map((lang, i) => (
+          <p key={lang} lang={languageTag(lang)} className={i === 0 ? 'qe-row__prompt' : 'qe-row__zh'}>
+            {round.prompt[lang] || q.noPrompt}
+          </p>
+        ))}
       </div>
       <div className="qe-row__actions" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="admin-btn admin-btn--outline admin-btn--small" onClick={onEdit}>

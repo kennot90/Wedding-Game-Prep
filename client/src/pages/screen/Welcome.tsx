@@ -1,3 +1,6 @@
+import { useQuizLanguages } from '../../lang'
+import { languageTag } from '../../../../shared/quiz'
+import { pick } from '../../../../shared/i18n'
 import { useEffect, useMemo, useState } from 'react'
 import type { EventInfo } from '../../../../shared/event'
 import type { I18nText } from '../../../../shared/quiz'
@@ -108,18 +111,23 @@ function SceneView({
 
 /** Welcome, who it is for, then the occasion, date and venue: each line only when event.json has it. */
 function TitleCard({ event }: { event: EventInfo | null }) {
+  const [first, second] = useQuizLanguages()
   const headline = event?.names ?? event?.title
   return (
     <div className="scr-title-card">
       <div className="scr-title-card__hello">
-        <span className="scr-title-card__script" lang="en">
-          {st('en', 'welcome')}
+        <span className="scr-title-card__script" lang={languageTag(first)}>
+          {st(first, 'welcome')}
         </span>
-        <span className="scr-title-card__brush" lang="zh-Hans">
-          {st('zh', 'welcome')}
+        <span className="scr-title-card__brush" lang={languageTag(second)}>
+          {st(second, 'welcome')}
         </span>
       </div>
-      {headline && <div className="scr-title-card__names">{headline.en}</div>}
+      {headline && (
+        <div className="scr-title-card__names" lang={languageTag(first)}>
+          {pick(first, headline)}
+        </div>
+      )}
       {event?.names && <Pair className="scr-title-card__occasion" text={event.title} />}
       {event?.date && <Pair className="scr-title-card__date" text={event.date} />}
       {event?.venue && <Pair className="scr-title-card__venue" text={event.venue} />}
@@ -129,13 +137,14 @@ function TitleCard({ event }: { event: EventInfo | null }) {
 
 /** "English · 中文" on one line, or just one when both say the same. */
 function Pair({ text, className }: { text: I18nText; className: string }) {
+  const [first, second] = useQuizLanguages()
   return (
     <div className={className}>
-      <span lang="en">{text.en}</span>
-      {text.zh !== text.en && (
+      <span lang={languageTag(first)}>{pick(first, text)}</span>
+      {pick(second, text) !== pick(first, text) && (
         <>
           <span className="scr-title-card__dot">·</span>
-          <span lang="zh-Hans">{text.zh}</span>
+          <span lang={languageTag(second)}>{pick(second, text)}</span>
         </>
       )}
     </div>

@@ -1,3 +1,5 @@
+import { useQuizLanguages } from '../../lang'
+import { languageTag } from '../../../../shared/quiz'
 import QRCode from 'qrcode'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import type { ScreenSnapshot } from '../../../../shared/protocol'
@@ -10,15 +12,18 @@ import './lobby.css'
 const CROWDED_AT = 18
 
 export function Lobby({ snap, names }: { snap: ScreenSnapshot; names: string[] }) {
+  const [first, second] = useQuizLanguages()
   const qr = useQrCode(snap.joinUrl)
   const crowded = names.length > CROWDED_AT
   return (
     <div className={`scr-lobby ${crowded ? 'scr-lobby--crowded' : ''}`}>
       <section className="scr-lobby__story">
         <header className="scr-title">
-          <h1 className="scr-title__en">{st('en', 'title')}</h1>
-          <p className="scr-title__zh" lang="zh-Hans">
-            {st('zh', 'title')}
+          <h1 className="scr-title__en" lang={languageTag(first)}>
+            {st(first, 'title')}
+          </h1>
+          <p className="scr-title__zh" lang={languageTag(second)}>
+            {st(second, 'title')}
           </p>
           <Flourish />
         </header>

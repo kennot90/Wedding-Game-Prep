@@ -9,8 +9,7 @@ Quiz and slideshow files live in `content/`. The seating plan lives in `data/sea
 ### Event details: `content/event.json`
 
 Copy `content/event.example.json` to `content/event.json` and edit it. Until you do, the example (for "Alex & Sam")
-is used. Every field is optional. Text is either a plain string or `{ "en": "...", "zh": "..." }`; a missing Chinese
-version shows the English one.
+is used. Every field is optional. Use plain text for names or an object such as `{ "en": "Welcome", "es": "Bienvenidos" }` for translations. Missing event text uses English or the first available translation.
 
 ```json
 {
@@ -123,8 +122,7 @@ npm run format    # format everything with Prettier
 Two browser suites drive the real app with Playwright (run `npx playwright install webkit chromium` once):
 
 - `node scripts/phone-e2e.mjs` builds the client, starts a private server on port 3111 with the quiz in `content/`,
-  and plays every round on 17 simulated phones and a laptop (iPhone and Android sizes, English and Chinese, one with
-  forced dark mode). It checks that every screen fits without scrolling or cut-off text and that every tap reaches
+  and plays every round on eight phone profiles per enabled language and one desktop. Profiles include iPhone and Android sizes and forced dark mode. It checks that every screen fits without scrolling or cut-off text and that every tap reaches
   the server, and exits 0 only when all pass. See [docs/PHONE-E2E.md](PHONE-E2E.md).
 - `node scripts/e2e-browser.mjs` plays a short game against a running `npm run dev`, with a refresh mid-question,
   and fails if any frame leaks an answer.
@@ -145,8 +143,8 @@ which both import.
 - `shared/scoring.ts` holds the pure scoring rule. `server/src/game/` holds the live game as pure state transitions
   plus the socket layer. `server/src/quiz-editor/` and `server/src/slideshow/` hold the editor and the albums.
 - `client/src/maps/provider.ts` is the only way game code reaches a map, so Google and OpenStreetMap are swappable.
-- UI strings live in `shared/i18n.ts` and each page's `strings.ts`, in English and Chinese. The compiler rejects a
-  missing translation.
+- Quiz JSON accepts an ordered `languages` list. For example, `["es", "my", "zh"]` projects Spanish and Burmese and offers Chinese as a third phone choice. Omit the list for older English and Chinese quizzes. Each enabled code needs a nonempty value in the title, prompts, choice options and map answer labels. Keep the other translations if you plan to use them later.
+- To add another language, start with `LangSchema` and `languageNames` in `shared/quiz.ts`. Translate the guest, screen and seating messages in `shared/i18n.ts`, `client/src/pages/screen/strings.ts` and `client/src/pages/seat/strings.ts`. Keep the brace placeholders. Update the map labels, sample quiz, event example and phone test locales. Run `npm run check`, `npm run test:pages` and the phone check above.
 
 See [docs/BRIEF.md](BRIEF.md) for the design decisions and [CLAUDE.md](../CLAUDE.md) for the code rules.
 

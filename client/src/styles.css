@@ -34,7 +34,8 @@
   --radius-sm: 12px;
   --tap: 48px;
 
-  --font: 'Nunito', 'Noto Sans SC', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font: 'Nunito', 'Noto Sans SC', 'Noto Sans Myanmar', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei',
+    sans-serif;
 
   /* Type scale. Every size is a phone-base px value times --font-scale.
      The tokens resolve on :root, so change --font-scale on :root (not on a
@@ -1319,4 +1320,21 @@ button {
   min-height: 100dvh;
   padding: 24px;
   text-align: center;
+}
+
+.language-picker {
+  max-width: 120px;
+  flex-shrink: 0;
+  padding: 4px 8px;
+  min-height: 44px;
+  background: white;
+  border: 1px solid var(--blush);
+  border-radius: 14px;
+  color: var(--ink);
+  font: 700 16px/1.6 var(--font);
+}
+:lang(my) {
+  letter-spacing: normal;
+  word-break: normal;
+  overflow-wrap: anywhere;
 }

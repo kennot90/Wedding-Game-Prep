@@ -1,3 +1,4 @@
+import { languageNames } from '../../../../shared/quiz'
 import { useMemo, useState } from 'react'
 import type { AdminPlayerRow } from '../../../../shared/protocol'
 import { filterRoster, SEARCH_THRESHOLD, sortRoster, type Stage } from './actions'
@@ -80,7 +81,7 @@ export function Roster({
                         aria-label={row.connected ? s.isOnline : s.isOffline}
                       />
                       <span className="admin-guest__name">{row.name}</span>
-                      <span className="admin-lang">{row.lang === 'zh' ? s.langZh : s.langEn}</span>
+                      <span className="admin-lang">{languageNames[row.lang]}</span>
                     </span>
                   </td>
                   <td className="admin-table__num">{row.score.toLocaleString('en')}</td>

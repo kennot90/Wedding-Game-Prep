@@ -1,5 +1,6 @@
+import { useQuizLanguages } from '../../../lang'
 import { useId } from 'react'
-import type { I18nText } from '../../../../../shared/quiz'
+import { languageTag, languageNames, type Lang, type I18nText } from '../../../../../shared/quiz'
 import { DOUBLE_POINTS, NORMAL_POINTS, type QuizProblem, type RoundDraft } from './draft'
 import { q } from './strings'
 import './round-form.css'
@@ -17,8 +18,8 @@ export function FieldError({ text }: { text: string | undefined }) {
   return text ? <span className="qe-error">{text}</span> : null
 }
 
-/** English and 中文 side by side. Both are typed by hand: there is no machine translation. */
-export function BilingualField({
+/** Translations are entered by hand. */
+export function TranslationFields({
   label,
   value,
   onChange,
@@ -35,23 +36,24 @@ export function BilingualField({
   disabled: boolean
   long?: boolean
 }) {
+  const languages = useQuizLanguages()
   const id = useId()
-  const input = (lang: 'en' | 'zh', placeholder: string) => {
+  const input = (lang: Lang, placeholder: string) => {
     const error = errors.get(`${path}.${lang}`)
     const props = {
       id: `${id}-${lang}`,
       className: `admin-input qe-input${error ? ' is-invalid' : ''}`,
-      value: value[lang],
+      value: value[lang] ?? '',
       placeholder,
       disabled,
-      lang: lang === 'zh' ? 'zh-Hans' : 'en',
+      lang: languageTag(lang),
       'aria-invalid': error ? true : undefined,
       onChange: (e: { target: { value: string } }) => onChange({ ...value, [lang]: e.target.value }),
     }
     return (
-      <div className="qe-lang">
+      <div className="qe-lang" key={lang}>
         <label className="qe-lang__tag" htmlFor={props.id}>
-          {lang === 'en' ? q.langEn : q.langZh}
+          {languageNames[lang]}
         </label>
         {long ? <textarea rows={2} {...props} /> : <input type="text" {...props} />}
         <FieldError text={error} />
@@ -61,10 +63,7 @@ export function BilingualField({
   return (
     <fieldset className="qe-field">
       <legend className="qe-field__label">{label}</legend>
-      <div className="qe-bilingual">
-        {input('en', q.placeholderEn)}
-        {input('zh', q.placeholderZh)}
-      </div>
+      <div className="qe-bilingual">{languages.map((lang) => input(lang, languageNames[lang]))}</div>
     </fieldset>
   )
 }

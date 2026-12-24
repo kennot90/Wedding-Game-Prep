@@ -32,18 +32,6 @@
   font-weight: 800;
 }
 
-.seat__lang {
-  flex: none;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1.5px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--rose-deep);
-  font: inherit;
-  font-weight: 800;
-}
-
 .seat__lead {
   margin: 0;
   color: var(--muted);

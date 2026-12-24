@@ -4,10 +4,16 @@ import { z } from 'zod'
 // Types are inferred from it, and every quiz is parsed through it when loaded.
 // Objects are strict so a misspelt optional key (say `maxpoints`) fails loudly instead of being dropped.
 
-export const LangSchema = z.enum(['en', 'zh'])
+export const LangSchema = z.enum(['en', 'zh', 'es', 'my'])
 export type Lang = z.infer<typeof LangSchema>
-
-const I18nTextSchema = z.object({ en: z.string().min(1), zh: z.string().min(1) })
+export const languageNames: Record<Lang, string> = { en: 'English', zh: '中文', es: 'Español', my: 'မြန်မာ' }
+export const languageTag = (lang: Lang) => (lang === 'zh' ? 'zh-Hans' : lang)
+export const defaultLanguages: Lang[] = ['en', 'zh']
+// The first two languages are projected. Further translations are available on phones.
+export const LanguagesSchema = LangSchema.array()
+  .min(2)
+  .refine((langs) => new Set(langs).size === langs.length, 'Choose different languages')
+export const I18nTextSchema = z.record(LangSchema, z.string().trim().min(1))
 export type I18nText = z.infer<typeof I18nTextSchema>
 
 export const LatLngSchema = z.object({
@@ -75,15 +81,27 @@ export const QuizSchema = z
   .object({
     id: z.string().min(1).brand<'QuizId'>(),
     title: I18nTextSchema,
+    languages: LanguagesSchema.optional(),
     questions: z.array(QuestionSchema).min(1),
   })
   .strict()
   .superRefine((quiz, ctx) => {
+    const languages = quiz.languages ?? defaultLanguages
+    function requireTranslations(text: I18nText, path: (string | number)[]) {
+      for (const lang of languages)
+        if (text[lang] === undefined)
+          ctx.addIssue({ code: 'custom', path: [...path, lang], message: 'Missing translation' })
+    }
+    requireTranslations(quiz.title, ['title'])
     const seen = new Set<string>()
     // An empty list already fails `.min(1)`; one message is enough.
     if (quiz.questions.length > 0 && quiz.questions.every((q) => q.practice))
       ctx.addIssue({ code: 'custom', path: ['questions'], message: 'needs at least one scored round' })
     quiz.questions.forEach((q, i) => {
+      const base = ['questions', i]
+      requireTranslations(q.prompt, [...base, 'prompt'])
+      if (q.kind === 'map') requireTranslations(q.answerLabel, [...base, 'answerLabel'])
+      else q.options.forEach((option, j) => requireTranslations(option, [...base, 'options', j]))
       if (q.practice && i > 0 && !quiz.questions[i - 1].practice)
         ctx.addIssue({ code: 'custom', path: ['questions', i, 'practice'], message: 'practice rounds must come first' })
       if (seen.has(q.id))

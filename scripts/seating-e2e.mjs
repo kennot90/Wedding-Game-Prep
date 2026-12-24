@@ -265,7 +265,7 @@ try {
   check((await g.locator('.seat__where').innerText()).includes('Table 1'), 'guest: Mei Lin sees Table 1')
   check((await g.locator('.seat-room__mine').count()) === 1, 'guest: own table highlighted on the floor plan')
   await g.screenshot({ path: path.join(OUT, 'seat-390x844-en.png'), fullPage: true })
-  await g.getByRole('button', { name: 'Language' }).click()
+  await g.getByRole('combobox', { name: /Language/ }).selectOption('zh')
   await g.getByLabel('您的名字').fill('明')
   await g.locator('.seat__name', { hasText: '王小明' }).waitFor()
   await g.locator('.seat-room').waitFor()

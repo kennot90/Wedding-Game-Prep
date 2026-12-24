@@ -1,5 +1,6 @@
+import { t } from './i18n'
 import { describe, expect, it } from 'vitest'
-import { QuizSchema, practiceRounds } from './quiz'
+import { LangSchema, QuizSchema, practiceRounds } from './quiz'
 import { sampleQuiz } from '../server/src/sampleQuiz'
 
 // Each rejection test starts from a quiz that is first shown to be valid, then breaks exactly one thing,
@@ -58,10 +59,9 @@ describe('QuizSchema', () => {
       expect(new Set(ids).size).toBe(ids.length)
     })
 
-    it('has both languages on every prompt', () => {
+    it('has every supported language on every prompt', () => {
       for (const q of sampleQuiz.questions) {
-        expect(q.prompt.en.length).toBeGreaterThan(0)
-        expect(q.prompt.zh.length).toBeGreaterThan(0)
+        for (const lang of LangSchema.options) expect(q.prompt[lang]?.length).toBeGreaterThan(0)
       }
     })
 
@@ -311,4 +311,14 @@ describe('map guide lines', () => {
       }),
     ).toThrow()
   })
+})
+
+it('requires two distinct projector languages and rejects unknown choices', () => {
+  for (const languages of [['en'], ['en', 'en'], ['en', 'unknown']]) {
+    expect(QuizSchema.safeParse({ ...sampleQuiz, languages }).success).toBe(false)
+  }
+})
+
+it('shows earned points in each phone language', () => {
+  for (const lang of LangSchema.options) expect(t(lang, 'thisRound', { points: 672 })).toContain('672')
 })

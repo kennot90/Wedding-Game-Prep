@@ -1,6 +1,6 @@
 # Phone check before the event
 
-`scripts/phone-e2e.mjs` plays a whole game on 16 simulated phones and a laptop and checks that every screen fits. Run it after any change to the quiz or the phone pages, and once more in the week of the event.
+`scripts/phone-e2e.mjs` plays a whole game on eight simulated phones per enabled language and one desktop and checks that every screen fits. Run it after any change to the quiz or the phone pages, and once more in the week of the event.
 
 ## Run it
 
@@ -28,7 +28,7 @@ It needs internet for the map tiles and web fonts. Playwright's WebKit and Chrom
 
 ## What it plays
 
-The phones are iPhone SE (375×667), iPhone SE with Safari's bars showing (375×553), iPhone 13 (390×844) and iPhone 15 Pro Max (430×932) in WebKit, and Android at 360×640, 400×510 (a short window) and 412×915 in Chromium. A second 400×510 Android runs with Chrome's forced dark mode. Each phone joins once in English and once in Chinese. A desktop browser at 1440×900 joins in English. One more guest with no screen never answers, so no question ends before every tap is checked. The forced-dark phones sit out rounds 3 and 7, so the "you didn't answer" reveal is checked too.
+The phones are iPhone SE (375×667), iPhone SE with Safari's bars showing (375×553), iPhone 13 (390×844) and iPhone 15 Pro Max (430×932) in WebKit, and Android at 360×640, 400×510 (a short window) and 412×915 in Chromium. A second 400×510 Android runs with Chrome's forced dark mode. Each phone joins once per enabled language. With the sample quiz that covers English, Simplified Chinese, Spanish and Burmese. A desktop browser at 1440×900 joins in the first language. One more guest with no screen never answers, so no question ends before every tap is checked. The forced-dark phones sit out rounds 3 and 7, so the "you didn't answer" reveal is checked too.
 
 The host side runs over the admin socket with auto-run off. It steps through every practice and scored round, reveal, leaderboard, photo break and podium place.
 

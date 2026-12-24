@@ -2,7 +2,7 @@ import { useId, useRef } from 'react'
 import type { AdminToken } from '../../../../../shared/protocol'
 import { CluePhotoField } from './CluePhotoField'
 import { removeOption, type ChoiceRoundDraft, type QuizProblem } from './draft'
-import { BilingualField, FieldError, TimeAndPoints, problemsByField } from './fields'
+import { TranslationFields, FieldError, TimeAndPoints, problemsByField } from './fields'
 import { fmt, q } from './strings'
 
 const MAX_OPTIONS = 4
@@ -24,7 +24,7 @@ export function ChoiceRoundForm({ round, onChange, problems, token, disabled }: 
   latest.current = round
   return (
     <div className="qe-fields">
-      <BilingualField
+      <TranslationFields
         label={q.prompt}
         value={round.prompt}
         path="prompt"
@@ -74,7 +74,7 @@ export function ChoiceRoundForm({ round, onChange, problems, token, disabled }: 
                   </button>
                 )}
               </div>
-              <BilingualField
+              <TranslationFields
                 label={fmt(q.optionN, { n: i + 1 })}
                 value={option}
                 path={`options.${i}`}

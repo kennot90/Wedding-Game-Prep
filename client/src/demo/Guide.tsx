@@ -77,9 +77,20 @@ function PlayGuide() {
         </li>
       </ol>
       <details>
+        <summary>Choose languages</summary>
+        <p>
+          In the lobby, open <b>Host → Quiz</b>. Pick any two languages for the big screen. For example, choose English
+          and Español. Under <b>Also offer on phones</b>, clear the other boxes if you only want that pair.
+        </p>
+        <p>
+          Write each translation, choose <b>Save quiz</b>, then open <b>Guest</b> to try the language choices. Open{' '}
+          <b>Big screen</b> to check the order.
+        </p>
+      </details>
+      <details>
         <summary>Write a question or plan tables</summary>
         <p>
-          In the lobby, choose <b>Host → Quiz → Edit</b>. Edit both languages and choose <b>Save quiz</b>. Use{' '}
+          In the lobby, choose <b>Host → Quiz → Edit</b>. Edit each selected language and choose <b>Save quiz</b>. Use{' '}
           <b>All rounds → Export questions</b> to keep a private copy with answers. Add photos again when you host.
         </p>
         <p>

@@ -1,3 +1,6 @@
+import { useQuizLanguages } from '../../lang'
+import { pick } from '../../../../shared/i18n'
+import { languageTag } from '../../../../shared/quiz'
 import type { ReactNode } from 'react'
 import { roundNumber, type AdminSnapshot, type RoundCounts } from '../../../../shared/protocol'
 import type { I18nText, Question } from '../../../../shared/quiz'
@@ -19,6 +22,7 @@ function shortNumber(index: number, rounds: RoundCounts): string {
 }
 
 export function QuestionPanel({ stage, upcoming, rounds }: { stage: Stage; upcoming: Upcoming; rounds: RoundCounts }) {
+  const [first] = useQuizLanguages()
   const next = upcoming.find((q) => questionMark(q.index, stage) === 'next')
   return (
     <section className="admin-card" aria-labelledby="admin-question">
@@ -39,7 +43,7 @@ export function QuestionPanel({ stage, upcoming, rounds }: { stage: Stage; upcom
                   <span className="admin-runorder__n">{shortNumber(q.index, rounds)}</span>
                   <span className="admin-runorder__prompt">
                     {practice && <span className="admin-badge admin-badge--practice">{s.practiceBadge}</span>}{' '}
-                    {q.prompt.en}
+                    {pick(first, q.prompt)}
                   </span>
                   <span className="admin-runorder__kind">{KIND_SHORT[q.kind]}</span>
                   {badge && <span className={`admin-badge admin-badge--${mark}`}>{badge}</span>}
@@ -54,6 +58,7 @@ export function QuestionPanel({ stage, upcoming, rounds }: { stage: Stage; upcom
 }
 
 function Current({ stage, next, rounds }: { stage: Stage; next: Upcoming[number] | undefined; rounds: RoundCounts }) {
+  const [first] = useQuizLanguages()
   switch (stage.name) {
     case 'question':
       return (
@@ -75,7 +80,9 @@ function Current({ stage, next, rounds }: { stage: Stage; next: Upcoming[number]
           prompt={stage.question.prompt}
           kind={stage.question.kind}
         >
-          <span className="admin-preview__answer">{fmt(s.answerIs, { label: answerText(stage.question).en })}</span>
+          <span className="admin-preview__answer">
+            {fmt(s.answerIs, { label: pick(first, answerText(stage.question)) })}
+          </span>
         </Preview>
       )
     case 'lobby':
@@ -121,6 +128,7 @@ function Preview({
   kind: Question['kind']
   children?: ReactNode
 }) {
+  const [first, second] = useQuizLanguages()
   return (
     <div className="admin-preview">
       <div className="admin-preview__meta">
@@ -129,9 +137,11 @@ function Preview({
         <span>·</span>
         <span>{KIND[kind]}</span>
       </div>
-      <p className="admin-preview__prompt">{prompt.en}</p>
-      <p className="admin-preview__zh" lang="zh-Hans">
-        {prompt.zh}
+      <p className="admin-preview__prompt" lang={languageTag(first)}>
+        {pick(first, prompt)}
+      </p>
+      <p className="admin-preview__zh" lang={languageTag(second)}>
+        {pick(second, prompt)}
       </p>
       {children && <div className="admin-preview__facts">{children}</div>}
     </div>

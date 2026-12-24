@@ -1,8 +1,9 @@
+import { languageTag, defaultLanguages } from '../../../shared/quiz'
 import { useState, useSyncExternalStore } from 'react'
 import { adminSnapshot, playerSnapshot, screenSnapshot } from '../../../server/src/game/snapshots'
 import type { AdminCommand } from '../../../shared/protocol'
 import { CrashScreen } from '../CrashScreen'
-import { LangProvider, useLang } from '../lang'
+import { GuestLanguages, LangProvider, useLang } from '../lang'
 import { AdminWorkspace } from '../pages/admin/AdminPage'
 import { LiveGame, usePlayTypeScale } from '../pages/play/PlayPage'
 import { PlayBar } from '../pages/play/PlayBar'
@@ -38,7 +39,7 @@ function GuestView() {
     enter(name.trim(), lang)
   }
   return (
-    <div className="screen play">
+    <div className="screen play" lang={languageTag(lang)}>
       {player ? (
         <LiveGame
           live={{ snapshot: playerSnapshot(room, player, Date.now()), offsetMs: 0 }}
@@ -79,7 +80,9 @@ function Rehearsal() {
           : 'host',
   )
   const room = useSyncExternalStore(subscribe, getRoom)
-  const { lang } = useLang()
+  const { lang: preferred } = useLang()
+  const languages = room.quiz.languages ?? defaultLanguages
+  const lang = languages.includes(preferred) ? preferred : languages[0]
   const run = async (cmd: AdminCommand) => {
     if (cmd.type === 'start' && room.phase.name === 'lobby') enter('Alex', lang)
     const result = send(cmd)
@@ -123,7 +126,11 @@ function Rehearsal() {
           openScreen={() => setView('screen')}
         />
       </section>
-      {view === 'guest' && <GuestView />}
+      {view === 'guest' && (
+        <GuestLanguages languages={languages}>
+          <GuestView />
+        </GuestLanguages>
+      )}
       {view === 'seat' && <SeatPage />}
       {view === 'screen' && <PreviewScreen snapshot={{ ...screen, joinUrl: demoUrl + '#guest' }} content={content} />}
       {view === 'guest' && guest(room) && room.phase.name === 'lobby' && (

@@ -22,6 +22,8 @@ const REVEAL_SOURCE = 'reveal-line'
 
 export const LABELS: Record<Lang, ExpressionSpecification> = {
   en: ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name']],
+  es: ['coalesce', ['get', 'name:es'], ['get', 'name'], ['get', 'name:latin']],
+  my: ['coalesce', ['get', 'name:my'], ['get', 'name:en'], ['get', 'name'], ['get', 'name:latin']],
   zh: ['coalesce', ['get', 'name:zh'], ['get', 'name:zh-Hans'], ['get', 'name'], ['get', 'name:latin']],
 }
 

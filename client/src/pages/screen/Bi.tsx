@@ -1,34 +1,34 @@
-import { t, type StringKey } from '../../../../shared/i18n'
-import type { I18nText } from '../../../../shared/quiz'
+import { pick, t, type StringKey } from '../../../../shared/i18n'
+import { languageTag, type I18nText, type Lang } from '../../../../shared/quiz'
+import { useQuizLanguages } from '../../lang'
 import { st, type ScreenKey } from './strings'
 
 interface BiProps {
   className?: string
-  /** `stack` puts Chinese under English; `inline` separates them with a dot. */
   layout?: 'stack' | 'inline'
 }
 
-/** A screen string in both languages. */
 export function Bi({ k, vars, ...rest }: BiProps & { k: ScreenKey; vars?: Record<string, string | number> }) {
-  return <BiText text={{ en: st('en', k, vars), zh: st('zh', k, vars) }} {...rest} />
+  return <Pair translate={(lang) => st(lang, k, vars)} {...rest} />
 }
-
-/** A string shared with the phone, from shared/i18n. */
 export function BiShared({ k, vars, ...rest }: BiProps & { k: StringKey; vars?: Record<string, string | number> }) {
-  return <BiText text={{ en: t('en', k, vars), zh: t('zh', k, vars) }} {...rest} />
+  return <Pair translate={(lang) => t(lang, k, vars)} {...rest} />
 }
-
-/** Quiz content (prompt, option, answer label) in both languages. */
-export function BiText({ text, className = '', layout = 'stack' }: BiProps & { text: I18nText }) {
+export function BiText({ text, ...rest }: BiProps & { text: I18nText }) {
+  return <Pair translate={(lang) => pick(lang, text)} {...rest} />
+}
+function Pair({ translate, className = '', layout = 'stack' }: BiProps & { translate: (lang: Lang) => string }) {
+  const [first, second] = useQuizLanguages()
+  const primary = translate(first)
+  const secondary = translate(second)
   return (
     <span className={`bi bi--${layout} ${className}`}>
-      <span className="bi__en" lang="en">
-        {text.en}
+      <span className="bi__en" lang={languageTag(first)}>
+        {primary}
       </span>
-      {/* Same text in both (a number, a name) reads as a stutter, so show it once. */}
-      {text.zh !== text.en && (
-        <span className="bi__zh" lang="zh-Hans">
-          {text.zh}
+      {secondary !== primary && (
+        <span className="bi__zh" lang={languageTag(second)}>
+          {secondary}
         </span>
       )}
     </span>

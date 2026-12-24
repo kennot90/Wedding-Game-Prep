@@ -1,6 +1,7 @@
+import { languageTag } from '../../../../shared/quiz'
 import { useEffect, useState, type FormEvent } from 'react'
 import { SEAT_QUERY_MAX, seatQueryLongEnough, type PublicRoom, type SeatMatch } from '../../../../shared/seating'
-import { useLang } from '../../lang'
+import { LanguagePicker, useLang } from '../../lang'
 import { searchSeat, type SeatSearch } from './api'
 import { RoomPlan } from './RoomPlan'
 import { st } from './strings'
@@ -12,7 +13,7 @@ const TYPING_PAUSE_MS = 400
 
 /** `/seat`: a guest types their name and sees their table, seat and where the table is in the room. */
 export function SeatPage() {
-  const { lang, setLang } = useLang()
+  const { lang } = useLang()
   const [query, setQuery] = useState('')
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
   const [submitted, setSubmitted] = useState(0)
@@ -21,7 +22,7 @@ export function SeatPage() {
   useEffect(() => {
     const previousTitle = document.title
     const previousLanguage = document.documentElement.lang
-    document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : 'en'
+    document.documentElement.lang = languageTag(lang)
     document.title = st(lang, 'pageTitle')
     return () => {
       document.title = previousTitle
@@ -58,14 +59,7 @@ export function SeatPage() {
       <main className="seat__card">
         <div className="seat__top">
           <h1 className="seat__title">{st(lang, 'pageTitle')}</h1>
-          <button
-            type="button"
-            className="seat__lang"
-            aria-label={st(lang, 'switchLabel')}
-            onClick={() => setLang(lang === 'en' ? 'zh' : 'en')}
-          >
-            {st(lang, 'switchTo')}
-          </button>
+          <LanguagePicker />
         </div>
         <p className="seat__lead">{st(lang, 'lead')}</p>
         <form className="seat__form" onSubmit={submit} role="search">

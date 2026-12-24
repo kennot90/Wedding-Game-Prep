@@ -47,7 +47,13 @@ export function initials(name: string): string {
 
 /** Loose, case- and accent-blind match for the planner's search box. */
 export function nameMatches(name: string, query: string): boolean {
-  const fold = (s: string) => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim()
+  const fold = (s: string) =>
+    s
+      .normalize('NFKD')
+      .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim()
   const q = fold(query)
   return q !== '' && fold(name).includes(q)
 }

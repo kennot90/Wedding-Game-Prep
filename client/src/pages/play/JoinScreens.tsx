@@ -1,12 +1,13 @@
 import { t, type StringKey } from '../../../../shared/i18n'
 import { NICKNAME_MAX } from '../../../../shared/protocol'
-import type { Lang } from '../../../../shared/quiz'
-import { useLang } from '../../lang'
+import { languageTag, languageNames, type Lang } from '../../../../shared/quiz'
+import { useLang, useQuizLanguages } from '../../lang'
 import { nicknameProblem, type JoinError, type NameIntro } from './join'
 
-/** Step 1. Shown in both languages, since the guest has not chosen yet. */
+/** Step 1. Shown in all languages, since the guest has not chosen yet. */
 export function LanguageStep({ onPicked }: { onPicked: () => void }) {
-  const { setLang } = useLang()
+  const { lang, setLang } = useLang()
+  const languages = useQuizLanguages()
   const choose = (lang: Lang) => {
     setLang(lang)
     onPicked()
@@ -15,19 +16,19 @@ export function LanguageStep({ onPicked }: { onPicked: () => void }) {
     <main className="play__body">
       <section className="play-card play-card--center">
         <div className="play-rings" aria-hidden />
-        <h1 className="play-title">Wedding Quiz · 婚礼问答</h1>
-        <p className="play-lead">
-          {t('en', 'chooseLanguage')}
-          <br />
-          {t('zh', 'chooseLanguage')}
-        </p>
+        <h1 className="play-title">{t(lang, 'chooseLanguage')}</h1>
         <div className="play-langs">
-          <button type="button" className="play-lang" lang="en" onClick={() => choose('en')}>
-            English
-          </button>
-          <button type="button" className="play-lang" lang="zh-Hans" onClick={() => choose('zh')}>
-            中文
-          </button>
+          {languages.map((code) => (
+            <button
+              key={code}
+              type="button"
+              className="play-lang"
+              lang={languageTag(code)}
+              onClick={() => choose(code)}
+            >
+              {languageNames[code]}
+            </button>
+          ))}
         </div>
       </section>
     </main>

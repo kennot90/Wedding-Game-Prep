@@ -366,3 +366,43 @@
     padding: 16px;
   }
 }
+
+.play .play-lang[lang='my'] {
+  background: var(--sage);
+}
+.play:lang(my) :is(.play-title, .play-lead, .play-label, .play__name, .play__score, .play__brand, button) {
+  line-height: 1.65;
+}
+@media (max-height: 700px) {
+  .play .play-langs {
+    gap: 10px;
+  }
+  .play .play-lang {
+    min-height: 58px;
+  }
+}
+
+.play .play-lang[lang='es'] {
+  background: #f9e9bf;
+}
+.play .play-lang[lang='en'] {
+  background: var(--blush);
+}
+.play .play-lang[lang='zh-Hans'] {
+  background: var(--sky);
+}
+@media (max-height: 620px) {
+  .play .play-card:has(.play-langs) {
+    gap: 8px;
+    padding: 12px 16px;
+  }
+  .play .play-card:has(.play-langs) .play-rings {
+    display: none;
+  }
+  .play .play-langs {
+    margin-top: 0;
+  }
+  .play .play-lang {
+    min-height: 50px;
+  }
+}

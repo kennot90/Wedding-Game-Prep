@@ -9,7 +9,7 @@ import { EMPTY_PLAN, SavedPlanSchema, SeatLookupSchema, type SeatingPlan } from 
 import { addGuests, addTable, applyMove } from '../../../shared/seatingMoves'
 import { createAdminAuth } from '../auth'
 import { createSeatingRouter } from '.'
-import { findGuests } from './search'
+import { findGuests, normalizeName } from './search'
 
 let root: string
 let http: HttpServer | undefined
@@ -248,4 +248,9 @@ describe('findGuests', () => {
   it('finds nobody for a stranger', () => {
     expect(names('Zebedee')).toBe('none')
   })
+})
+
+it('keeps Burmese vowel marks distinct while accepting unaccented Latin names', () => {
+  expect(normalizeName('မေသက်')).not.toEqual(normalizeName('မိသက်'))
+  expect(normalizeName('José')).toEqual(normalizeName('Jose'))
 })

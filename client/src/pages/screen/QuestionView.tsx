@@ -1,3 +1,5 @@
+import { useQuizLanguages } from '../../lang'
+import { pick } from '../../../../shared/i18n'
 import { useEffect, useRef, useState } from 'react'
 import type { PublicQuestion, ScreenSnapshot, Timer } from '../../../../shared/protocol'
 import type { Media } from '../../../../shared/quiz'
@@ -110,11 +112,12 @@ function CountdownRing({ seconds, fraction, paused }: { seconds: number; fractio
  * so it falls back to muted and a click anywhere turns the sound on.
  */
 function ClueMedia({ media }: { media: Media }) {
+  const [first] = useQuizLanguages()
   switch (media.type) {
     case 'image':
       return (
         <figure className="scr-media">
-          <img src={clueMediaUrl(media.src)} alt={media.alt?.en ?? ''} />
+          <img src={clueMediaUrl(media.src)} alt={media.alt ? pick(first, media.alt) : ''} />
         </figure>
       )
     case 'video':

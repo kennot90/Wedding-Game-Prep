@@ -2,7 +2,7 @@
 
 **[Open Wedding Prep in your browser](https://kennot90.github.io/Wedding-Game-Prep/)** · [How to play](https://kennot90.github.io/Wedding-Game-Prep/#guide)
 
-Try a wedding quiz in English and Chinese, edit the questions, or arrange the tables. The app opens as one standalone HTML page. You can try it without installing Docker, signing in, or downloading anything.
+Play in **English, 中文, Español or မြန်မာ**. [Choose the languages](https://kennot90.github.io/Wedding-Game-Prep/#quiz) for your quiz, edit the questions, or arrange the tables. The app opens as one standalone HTML page. You can try it without installing Docker, signing in, or downloading anything.
 
 **For your first round**, choose **Start game**. Tap the map near the Merlion in Singapore. Choose **Confirm**, then **Big screen** to see the answer.
 
@@ -16,6 +16,19 @@ Try a wedding quiz in English and Chinese, edit the questions, or arrange the ta
 The HTML file starts with the sample wedding each time. To keep your edits, use **Save quiz** in the editor, then **All rounds → Export questions** and **Seating → Export CSV** before closing the tab. Keep the files private. The quiz file includes answers and map pins. Keep the original photos separately.
 
 [![Wedding Prep host controls with the Start game button and the Host, Guest and Big screen tabs](docs/quiz-preview.png)](https://kennot90.github.io/Wedding-Game-Prep/)
+
+## Choose your languages
+
+[Open the quiz editor](https://kennot90.github.io/Wedding-Game-Prep/#quiz) while the game is in the lobby. The same controls are in **Host → Quiz** at a live wedding.
+
+1. Pick **First language** and **Second language**. The projector shows both in that order. Any two of English, Simplified Chinese, Spanish and Burmese work together.
+2. For English and Spanish only, choose **English (EN)** and **Español (ES)**. Clear the two boxes under **Also offer on phones**. If some guests prefer Burmese, check **မြန်မာ** and they can play in Burmese while the projector stays in English and Spanish.
+3. Check the quiz title, then choose **Edit** on each round. Write each translation yourself. **Save quiz** flags missing translations.
+4. Choose **Guest** to check the language buttons and **Big screen** to check the order. In the demo, stay in the same tab. Use **Export questions** to keep your quiz and language settings.
+
+[![Quiz editor with English first, Spanish second and optional Chinese and Burmese on phones](docs/languages.png)](https://kennot90.github.io/Wedding-Game-Prep/#quiz)
+
+The sample includes all four languages. Older quizzes open in English and Chinese. The host controls are in English. [Find seat](https://kennot90.github.io/Wedding-Game-Prep/#seat) has its own language menu. Try searching for `မေသက်` to see a sample seat.
 
 ## Rehearse in one tab
 
@@ -107,7 +120,7 @@ Use three browser tabs on the same laptop. The links below work while the local 
 | -------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------- |
 | [Host controls](http://127.0.0.1:3090/admin) | You               | Under **Big screen**, select **Game lobby**. Leave **Auto-run** on.                     |
 | [Big screen](http://127.0.0.1:3090/screen)   | Everyone watching | Check that the QR code and room `1234` appear. **Welcome** shows the slideshow instead. |
-| [Guest](http://127.0.0.1:3090/play)          | A player          | Choose **English** or **中文**, enter `Alex`, and select **Join the game**.             |
+| [Guest](http://127.0.0.1:3090/play)          | A player          | Choose a language, enter `Alex`, and join the game.                                     |
 
 **For this first test, use the Guest link on the laptop.** A phone interprets `127.0.0.1` as the phone itself. [Connect a real phone](docs/PHONE-REHEARSAL.md) after the practice run.
 
@@ -128,7 +141,7 @@ You can edit questions while the game is in **Lobby**. In **Quiz**, choose **Edi
 | Option 1 | A café                    | 咖啡馆                 |
 | Option 2 | A park                    | 公园                   |
 
-1. Fill both language columns. If you only need one language, repeat the same text in both columns.
+1. Fill the columns for the languages you chose. This example uses English and Chinese.
 2. Select the circle beside the right option. Check the **Correct answer** label. Choose a time limit, for example 20 seconds.
 3. Select **Save quiz**. Wait for **Quiz saved** or **All changes saved**. Select **All rounds** to return to the list.
 

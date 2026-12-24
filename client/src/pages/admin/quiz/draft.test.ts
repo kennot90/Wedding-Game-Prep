@@ -217,3 +217,21 @@ describe('practice rounds', () => {
     ])
   })
 })
+
+it('saves a Spanish and Burmese quiz without English or Chinese and checks extra phone translations', () => {
+  const title = { es: 'Nuestra historia', my: 'တို့နှစ်ယောက်ရဲ့ ဇာတ်လမ်း' }
+  const prompt = { es: '¿Dónde?', my: 'ဘယ်မှာလဲ။' }
+  const answerLabel = { es: ' París ', my: 'ပါရီ' }
+  const draft: QuizDraft = { ...quizOf({ ...filledMapRound(), prompt, answerLabel }), title, languages: ['es', 'my'] }
+  const result = checkDraft(draft)
+  expect(result).toMatchObject({
+    ok: true,
+    quiz: { languages: ['es', 'my'], questions: [{ prompt, answerLabel: { es: 'París', my: 'ပါရီ' } }] },
+  })
+  const missing = checkDraft({ ...draft, languages: ['es', 'my', 'en'] })
+  expect(missing.ok).toBe(false)
+  if (!missing.ok)
+    expect(missing.problems.map((p) => p.field)).toEqual(
+      expect.arrayContaining(['title.en', 'prompt.en', 'answerLabel.en']),
+    )
+})

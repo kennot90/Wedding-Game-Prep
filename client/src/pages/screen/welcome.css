@@ -229,3 +229,26 @@
   letter-spacing: 0.1em;
   color: var(--wl-red);
 }
+
+/* Leave room for the join card even when the date takes two lines. */
+.scr-title-card {
+  width: calc(1390 * var(--u));
+  margin-right: calc(300 * var(--u));
+}
+.scr-title-card__hello {
+  max-width: 100%;
+  gap: calc(32 * var(--u));
+}
+.scr-title-card__script:not([lang='en']) {
+  font-size: calc(110 * var(--u));
+}
+.scr-title-card__brush:not([lang='zh-Hans']) {
+  font-size: calc(84 * var(--u));
+}
+.scr-title-card__date,
+.scr-title-card__occasion,
+.scr-title-card__venue {
+  max-width: 100%;
+  font-size: calc(48 * var(--u));
+  text-wrap: balance;
+}

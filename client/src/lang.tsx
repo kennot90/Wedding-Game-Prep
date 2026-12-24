@@ -1,6 +1,8 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { LangSchema, type Lang } from '../../shared/quiz'
+import { defaultLanguages, LangSchema, languageNames, languageTag, type Lang } from '../../shared/quiz'
 
+export const QuizLanguages = createContext<Lang[]>(defaultLanguages)
+export const useQuizLanguages = () => useContext(QuizLanguages)
 const STORAGE_KEY = 'lang'
 
 /** ?lang= wins (QR codes can carry it), then the guest's last choice, then English. */
@@ -38,4 +40,33 @@ export function useLang() {
   const value = useContext(LangContext)
   if (!value) throw new Error('useLang must be used inside LangProvider')
   return value
+}
+
+export function LanguagePicker({ languages = LangSchema.options }: { languages?: Lang[] }) {
+  const { lang, setLang } = useLang()
+  return (
+    <select
+      className="language-picker"
+      value={lang}
+      aria-label="Language / 语言 / Idioma / ဘာသာစကား"
+      onChange={(e) => setLang(LangSchema.parse(e.currentTarget.value))}
+    >
+      {languages.map((code) => (
+        <option key={code} lang={languageTag(code)} value={code}>
+          {languageNames[code]}
+        </option>
+      ))}
+    </select>
+  )
+}
+
+export function GuestLanguages({ languages, children }: { languages: Lang[]; children: ReactNode }) {
+  const { lang, setLang } = useLang()
+  return (
+    <QuizLanguages.Provider value={languages}>
+      <LangContext.Provider value={{ lang: languages.includes(lang) ? lang : languages[0], setLang }}>
+        {children}
+      </LangContext.Provider>
+    </QuizLanguages.Provider>
+  )
 }

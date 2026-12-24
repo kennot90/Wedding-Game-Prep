@@ -13,7 +13,7 @@ import {
   type MapRoundDraft,
   type QuizProblem,
 } from './draft'
-import { BilingualField, FieldError, NumberField, TimeAndPoints, problemsByField } from './fields'
+import { TranslationFields, FieldError, NumberField, TimeAndPoints, problemsByField } from './fields'
 import { fmt, q } from './strings'
 
 const PIN_ZOOM = 14
@@ -78,7 +78,7 @@ export function MapRoundForm({ round, onChange, problems, token, disabled }: Pro
 
   return (
     <div className="qe-fields">
-      <BilingualField
+      <TranslationFields
         label={q.prompt}
         value={round.prompt}
         path="prompt"
@@ -121,7 +121,7 @@ export function MapRoundForm({ round, onChange, problems, token, disabled }: Pro
         <FieldError text={errors.get('answer')} />
       </fieldset>
 
-      <BilingualField
+      <TranslationFields
         label={q.answerLabel}
         value={round.answerLabel}
         path="answerLabel"

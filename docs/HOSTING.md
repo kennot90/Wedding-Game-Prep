@@ -10,6 +10,8 @@ For a wedding where guests use their own mobile data, run Wedding Prep on a serv
 
 ## For the couple and emcee
 
+Before sharing the QR code, [choose your quiz languages](../README.md#choose-your-languages) and save. Check the projector and join from a phone in each language you plan to offer.
+
 Ask your helper for the game website address and your private host password. The addresses below all use the same site. Replace `quiz.example.com` with the hostname your helper sends you.
 
 | Who needs it | Address                               | What to do                                                                                                                                          |

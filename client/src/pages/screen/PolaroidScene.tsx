@@ -1,3 +1,6 @@
+import { useQuizLanguages } from '../../lang'
+import { languageTag } from '../../../../shared/quiz'
+import { pick } from '../../../../shared/i18n'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { PAGE_MS, pagesOf, placements, windowAspect } from './polaroids'
 import type { LoadedAlbum } from './welcomeScenes'
@@ -20,6 +23,7 @@ export function Polaroids({
   mirror: boolean
   onBroken: (url: string) => void
 }) {
+  const [first, second] = useQuizLanguages()
   const { title, prints, perPage } = album
   const pages = useMemo(() => pagesOf(prints, perPage), [prints, perPage])
   const [at, setAt] = useState({ page: 0, leaving: false })
@@ -37,13 +41,13 @@ export function Polaroids({
     <>
       <header className="scr-polaroids__heading">
         <div className="scr-polaroids__title">
-          <span className="scr-polaroids__script" lang="en">
-            {title.en}
+          <span className="scr-polaroids__script" lang={languageTag(first)}>
+            {pick(first, title)}
           </span>
           {/* The same words twice (a name, an English-only title) read as a stutter, so show them once. */}
-          {title.zh !== title.en && (
-            <span className="scr-polaroids__brush" lang="zh-Hans">
-              {title.zh}
+          {pick(second, title) !== pick(first, title) && (
+            <span className="scr-polaroids__brush" lang={languageTag(second)}>
+              {pick(second, title)}
             </span>
           )}
         </div>

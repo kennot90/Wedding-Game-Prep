@@ -98,10 +98,10 @@ let plan = SeatingPlanSchema.parse({
     { id: 'stage', label: 'Stage', at: { x: 50, y: 10 } },
     { id: 'entrance', label: 'Entrance', at: { x: 50, y: 60 } },
   ],
-  guests: ['Alex Tan', 'Sam Lee', '林小雨', 'Jamie Lim', 'Taylor Wong', 'Jordan Chen'].map((name, i) => ({
+  guests: ['Alex Tan', 'Sam Lee', '林小雨', 'Jamie Lim', 'Taylor Wong', 'Jordan Chen', 'မေသက်'].map((name, i) => ({
     id: String(i + 1),
     name,
-    seat: i === 5 ? null : { tableId: i < 3 ? 'one' : 'two', number: (i % 3) + 1 },
+    seat: i === 5 ? null : { tableId: i < 3 ? 'one' : 'two', number: i === 6 ? 3 : (i % 3) + 1 },
   })),
 })
 let planVersion = 0

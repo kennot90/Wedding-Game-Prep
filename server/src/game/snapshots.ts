@@ -99,6 +99,7 @@ export function playerSnapshot(room: Room, player: Player, now: number): PlayerS
     }
   return {
     role: 'player',
+    languages: room.quiz.languages,
     serverNow: now,
     room: room.code,
     rounds: roundCounts(room),
@@ -185,6 +186,7 @@ export function screenSnapshot(room: Room, publicUrl: string, now: number): Scre
   }
   return {
     role: 'screen',
+    languages: room.quiz.languages,
     serverNow: now,
     room: room.code,
     joinUrl: `${publicUrl}/play?room=${room.code}`,

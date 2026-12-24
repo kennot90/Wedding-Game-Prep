@@ -1,5 +1,6 @@
+import { useQuizLanguages } from '../../lang'
 import { useEffect, useRef } from 'react'
-import { formatKm } from '../../../../shared/i18n'
+import { pick, formatKm } from '../../../../shared/i18n'
 import type { RevealPin, RoundCounts } from '../../../../shared/protocol'
 import type { ChoiceQuestion, MapQuestion } from '../../../../shared/quiz'
 import { showRevealMap } from '../../maps/revealMap'
@@ -21,6 +22,7 @@ interface MapRevealProps {
 }
 
 export function MapReveal({ index, rounds, question, pins }: MapRevealProps) {
+  const [first, second] = useQuizLanguages()
   const mapRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLElement>(null)
@@ -44,8 +46,8 @@ export function MapReveal({ index, rounds, question, pins }: MapRevealProps) {
       destroy = showRevealMap(el, {
         unit,
         answer: question.answer,
-        answerTitle: `${st('en', 'answer')} · ${st('zh', 'answer')}`,
-        answerLines: [question.answerLabel.en, question.answerLabel.zh],
+        answerTitle: `${st(first, 'answer')} · ${st(second, 'answer')}`,
+        answerLines: [pick(first, question.answerLabel), pick(second, question.answerLabel)],
         pins: ranked.map((p) => ({ guess: p.guess, rank: topRank(p.playerId) })),
         close: closeUpPoints(top, question.answer, top.length),
         // The winners stay in view even if one sits further out than the outlier cut.
@@ -63,7 +65,7 @@ export function MapReveal({ index, rounds, question, pins }: MapRevealProps) {
       destroy?.()
     }
     // One map per round. A snapshot for the same round carries the same pins.
-  }, [question.id])
+  }, [question.id, first, second])
 
   return (
     <div className="scr-reveal-map">

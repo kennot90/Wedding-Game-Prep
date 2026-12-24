@@ -142,7 +142,7 @@ describe('event file', () => {
       venue: { en: 'The Pavilion', zh: '凉亭' },
     })
     expect(event).toEqual({
-      title: { en: 'Wedding celebration', zh: '婚礼庆典' },
+      title: { en: 'Wedding celebration', zh: '婚礼庆典', es: 'Celebración de la boda', my: 'မင်္ဂလာဧည့်ခံပွဲ' },
       names: { en: 'Alex & Sam', zh: 'Alex & Sam' },
       date: { en: '12 June 2027', zh: '12 June 2027' },
       venue: { en: 'The Pavilion', zh: '凉亭' },

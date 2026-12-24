@@ -64,7 +64,7 @@ function loadGoogleMaps(apiKey: string, lang: Lang, onRefused: () => void): Prom
   return loading
 }
 
-const googleLanguage = (lang: Lang) => (lang === 'zh' ? 'zh-CN' : 'en')
+const googleLanguage = (lang: Lang) => (lang === 'zh' ? 'zh-CN' : lang)
 
 function toLatLng(p: google.maps.LatLng | google.maps.LatLngLiteral | google.maps.LatLngAltitudeLiteral): LatLng {
   return p instanceof google.maps.LatLng ? normalizeLatLng(p.lat(), p.lng()) : normalizeLatLng(p.lat, p.lng)

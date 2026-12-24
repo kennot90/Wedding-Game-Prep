@@ -1,6 +1,6 @@
 import type { Lang } from '../../../../shared/quiz'
 
-// The big screen always shows both languages, so every string is rendered in en and zh together.
+// The projector shows the first two languages saved in the quiz.
 
 const en = {
   title: 'Wedding Quiz',
@@ -94,14 +94,107 @@ const zh: Record<ScreenKey, string> = {
   welcome: '欢迎',
 }
 
-const strings: Record<Lang, Record<ScreenKey, string>> = { en, zh }
+const my: Record<ScreenKey, string> = {
+  title: 'မင်္ဂလာပွဲ ဉာဏ်စမ်း',
+  scanToJoin: 'QR ကုဒ်ကို ဖတ်ပါ',
+  orVisit: 'သို့မဟုတ် သွားရန်',
+  roomCode: 'အခန်း',
+  guestsJoined: 'ဦး ဝင်ပြီးပါပြီ',
+  waitingForGuests: 'ဧည့်သည်များကို စောင့်နေသည်',
+  howTo1: 'ဖုန်းကင်မရာဖြင့် QR ကုဒ်ကို ဖတ်ပါ',
+  howTo2: 'နာမည်ရိုက်ပြီး ပထမမေးခွန်းကို စောင့်ပါ',
+  howTo3: 'မြန်မြန်ဖြေပါ။ မြေပုံမှာ အနီးအနားကို ထောက်ရင် ရပါတယ်။',
+  round: 'မေးခွန်း {n} / {total}',
+  practiceRound: 'လေ့ကျင့်ရန် {n} / {total} · အမှတ်မတွက်ပါ',
+  answered: 'ဦး ဖြေပြီးပါပြီ',
+  paused: 'ခေတ္တရပ်ထားသည်',
+  pausedHint: 'ဂိမ်းကို မကြာမီ ပြန်စပါမည်',
+  dropPin: 'ဖုန်းမြေပုံပေါ်မှာ နေရာထောက်ပါ',
+  points: '{points} မှတ်',
+  soundHint: 'အသံဖွင့်ရန် တစ်နေရာရာကို နှိပ်ပါ',
+  answer: 'အဖြေမှန်',
+  closest: 'ဒီမေးခွန်းရဲ့ ထိပ်ဆုံး ၃ ဦး',
+  pins: 'အမှတ်အသား {n} ခု',
+  onePin: 'အမှတ်အသား ၁ ခု',
+  noPins: 'အမှတ်အသား မရှိသေးပါ',
+  leaderboard: 'အမှတ်စာရင်း',
+  afterRound: 'မေးခွန်း {n} / {total} အပြီး',
+  noScores: 'အမှတ် မရှိသေးပါ',
+  photoBreak: 'ဓာတ်ပုံများ',
+  pts: 'မှတ်',
+  podium: 'ဆုရသူများ',
+  place1: 'ပထမဆု',
+  place2: 'ဒုတိယဆု',
+  place3: 'တတိယဆု',
+  place4: 'စတုတ္ထဆု',
+  place5: 'ပဉ္စမဆု',
+  drumroll: 'ထိပ်ဆုံး ငါးဦးကတော့…',
+  thankYou: 'ပါဝင်ကစားပေးလို့ ကျေးဇူးတင်ပါတယ်။',
+  connecting: 'ချိတ်ဆက်နေသည်',
+  reconnecting: 'ပြန်ချိတ်နေသည်',
+  noRoom: 'ဂိမ်းအခန်း မတွေ့ပါ',
+  noRoomHint: 'ဆာဗာကို စစ်ပြီး စာမျက်နှာကို ပြန်ဖွင့်ပါ',
+  joinAt: 'ဝင်ရန်',
+  nextIn: 'နောက်တစ်ခု',
+  welcome: 'ကြိုဆိုပါတယ်',
+}
+
+const es: Record<ScreenKey, string> = {
+  title: 'El juego de la boda',
+  scanToJoin: 'Escanea para jugar',
+  orVisit: 'o visita',
+  roomCode: 'Sala',
+  guestsJoined: 'participantes',
+  waitingForGuests: 'Esperando a los invitados',
+  howTo1: 'Escanea el código con la cámara del móvil',
+  howTo2: 'Escribe tu nombre y espera la primera pregunta',
+  howTo3: '¡Date prisa! En el mapa basta con acertar la zona',
+  round: 'Ronda {n} de {total}',
+  practiceRound: 'Práctica {n} de {total} · sin puntos',
+  answered: 'respuestas',
+  paused: 'En pausa',
+  pausedHint: 'La partida continuará en breve',
+  dropPin: 'Coloca el marcador en tu móvil',
+  points: 'Vale {points} puntos',
+  soundHint: 'Haz clic para activar el sonido',
+  answer: 'Respuesta',
+  closest: 'Los 3 mejores de la ronda',
+  pins: '{n} marcadores',
+  onePin: '1 marcador',
+  noPins: 'Sin marcadores',
+  leaderboard: 'Clasificación',
+  afterRound: 'Tras la ronda {n} de {total}',
+  noScores: 'Todavía no hay puntos',
+  photoBreak: 'Pausa para fotos',
+  pts: 'pts',
+  podium: 'Ganadores',
+  place1: 'Primer puesto',
+  place2: 'Segundo puesto',
+  place3: 'Tercer puesto',
+  place4: 'Cuarto puesto',
+  place5: 'Quinto puesto',
+  drumroll: 'Y los cinco primeros son…',
+  thankYou: '¡Gracias por jugar!',
+  connecting: 'Conectando',
+  reconnecting: 'Reconectando',
+  noRoom: 'No encontramos la sala',
+  noRoomHint: 'Revisa el servidor y recarga la página',
+  joinAt: 'Entra en',
+  nextIn: 'Siguiente en',
+  welcome: 'Bienvenidos',
+}
+
+const strings: Record<Lang, Record<ScreenKey, string>> = { en, zh, es, my }
+
+const demo: Record<Lang, Record<'scanToJoin' | 'howTo1' | 'joinAt', string>> = {
+  en: { scanToJoin: 'Try a separate demo', howTo1: 'Choose Guest above to play in this tab', joinAt: 'Demo' },
+  zh: { scanToJoin: '体验独立演示', howTo1: '点击上方 Guest 在此页面体验', joinAt: '演示' },
+  es: { scanToJoin: 'Probar otra demo', howTo1: 'Elige Guest arriba para jugar en esta pestaña', joinAt: 'Demo' },
+  my: { scanToJoin: 'သီးခြား စမ်းကစားရန်', howTo1: 'ဒီမှာ ကစားရန် အပေါ်က Guest ကို နှိပ်ပါ', joinAt: 'အစမ်း' },
+}
 
 export function st(lang: Lang, key: ScreenKey, vars: Record<string, string | number> = {}): string {
-  if (import.meta.env.MODE === 'pages') {
-    if (key === 'scanToJoin') return lang === 'en' ? 'Try a separate demo' : '体验独立演示'
-    if (key === 'howTo1')
-      return lang === 'en' ? 'Choose Guest above to play in this tab' : '点击上方 Guest 在此页面体验'
-    if (key === 'joinAt') return lang === 'en' ? 'Demo' : '演示'
-  }
+  if (import.meta.env.MODE === 'pages' && (key === 'scanToJoin' || key === 'howTo1' || key === 'joinAt'))
+    return demo[lang][key]
   return strings[lang][key].replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`))
 }

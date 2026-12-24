@@ -164,8 +164,6 @@ export const s = {
       ? 'Try a round on your own. Switch between Guest, Host and Big screen to follow the same game.'
       : 'No players yet. Share the join link or show the big screen QR code.',
   noMatches: 'No player matches “{q}”.',
-  langEn: 'EN',
-  langZh: '中文',
   isOnline: 'online',
   isOffline: 'offline',
   hasAnswered: 'answered',
