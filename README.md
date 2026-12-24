@@ -179,11 +179,13 @@ An accurate pin earns more points. Faster answers earn more points at the same a
 1. Choose **Start with my photos → Start fresh** to replace the sample albums. Enter an album name, such as “Our first trip”.
 2. Choose **Add photos** or drop several files into the box. Use JPEG, PNG or WebP, up to 30 MB each. Export iPhone HEIC photos as JPEG first.
 3. Drag photos and albums into order or use the arrows. The first photo in the first nonempty album becomes the welcome background. Choose **Replace** to swap a picture or **×** to remove it.
-4. Enter your names, date and venue. Choose one to three photos per slide and set the timing for the welcome card and photo slides.
-5. Choose **Preview**. Use the menu at the top to jump straight to an album. Close the preview and choose **Save slideshow**.
-6. In **Host controls**, choose **Welcome** and open the big screen. An open projector picks up saved changes automatically. Switch to **Game lobby** when you’re ready to play.
+4. Check the photos under **Slide 1**, **Slide 2** and so on. New albums group up to three photos per slide. Five photos start as three on the first slide and two on the second.
+5. Choose **1**, **2** or **3** beside a slide to change its count. The photos stay in order. For a solo portrait, a group of three and a final portrait, choose **1** on slide 1 and **3** on slide 2. Use **Preview** beside a slide to hold it on screen. **Reset to auto** groups the album again.
+6. Enter your names, date and venue. Set the timing for the welcome card and photo slides.
+7. Choose **Preview** at the top to watch the loop. Use the menu to jump to an album or a single slide. Close the preview and choose **Save slideshow**.
+8. In **Host controls**, choose **Welcome** and open the big screen. An open projector picks up saved changes automatically. Switch to **Game lobby** when you’re ready to play.
 
-[![The slideshow editor with photo thumbnails, album controls and welcome screen details](docs/slideshow.png)](https://kennot90.github.io/Wedding-Game-Prep/#slideshow)
+[![The slideshow editor with three photos on slide 1 and two on slide 2](docs/slideshow.png)](https://kennot90.github.io/Wedding-Game-Prep/#slideshow)
 
 **Who can see the photos?** Anyone who can open your live projector link can view the saved slideshow. Photo breaks show the same photos full screen on the game timer. Keep your original files. The server saves resized copies without location metadata.
 

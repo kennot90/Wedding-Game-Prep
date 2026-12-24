@@ -50,6 +50,11 @@ describe('welcome loop', () => {
     expect(sceneSequence([])).toEqual([{ kind: 'welcome', backdrop: null }])
   })
 
+  it('times the loop from the actual number of custom slides', () => {
+    const [, scene] = sceneSequence([{ ...places, slideSizes: [1, 2], pageMs: 5000 }])
+    expect(sceneMs(scene)).toBe(10000)
+  })
+
   it('keeps an album up for every page of its prints', () => {
     const [welcome, placesScene, cityScene] = sceneSequence([places, city])
     expect(sceneMs(welcome)).toBe(WELCOME_MS)

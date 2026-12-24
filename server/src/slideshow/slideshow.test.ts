@@ -204,10 +204,14 @@ describe('host slideshow editor', () => {
     const draft = {
       ...initial,
       seconds: 5,
-      albums: [{ id: 'trip', title: { en: 'Trip' }, perPage: 1, photos: [photo] }],
+      albums: [{ id: 'trip', title: { en: 'Trip' }, perPage: 1, photos: [photo], slideSizes: [1] }],
     }
     expect((await put({ ...draft, seconds: 0 })).status).toBe(400)
+    for (const slideSizes of [[0], [4], [], [1, 1]]) {
+      expect((await put({ ...draft, albums: [{ ...draft.albums[0], slideSizes }] })).status).toBe(400)
+    }
     const saved = PresentationSchema.parse(await (await put(draft)).json())
+    expect(saved.albums[0].slideSizes).toEqual([1])
     expect(saved.version).not.toBe(initial.version)
     expect((await put(initial)).status).toBe(409)
     expect((await fetch(base + '/api/slideshow?since=' + saved.version)).status).toBe(204)

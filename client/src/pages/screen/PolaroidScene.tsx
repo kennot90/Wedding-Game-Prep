@@ -24,8 +24,8 @@ export function Polaroids({
   onBroken: (url: string) => void
 }) {
   const [first, second] = useQuizLanguages()
-  const { title, prints, perPage } = album
-  const pages = useMemo(() => pagesOf(prints, perPage), [prints, perPage])
+  const { title, prints, perPage, slideSizes } = album
+  const pages = useMemo(() => pagesOf(prints, perPage, slideSizes), [prints, perPage, slideSizes])
   const [at, setAt] = useState({ page: 0, leaving: false })
   useEffect(() => {
     if (at.page >= pages.length - 1) return

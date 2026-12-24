@@ -32,7 +32,7 @@ after changing it.
 Each folder in `content/slideshow/` is an album, shown in folder-name order, with its photos in file-name order
 (`IMG_2` before `IMG_10`). Number the folders to set the order: `01-trips`, `02-family`. An album's title comes from
 `albums` in `event.json`, or else from its folder name without the number (`02-city-lights` becomes "City lights").
-`perPage` (1 to 3, default 3) sets how many polaroids lie on screen at once: fewer means larger.
+`perPage` (1 to 3, default 3) sets the automatic maximum. The editor can override it with `slideSizes` in a saved album. For example, `[1, 3, 1]` groups five photos into three slides. Every count must be 1 to 3, and the total must equal the album’s photo count.
 
 Photos can be JPEG, PNG or WebP. HEIC (the iPhone default) is not supported, so export those as JPEG first. The
 server turns each photo upright, shrinks it to at most 1920 px, saves it as WebP without any metadata in

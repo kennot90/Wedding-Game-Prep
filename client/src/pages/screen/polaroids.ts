@@ -12,21 +12,46 @@ export interface Print {
 /** How long each page of prints lies on screen before the cards flip over to the next page. */
 export const PAGE_MS = 7000
 
-/**
- * An album's prints in pages of at most `per`, each photo exactly once, so nothing repeats and every photo shows on
- * every pass of the loop. The pages are as even as they can be, fuller ones first: 16 photos in threes are
- * 3 + 3 + 3 + 3 + 2 + 2, never a page with a single print.
- */
-export function pagesOf<T>(prints: readonly T[], per: number = PER_PAGE_MAX): T[][] {
-  const count = Math.ceil(prints.length / per)
-  const pages: T[][] = []
+/** Balance automatic slides, fuller ones first. Four photos at a limit of three become two pairs. */
+export function automaticSizes(total: number, per: number = PER_PAGE_MAX): number[] {
+  const count = Math.ceil(total / per)
+  return Array.from({ length: count }, (_, i) => Math.floor(total / count) + (i < total % count ? 1 : 0))
+}
+
+export function pagesOf<T>(
+  prints: readonly T[],
+  per: number = PER_PAGE_MAX,
+  sizes = automaticSizes(prints.length, per),
+): T[][] {
   let from = 0
-  for (let page = 0; page < count; page++) {
-    const size = Math.ceil((prints.length - from) / (count - page))
-    pages.push(prints.slice(from, from + size))
+  return sizes.map((size) => {
+    const page = prints.slice(from, from + size)
     from += size
+    return page
+  })
+}
+
+/** Keep photo order. Spill into the next slide or split off a new one. Grow from the next
+ * slides first, borrowing from the left only when the end of the album is reached. */
+export function resizeSlide(sizes: readonly number[], index: number, size: number): number[] {
+  const next = [...sizes]
+  const extra = next[index] - size
+  next[index] = size
+  if (extra > 0) {
+    if (next[index + 1] + extra <= PER_PAGE_MAX) next[index + 1] += extra
+    else next.splice(index + 1, 0, extra)
+  } else {
+    let need = -extra
+    for (const step of [1, -1]) {
+      for (let i = index + step; need > 0 && i >= 0 && i < next.length; i += step) {
+        const take = Math.min(next[i], need)
+        next[i] -= take
+        need -= take
+      }
+    }
+    if (need) return [...sizes]
   }
-  return pages
+  return next.filter(Boolean)
 }
 
 /**

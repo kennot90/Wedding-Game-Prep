@@ -68,13 +68,20 @@ export const SlideshowPhotoSchema = z.object({
 })
 export type SlideshowPhoto = z.infer<typeof SlideshowPhotoSchema>
 
-export const AlbumSchema = z.object({
-  /** The folder name: unique, and stable while the photos change. */
-  id: z.string().min(1),
-  title: BothSchema,
-  perPage: z.number().int().min(1).max(PER_PAGE_MAX),
-  photos: z.array(SlideshowPhotoSchema),
-})
+export const AlbumSchema = z
+  .object({
+    /** The folder name: unique, and stable while the photos change. */
+    id: z.string().min(1),
+    title: BothSchema,
+    perPage: z.number().int().min(1).max(PER_PAGE_MAX),
+    photos: z.array(SlideshowPhotoSchema),
+    /** Explicit slide boundaries. Without these, balance the photos automatically. */
+    slideSizes: z.array(z.number().int().min(1).max(PER_PAGE_MAX)).optional(),
+  })
+  .refine((a) => !a.slideSizes || a.slideSizes.reduce((sum, n) => sum + n, 0) === a.photos.length, {
+    path: ['slideSizes'],
+    message: 'Every photo must appear on exactly one slide',
+  })
 export type Album = z.infer<typeof AlbumSchema>
 
 /** Albums in folder-name order, each with its photos in file-name order. */

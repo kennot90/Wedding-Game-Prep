@@ -27,6 +27,7 @@ export interface LoadedAlbum {
   id: string
   title: I18nText
   perPage: number
+  slideSizes?: number[]
   prints: Print[]
   pageMs?: number
 }
@@ -44,7 +45,10 @@ export function sceneMs(scene: Scene, welcomeMs = WELCOME_MS): number {
     case 'welcome':
       return welcomeMs
     case 'album':
-      return pagesOf(scene.album.prints, scene.album.perPage).length * (scene.album.pageMs ?? PAGE_MS)
+      return (
+        pagesOf(scene.album.prints, scene.album.perPage, scene.album.slideSizes).length *
+        (scene.album.pageMs ?? PAGE_MS)
+      )
     default: {
       const _exhaustive: never = scene
       return _exhaustive

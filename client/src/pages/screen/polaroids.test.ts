@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PER_PAGE_MAX } from '../../../../shared/event'
-import { pagesOf, placements, windowAspect, type Print } from './polaroids'
+import { automaticSizes, resizeSlide, pagesOf, placements, windowAspect, type Print } from './polaroids'
 
 describe('pagesOf', () => {
   const letters = (n: number) => 'abcdefghijklmnopqrstuvwxyz'.slice(0, n).split('')
@@ -21,6 +21,30 @@ describe('pagesOf', () => {
   it('shows every photo exactly once per pass, in order: nothing repeats', () => {
     for (let n = 1; n <= 20; n++)
       for (const per of [1, 2, 3]) expect(pagesOf(letters(n), per).flat()).toEqual(letters(n))
+  })
+})
+
+describe('custom slide counts', () => {
+  it('splits a slide and moves boundaries without reordering photos', () => {
+    const split = resizeSlide([3, 2], 0, 1)
+    expect(split).toEqual([1, 2, 2])
+    const sizes = resizeSlide(split, 1, 3)
+    expect(pagesOf(['A', 'B', 'C', 'D', 'E'], 3, sizes)).toEqual([['A'], ['B', 'C', 'D'], ['E']])
+    expect(resizeSlide([3, 2], 1, 3)).toEqual([2, 3])
+    expect(resizeSlide([3, 2], 0, 2)).toEqual([2, 3])
+  })
+  it('accounts for every photo when resizing any slide', () => {
+    for (let n = 1; n <= 15; n++)
+      for (const per of [1, 2, 3]) {
+        const sizes = automaticSizes(n, per)
+        for (const i of sizes.keys())
+          for (const wanted of [1, 2, 3]) {
+            const resized = resizeSlide(sizes, i, wanted)
+            expect(resized.reduce((a, b) => a + b, 0)).toBe(n)
+            expect(resized.every((size) => size >= 1 && size <= 3)).toBe(true)
+            if (n >= wanted) expect(resized).toContain(wanted)
+          }
+      }
   })
 })
 

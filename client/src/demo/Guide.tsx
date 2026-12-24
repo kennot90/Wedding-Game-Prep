@@ -101,6 +101,11 @@ function PlayGuide() {
           <b>Add photos</b>. Drag a photo or tap the arrows to change its position.
         </p>
         <p>
+          Albums start with up to three photos per slide. Choose <b>1</b>, <b>2</b> or <b>3</b> beside a slide to
+          regroup the photos. Choose <b>Preview</b> beside it to check that slide or <b>Reset to auto</b> to regroup the
+          album.
+        </p>
+        <p>
           Enter your names, date and venue. Select <b>Preview</b> to watch the welcome loop or jump to an album. Choose{' '}
           <b>Save slideshow</b> and open <b>Big screen</b> while the host is in <b>Welcome</b> mode.
         </p>

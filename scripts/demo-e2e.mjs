@@ -43,6 +43,27 @@ try {
   await expectView('seating', 'Tables')
   await click('Slideshow')
   await expectView('slideshow', 'Slideshow')
+  const counts = () =>
+    page
+      .locator('.show-slide')
+      .evaluateAll((slides) => slides.map((slide) => slide.querySelectorAll('.show-photo').length))
+  const changeCount = (slide, n) =>
+    page
+      .getByRole('group', { name: 'Photos on slide ' + slide })
+      .getByRole('button', { name: n + (n === 1 ? ' photo' : ' photos') })
+      .click()
+  await page.locator('.show-slide').first().waitFor()
+  assert.deepEqual(await counts(), [3, 2])
+  await changeCount(1, 1)
+  await changeCount(2, 3)
+  assert.deepEqual(await counts(), [1, 3, 1])
+  await click('Preview slide 2')
+  await page.locator('.scr-print').first().waitFor()
+  const sources = (selector) => page.locator(selector).evaluateAll((images) => images.map((img) => img.src))
+  assert.deepEqual(await sources('.scr-print img'), (await sources('.show-photo img')).slice(1, 4))
+  await click('Close preview')
+  await click('Reset to auto')
+  assert.deepEqual(await counts(), [3, 2])
   await click('Start with my photos')
   await click('Start fresh')
   const photos = page.locator('.show-photo')

@@ -4,7 +4,8 @@ import type { AdminSnapshot, AdminToken } from '../../../../../shared/protocol'
 import { defaultLanguages, type I18nText } from '../../../../../shared/quiz'
 import { pick } from '../../../../../shared/i18n'
 import { QuizLanguages } from '../../../lang'
-import { Welcome } from '../../screen/Welcome'
+import { automaticSizes, pagesOf, resizeSlide } from '../../screen/polaroids'
+import { Welcome, SlidePreview } from '../../screen/Welcome'
 import { DISPLAY_FONTS } from '../../screen/ScreenPage'
 import { loadPresentation, screenContent } from '../../screen/useScreenContent'
 import { ConfirmDialog } from '../ConfirmDialog'
@@ -35,7 +36,7 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
   const [busy, setBusy] = useState('')
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
-  const [preview, setPreview] = useState(false)
+  const [preview, setPreview] = useState<string | null>(null)
   const [over, setOver] = useState<number | null>(null)
   const [confirm, setConfirm] = useState<{ title: string; body: string; ok: string; run: () => void } | null>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -45,7 +46,7 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
   const dirty = draft !== saved
   useEffect(() => {
     if (!active) {
-      setPreview(false)
+      setPreview(null)
       setConfirm(null)
     }
   }, [active])
@@ -105,6 +106,14 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
   const languages = snapshot.languages ?? defaultLanguages
   const text = (value: I18nText | null) => (value ? pick(languages[0], value) : '')
   const album = draft.albums[index]
+  const slides = album
+    ? pagesOf(
+        album.photos.map((photo, i) => ({ photo, i })),
+        album.perPage,
+        album.slideSizes,
+      )
+    : []
+  const sizes = slides.map((slide) => slide.length)
   const update = (patch: Partial<Presentation>) => {
     setDraft({ ...draft, ...patch })
     setNotice('')
@@ -141,7 +150,11 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
         const next = [...album.photos]
         if (at === null) next.push(...photos)
         else next.splice(at, 1, photos[0])
-        edit({ photos: next })
+        const slideSizes =
+          album.slideSizes && at === null
+            ? [...album.slideSizes, ...automaticSizes(photos.length, album.perPage)]
+            : album.slideSizes
+        edit({ photos: next, slideSizes })
       }
     }
     setBusy('')
@@ -218,7 +231,7 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
           </p>
         </div>
         <div className="show-row">
-          <button className="admin-btn admin-btn--outline" disabled={!!busy} onClick={() => setPreview(true)}>
+          <button className="admin-btn admin-btn--outline" disabled={!!busy} onClick={() => setPreview('welcome')}>
             Preview
           </button>
           <button
@@ -318,11 +331,18 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
                 Photos per slide
                 <select
                   className="admin-input"
-                  value={album.perPage}
-                  onChange={(e) => edit({ perPage: Number(e.target.value) })}
+                  value={album.slideSizes ? 'custom' : album.perPage}
+                  onChange={(e) => edit({ perPage: Number(e.target.value), slideSizes: undefined })}
                 >
+                  {album.slideSizes && (
+                    <option value="custom" disabled>
+                      Custom
+                    </option>
+                  )}
                   {[1, 2, 3].map((n) => (
-                    <option key={n}>{n}</option>
+                    <option key={n} value={n}>
+                      {n === 1 ? '1 per slide' : 'Up to ' + n}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -380,69 +400,127 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
           )}
           {album && (
             <>
-              {album.photos.length > 0 && (
-                <p className="admin-small admin-muted">
-                  Drag photos to reorder them or use the arrows. The first photo of the first album is your welcome
-                  background.
-                </p>
+              {slides.length > 0 && (
+                <div className="show-plan">
+                  <div className="show-between">
+                    <strong aria-live="polite">
+                      {slides.length} {slides.length === 1 ? 'slide' : 'slides'} · {album.photos.length}{' '}
+                      {album.photos.length === 1 ? 'photo' : 'photos'}
+                    </strong>
+                    {album.slideSizes ? (
+                      <button className={small} onClick={() => edit({ slideSizes: undefined })}>
+                        Reset to auto
+                      </button>
+                    ) : (
+                      <span>Auto · up to {album.perPage} per slide</span>
+                    )}
+                  </div>
+                  <p className="admin-small admin-muted">
+                    Choose how many photos go on each slide. Drag photos between slides or use the arrows. The first
+                    photo in the first album is your welcome background.
+                  </p>
+                </div>
               )}
-              <div className="show-grid">
-                {album.photos.map((photo, i) => {
-                  const shift = (from: number, to: number) => edit({ photos: move(album.photos, from, to) })
-                  return (
-                    <div
-                      className={'show-photo' + (over === i ? ' is-over' : '')}
-                      key={photo.url}
-                      draggable={!busy}
-                      onDragStart={(e) => {
-                        e.dataTransfer.effectAllowed = 'move'
-                        e.dataTransfer.setData('application/x-wedding-photo', String(i))
-                      }}
-                      onDragEnd={() => setOver(null)}
-                      onDragOver={(e) => {
-                        e.preventDefault()
-                        if (e.dataTransfer.types.includes('application/x-wedding-photo')) setOver(i)
-                      }}
-                      onDragLeave={() => setOver(null)}
-                      onDrop={(e) => {
-                        e.preventDefault()
-                        setOver(null)
-                        const from = e.dataTransfer.getData('application/x-wedding-photo')
-                        if (from && !busy) shift(Number(from), i)
-                        else void add(Array.from(e.dataTransfer.files), null)
-                      }}
-                    >
-                      <img src={photo.url} draggable={false} alt={'Photo ' + (i + 1)} />
-                      <span className="show-number">{i + 1}</span>
-                      <div className="show-photo-buttons">
-                        <button
-                          aria-label={'Move photo ' + (i + 1) + ' earlier'}
-                          disabled={!i}
-                          onClick={() => shift(i, i - 1)}
-                        >
-                          ←
-                        </button>
-                        <button
-                          aria-label={'Move photo ' + (i + 1) + ' later'}
-                          disabled={i === album.photos.length - 1}
-                          onClick={() => shift(i, i + 1)}
-                        >
-                          →
-                        </button>
-                        <button aria-label={'Replace photo ' + (i + 1)} onClick={() => choose(i)}>
-                          Replace
-                        </button>
-                        <button
-                          aria-label={'Remove photo ' + (i + 1)}
-                          onClick={() => edit({ photos: album.photos.filter((_, j) => i !== j) })}
-                        >
-                          ×
-                        </button>
+              {slides.map((slide, page) => {
+                return (
+                  <section className="show-slide" key={page} aria-label={'Slide ' + (page + 1)}>
+                    <header className="show-slide-head">
+                      <h4>
+                        Slide {page + 1}{' '}
+                        <span>
+                          · {slide.length} {slide.length === 1 ? 'photo' : 'photos'}
+                        </span>
+                      </h4>
+                      <div role="group" aria-label={'Photos on slide ' + (page + 1)} className="show-count">
+                        {[1, 2, 3].map((n) => (
+                          <button
+                            key={n}
+                            aria-label={n + (n === 1 ? ' photo' : ' photos')}
+                            disabled={n > album.photos.length}
+                            aria-pressed={slide.length === n}
+                            onClick={() => {
+                              if (n !== slide.length) edit({ slideSizes: resizeSlide(sizes, page, n) })
+                            }}
+                          >
+                            {n}
+                          </button>
+                        ))}
                       </div>
+                      <button
+                        className="show-look"
+                        aria-label={'Preview slide ' + (page + 1)}
+                        onClick={() => setPreview('slide:' + index + ':' + page)}
+                      >
+                        Preview
+                      </button>
+                    </header>
+                    <div className="show-grid">
+                      {slide.map(({ photo, i }) => {
+                        const shift = (from: number, to: number) => edit({ photos: move(album.photos, from, to) })
+                        return (
+                          <div
+                            className={'show-photo' + (over === i ? ' is-over' : '')}
+                            key={photo.url}
+                            draggable={!busy}
+                            onDragStart={(e) => {
+                              e.dataTransfer.effectAllowed = 'move'
+                              e.dataTransfer.setData('application/x-wedding-photo', String(i))
+                            }}
+                            onDragEnd={() => setOver(null)}
+                            onDragOver={(e) => {
+                              e.preventDefault()
+                              if (e.dataTransfer.types.includes('application/x-wedding-photo')) setOver(i)
+                            }}
+                            onDragLeave={() => setOver(null)}
+                            onDrop={(e) => {
+                              e.preventDefault()
+                              setOver(null)
+                              const from = e.dataTransfer.getData('application/x-wedding-photo')
+                              if (from && !busy) shift(Number(from), i)
+                              else void add(Array.from(e.dataTransfer.files), null)
+                            }}
+                          >
+                            <img src={photo.url} draggable={false} alt={'Photo ' + (i + 1)} />
+                            <span className="show-number">{i + 1}</span>
+                            <div className="show-photo-buttons">
+                              <button
+                                aria-label={'Move photo ' + (i + 1) + ' earlier'}
+                                disabled={!i}
+                                onClick={() => shift(i, i - 1)}
+                              >
+                                ←
+                              </button>
+                              <button
+                                aria-label={'Move photo ' + (i + 1) + ' later'}
+                                disabled={i === album.photos.length - 1}
+                                onClick={() => shift(i, i + 1)}
+                              >
+                                →
+                              </button>
+                              <button aria-label={'Replace photo ' + (i + 1)} onClick={() => choose(i)}>
+                                Replace
+                              </button>
+                              <button
+                                aria-label={'Remove photo ' + (i + 1)}
+                                onClick={() =>
+                                  edit({
+                                    photos: album.photos.filter((_, j) => i !== j),
+                                    slideSizes: album.slideSizes
+                                      ?.map((n, j) => (j === page ? n - 1 : n))
+                                      .filter(Boolean),
+                                  })
+                                }
+                              >
+                                ×
+                              </button>
+                            </div>
+                          </div>
+                        )
+                      })}
                     </div>
-                  )
-                })}
-              </div>
+                  </section>
+                )
+              })}
               <div className="show-row">
                 <button className={small} disabled={index === 0} onClick={() => reorder(index - 1)}>
                   ← Earlier album
@@ -547,10 +625,11 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
       )}
       {preview && active && (
         <Preview
+          initial={preview}
           draft={draft}
           snapshot={snapshot}
           joinUrl={demo?.joinUrl ?? snapshot.joinUrl}
-          close={() => setPreview(false)}
+          close={() => setPreview(null)}
         />
       )}
     </main>
@@ -558,18 +637,21 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
 }
 
 function Preview({
+  initial,
   draft,
   snapshot,
   joinUrl,
   close,
 }: {
+  initial: string
   draft: Presentation
   snapshot: AdminSnapshot
   joinUrl: string
   close: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [start, setStart] = useState('welcome')
+  const [start, setStart] = useState(initial)
+  const [, albumIndex, page] = start.split(':')
   const content = useMemo(() => screenContent(draft), [draft])
   useEffect(() => {
     const el = dialog.current
@@ -590,13 +672,21 @@ function Preview({
           Preview{' '}
           <select aria-label="Preview from" value={start} onChange={(e) => setStart(e.currentTarget.value)}>
             <option value="welcome">Welcome card</option>
-            {draft.albums
-              .filter((a) => a.photos.length)
-              .map((a) => (
-                <option key={a.id} value={'album:' + a.id}>
-                  {pick(snapshot.languages?.[0] ?? 'en', a.title)}
-                </option>
-              ))}
+            {draft.albums.map((a, i) => {
+              const title = pick(snapshot.languages?.[0] ?? 'en', a.title)
+              return (
+                a.photos.length > 0 && (
+                  <optgroup key={a.id} label={title}>
+                    <option value={'album:' + a.id}>{title}</option>
+                    {pagesOf(a.photos, a.perPage, a.slideSizes).map((group, j) => (
+                      <option key={j} value={'slide:' + i + ':' + j}>
+                        {title} · Slide {j + 1} ({group.length})
+                      </option>
+                    ))}
+                  </optgroup>
+                )
+              )
+            })}
           </select>
         </label>
         <button className={small} autoFocus onClick={close}>
@@ -607,7 +697,16 @@ function Preview({
         <div className="scr scr--welcome">
           <div className="scr__stage">
             <QuizLanguages.Provider value={snapshot.languages ?? defaultLanguages}>
-              <Welcome key={start} start={start} content={content} joinUrl={joinUrl} room={snapshot.room} />
+              {start.startsWith('slide:') ? (
+                <SlidePreview
+                  key={start}
+                  content={content}
+                  albumId={draft.albums[Number(albumIndex)].id}
+                  page={Number(page)}
+                />
+              ) : (
+                <Welcome key={start} start={start} content={content} joinUrl={joinUrl} room={snapshot.room} />
+              )}
             </QuizLanguages.Provider>
           </div>
         </div>

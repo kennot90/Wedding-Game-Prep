@@ -9,6 +9,7 @@ import { Bi } from './Bi'
 import { useQrCode } from './Lobby'
 import { displayUrl } from './logic'
 import { Backdrop } from './PhotoSlide'
+import { pagesOf } from './polaroids'
 import { Polaroids } from './PolaroidScene'
 import { st } from './strings'
 import type { ScreenContent } from './useScreenContent'
@@ -81,6 +82,24 @@ export function Welcome({
   )
 }
 
+/** Hold one slide for inspection, using the album's real backdrop and frame positions. */
+export function SlidePreview({ content, albumId, page }: { content: ScreenContent; albumId: string; page: number }) {
+  const scene = sceneSequence(content.albums ?? []).find((s) => s.kind === 'album' && s.album.id === albumId)
+  if (scene?.kind !== 'album') return null
+  const album = scene.album
+  const prints = pagesOf(album.prints, album.perPage, album.slideSizes)[page]
+  if (!prints) return null
+  return (
+    <div className="scr-welcome">
+      <AlbumScene
+        scene={{ ...scene, album: { ...album, prints, perPage: prints.length, slideSizes: undefined } }}
+        state="is-active"
+        onBroken={content.drop}
+      />
+    </div>
+  )
+}
+
 function SceneView({
   scene,
   state,
@@ -107,17 +126,29 @@ function SceneView({
         </div>
       )
     case 'album':
-      return (
-        <div className={`scr-scene scr-scene--polaroids ${state}`}>
-          {scene.backdrop && <Backdrop slide={scene.backdrop} blurred onBroken={onBroken} />}
-          <Polaroids album={scene.album} mirror={scene.mirror} onBroken={onBroken} />
-        </div>
-      )
+      return <AlbumScene scene={scene} state={state} onBroken={onBroken} />
     default: {
       const _exhaustive: never = scene
       return _exhaustive
     }
   }
+}
+
+function AlbumScene({
+  scene,
+  state,
+  onBroken,
+}: {
+  scene: Extract<Scene, { kind: 'album' }>
+  state: string
+  onBroken: (url: string) => void
+}) {
+  return (
+    <div className={`scr-scene scr-scene--polaroids ${state}`}>
+      {scene.backdrop && <Backdrop slide={scene.backdrop} blurred onBroken={onBroken} />}
+      <Polaroids album={scene.album} mirror={scene.mirror} onBroken={onBroken} />
+    </div>
+  )
 }
 
 /** Welcome, who it is for, then the occasion, date and venue: each line only when event.json has it. */
