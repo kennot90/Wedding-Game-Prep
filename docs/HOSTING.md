@@ -4,7 +4,28 @@
 
 For a wedding where guests use their own mobile data, run Wedding Prep on a server that stays online. The laptop and phones open the same website. Closing the laptop no longer stops the server.
 
-**Who does what?** You can write questions, upload photos, and run the quiz from a browser. If someone else manages the website, send them the handoff below. They only need to set up hosting once.
+## Host my wedding on Render
+
+Use this option if you want a live website without setting up Docker or buying a domain. You control the hosting account. Each deployment is for one couple. The demo stays separate.
+
+**Check the cost first.** The template requests a paid web service with 512 MB of memory in Singapore and a 1 GB persistent disk. At [Render’s listed rates](https://render.com/pricing) the base cost is about US$7.25 for a full month ($7 compute plus $0.25 storage). Review the actual quote, any workspace fees, usage charges and taxes before approving. Closing your browser does not stop billing.
+
+**[Host my wedding on Render →](https://render.com/deploy?repo=https://github.com/kennot90/Wedding-Game-Prep)**
+
+1. Sign in to Render or create an account. The link opens a setup form called a **Blueprint** for `kennot90/Wedding-Game-Prep`. Give it a name you’ll recognize. Avoid guest names and private details in public site names.
+2. Enter a unique password of at least 12 characters for `ADMIN_PASSWORD`. Save it in your password manager. Keep the service and disk together. Review the charges, then approve deployment.
+3. Open the **wedding-prep** service when it shows **Live**. Copy its HTTPS address ending in `.onrender.com`. Add `/admin` to that address and sign in. If you see a guest language picker, you’re on the guest page.
+4. Open the Blueprint’s **Settings** and set **Auto Sync** to **No**. The template already disables automatic app deployments. This extra step keeps future changes to the hosting settings from reaching your event. Avoid manual updates during the wedding.
+5. Set up **Quiz**, **Slideshow** and **Seating** on that site. If you rehearsed in the demo, use **Quiz → Import browser quiz** and **Seating → Room → Open plan** with your exported files. Add your photos on the live site. Changes in the demo do not transfer automatically.
+6. Share the `/seat` address with arriving guests. On the projector, show **Welcome** until the emcee switches to **Game lobby**. Follow the [phone check below](#for-the-couple-and-emcee) before inviting everyone.
+
+**Privacy and backups.** Anyone with the projector link can see the photos. Guests can search for seats by name. Only use information you’re comfortable sharing with attendees. Keep original photos, exported questions and your seating plan privately. The disk holds the quiz, clue photos, seating, slideshow and game state across restarts. Watch available disk space before uploading a large album.
+
+**After the wedding**, export anything you want to keep. In Render, turn off Blueprint Auto Sync before deleting the wedding service. Remove the dedicated Blueprint and check that the service and disk are gone in the dashboard and billing view. Deleting the disk removes the saved wedding. [Render explains how Blueprint sync can recreate deleted services](https://render.com/docs/infrastructure-as-code#deleting-resources).
+
+## Ask a website helper
+
+If you already have a server, send your helper this request.
 
 > Please run the Wedding Prep ZIP on a Docker server with HTTPS at a hostname such as `quiz.example.com`. Set a private host password, a four-digit room code, and the matching public URL. Keep the content and data folders backed up. Send me the host login privately, plus the projector and player links. Test a phone on mobile data.
 
@@ -12,14 +33,15 @@ For a wedding where guests use their own mobile data, run Wedding Prep on a serv
 
 Before sharing the QR code, [choose your quiz languages](../README.md#choose-your-languages) and save. Check the projector and join from a phone in each language you plan to offer.
 
-Ask your helper for the game website address and your private host password. The addresses below all use the same site. Replace `quiz.example.com` with the hostname your helper sends you.
+Use your Render address and private password, or ask your helper for them. The addresses below all use the same site. Replace `quiz.example.com` with the hostname your helper sends you.
 
-| Who needs it | Address                               | What to do                                                                                                                                          |
-| ------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Couple       | `https://quiz.example.com/admin#quiz` | Sign in and edit the questions here, or rehearse in the [demo](https://kennot90.github.io/Wedding-Game-Prep/#quiz) and choose **Export questions**. |
-| Emcee        | `https://quiz.example.com/admin`      | Sign in privately. If the couple sent you a file, use **Quiz → Import browser quiz** while the game is in the lobby.                                |
-| Projector    | `https://quiz.example.com/screen`     | Show the QR code, questions and scores.                                                                                                             |
-| Guests       | `https://quiz.example.com/play`       | Scan the lobby code, choose a language and enter a name.                                                                                            |
+| Who needs it    | Address                               | What to do                                                                                                                                          |
+| --------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Couple          | `https://quiz.example.com/admin#quiz` | Sign in and edit the questions here, or rehearse in the [demo](https://kennot90.github.io/Wedding-Game-Prep/#quiz) and choose **Export questions**. |
+| Emcee           | `https://quiz.example.com/admin`      | Sign in privately. If the couple sent you a file, use **Quiz → Import browser quiz** while the game is in the lobby.                                |
+| Projector       | `https://quiz.example.com/screen`     | Show the QR code, questions and scores.                                                                                                             |
+| Guests          | `https://quiz.example.com/play`       | Scan the lobby code, choose a language and enter a name.                                                                                            |
+| Arriving guests | `https://quiz.example.com/seat`       | Search for a name to find a table and chair.                                                                                                        |
 
 1. To import a demo quiz, select the exported `quiz.json` and choose **Preview questions**. Check the answers and add any clue photos again. **Save quiz** replaces all rounds. **Discard changes** cancels the preview.
 2. Choose **Host controls → Game lobby → Open big screen window**. Move the new window onto the projector. Keep the host tab and saved quiz files private.
@@ -34,7 +56,7 @@ The live game needs a running Wedding Prep server with persistent storage and We
 
 ### Choose the deployment method
 
-For a first installation, transfer the clean ZIP and let Docker build it on the server. This skips Docker Hub. [Publishing a reusable image](DOCKER-HUB.md) is optional. A registry stores software. It does not run the quiz or copy your wedding data.
+Use the [published Docker image](DOCKER-HUB.md#use-the-published-image) to skip the build, or let Docker build from the ZIP as described below. Both methods use the same configuration and local folders.
 
 ### Set up one server
 

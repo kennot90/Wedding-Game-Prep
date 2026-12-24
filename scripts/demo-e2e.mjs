@@ -107,6 +107,15 @@ try {
   await click('Guest phones')
   await guide.getByText('Play together on different phones').waitFor()
   await click('Close guide')
+  await click('Host my wedding')
+  const setup = guide.getByRole('link', { name: /Set up my wedding site/ })
+  await setup.waitFor()
+  assert.equal(
+    await setup.getAttribute('href'),
+    'https://render.com/deploy?repo=https://github.com/kennot90/Wedding-Game-Prep',
+  )
+  assert.equal(await setup.getAttribute('target'), '_blank')
+  await click('Close guide')
   await click('Seating')
   const jordan = page.getByTestId('unseated').getByText('Jordan Chen')
   const chair = page.locator('.sp-ring').first().getByRole('button', { name: 'Seat 4', exact: true })

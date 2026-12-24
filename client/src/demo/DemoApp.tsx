@@ -110,7 +110,9 @@ function Rehearsal() {
             Find seat
           </button>
         </nav>
-        <Guide returnTo={view === 'host' ? hostView : view} />
+        <div className="demo-actions">
+          <Guide returnTo={view === 'host' ? hostView : view} />
+        </div>
       </header>
       <section className="demo-admin" hidden={view !== 'host'}>
         <AdminWorkspace

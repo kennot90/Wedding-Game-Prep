@@ -38,6 +38,17 @@ export function Guide({ returnTo }: { returnTo: string }) {
   }
   return (
     <>
+      <button
+        className="demo-host"
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => {
+          setTopic('phones')
+          dialog.current?.showModal()
+        }}
+      >
+        Host my wedding
+      </button>
       <button className="demo-help" type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
         <span>How to use</span>
         <span>Guide</span>
@@ -68,7 +79,9 @@ function PlayGuide() {
   return (
     <>
       <h3>Try the quiz in this tab</h3>
-      <p>Play here without an account or Docker.</p>
+      <p>
+        Play here without an account or Docker. To host your wedding, choose <b>Guest phones</b> above.
+      </p>
       <ol>
         <li>
           Close this guide. Select <b>Start game</b> in Host controls to play as Alex.
@@ -197,25 +210,48 @@ function PhonesGuide() {
     <>
       <h3>Play together on different phones</h3>
       <p>
-        The demo gives each visitor a separate game. For a shared scoreboard, connect everyone to the same Wedding Prep
-        server.
+        This demo runs in one tab. For the wedding, create a site where everyone joins the same game. You can do it from
+        a browser without installing Docker.
       </p>
-      <ul>
-        <li>
-          At home, follow the{' '}
-          <a target="_blank" rel="noreferrer" href={repo + '/blob/main/docs/PHONE-REHEARSAL.md'}>
-            private Wi-Fi guide
-          </a>
-          . Use the laptop’s Wi-Fi address.
-        </li>
-        <li>
-          For a wedding, send the{' '}
-          <a target="_blank" rel="noreferrer" href={repo + '/blob/main/docs/HOSTING.md'}>
-            hosting guide
+      <aside className="guide-host">
+        <b>Host my wedding on Render</b>
+        <p>
+          Paid hosting with a 1 GB disk for your photos, quiz and seating plan. Review the{' '}
+          <a href="https://render.com/pricing" target="_blank" rel="noreferrer">
+            price
           </a>{' '}
-          to your website helper. Ask for the public website address and your private host login.
-        </li>
-      </ul>
+          in your own account before approving. Billing continues until you delete the service and disk.
+        </p>
+        <a className="guide-deploy" href={'https://render.com/deploy?repo=' + repo} target="_blank" rel="noreferrer">
+          Set up my wedding site ↗
+        </a>
+        <p>
+          Set <code>ADMIN_PASSWORD</code> to a unique password of at least 12 characters. When the service is live, add{' '}
+          <code>/admin</code> to its address and sign in.
+        </p>
+        <a href={repo + '/blob/main/docs/HOSTING.md#host-my-wedding-on-render'} target="_blank" rel="noreferrer">
+          Follow the setup guide
+        </a>
+      </aside>
+      <p>
+        Demo edits stay in this tab. Export your questions and seating plan before refreshing. Add photos again on your
+        site.
+      </p>
+      <p>
+        You can also{' '}
+        <a target="_blank" rel="noreferrer" href={repo + '/blob/main/docs/PHONE-REHEARSAL.md'}>
+          rehearse on private Wi-Fi
+        </a>{' '}
+        or ask a helper to{' '}
+        <a
+          target="_blank"
+          rel="noreferrer"
+          href={repo + '/blob/main/docs/HOSTING.md#for-the-person-setting-up-the-server'}
+        >
+          use your own server
+        </a>
+        .
+      </p>
       <aside>
         <b>Test before the wedding</b>
         <p>

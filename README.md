@@ -8,7 +8,11 @@ I started with **English and Chinese** because I didn’t want anyone waiting fo
 
 Before the game, there’s **“Where am I sitting?”** Couples and their helpers can mix round and rectangular tables, turn them to fit the room, and drag guests between seats. Guests can look up their seats on a floor plan. I’d like them to see [what’s for dinner](#try-drag-and-drop) there, too.
 
-**[Try the wedding quiz](https://kennot90.github.io/Wedding-Game-Prep/)** · [Try your photos](https://kennot90.github.io/Wedding-Game-Prep/#slideshow) · [Arrange the tables](https://kennot90.github.io/Wedding-Game-Prep/#room) · [Find a sample seat](https://kennot90.github.io/Wedding-Game-Prep/#seat)
+**[Try the free demo](https://kennot90.github.io/Wedding-Game-Prep/)** · **[Host my wedding](docs/HOSTING.md#host-my-wedding-on-render)**
+
+The demo lets you rehearse in one tab. For a real wedding, give guests one shared site they can open on their phones. The [guided Render setup](docs/HOSTING.md#host-my-wedding-on-render) uses paid hosting in your own account. You can also [run the published Docker image](docs/DOCKER-HUB.md#use-the-published-image) on your own server.
+
+[Try your photos](https://kennot90.github.io/Wedding-Game-Prep/#slideshow) · [Arrange the tables](https://kennot90.github.io/Wedding-Game-Prep/#room) · [Find a sample seat](https://kennot90.github.io/Wedding-Game-Prep/#seat)
 
 <p>
   <a href="docs/first-meeting.png"><img src="docs/first-meeting.png" width="76%" style="width:76%;display:inline-block" alt="The projector asks Where did we first meet? in English and Chinese."></a>
@@ -74,13 +78,15 @@ Choose **Find seat** in the same tab and search for **Jordan Chen**. The guest s
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Keep a copy of the demo                   | [Open the guide](https://kennot90.github.io/Wedding-Game-Prep/#guide) and choose **Save standalone HTML**. Double-click **Wedding Prep.html** on your laptop to reopen it. |
 | Keep changes between sessions on a laptop | [Install Docker Desktop](#install-docker-desktop) and start the laptop app.                                                                                                |
-| Collect answers from guest phones         | [Rehearse on private Wi-Fi](docs/PHONE-REHEARSAL.md) or [give your website helper the hosting guide](docs/HOSTING.md).                                                     |
+| Collect answers from guest phones         | [Set up a wedding site](docs/HOSTING.md#host-my-wedding-on-render) or [rehearse on private Wi-Fi](docs/PHONE-REHEARSAL.md).                                                |
 
 Before closing the tab, use **Save quiz → All rounds → Export questions** for the game and **Seating → Room → Save plan** for the layout and guest list. Keep the files private. The quiz file includes answers and map pins. Keep the original photos separately.
 
 ## Let guests play on their phones
 
-Guests need a shared game on a Wedding Prep server. [Send the hosting guide to your website helper](docs/HOSTING.md), [rehearse on private Wi-Fi](docs/PHONE-REHEARSAL.md) or follow the laptop steps below.
+**[Host my wedding on Render](https://render.com/deploy?repo=https://github.com/kennot90/Wedding-Game-Prep)** · [Step-by-step guide](docs/HOSTING.md#host-my-wedding-on-render)
+
+Render gives you an HTTPS address and keeps your site online when you close your laptop. The setup uses one paid service and a 1 GB disk. Check the [current cost](https://render.com/pricing) before approving. Choose a private `ADMIN_PASSWORD` of at least 12 characters. When your site is live, open its address with `/admin` at the end. Guests never need the password.
 
 1. In the demo, save your edits, choose **All rounds**, then **Export questions** to keep a private `quiz.json`. Skip this step if you want to write the questions directly on your live site. The file includes answers and map pins. Add clue photos again on the live site.
 2. Sign in at **/admin** on your live site. In the lobby, choose **Quiz → Import browser quiz** and select `quiz.json`. Choose **Preview questions**, check the answers, then **Save quiz**. Saving replaces all live rounds.
@@ -228,13 +234,17 @@ An accurate pin earns more points. Faster answers earn more points at the same a
 
 ## Choose how guests join
 
-| Where people are                     | Use this guide                                                                                     |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| All on your laptop                   | The three tabs above are enough.                                                                   |
-| A phone and laptop on your own Wi-Fi | [Rehearse on a phone](docs/PHONE-REHEARSAL.md). Use fictional names on this private test network.  |
-| Guests on venue Wi-Fi or mobile data | [Put the game online with Docker](docs/HOSTING.md). Send this guide to whoever manages the server. |
+| Where people are                     | Use this guide                                                                                                                              |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| All on your laptop                   | The three tabs above are enough.                                                                                                            |
+| A phone and laptop on your own Wi-Fi | [Rehearse on a phone](docs/PHONE-REHEARSAL.md). Use fictional names on this private test network.                                           |
+| Guests on venue Wi-Fi or mobile data | [Host on Render](docs/HOSTING.md#host-my-wedding-on-render) or [use your own server](docs/HOSTING.md#for-the-person-setting-up-the-server). |
 
-Docker Desktop runs the game on your computer. To keep it available when the laptop closes, run it on an internet-connected server. You can deploy the ZIP directly. If your host asks you to push an image, follow the [optional Docker Hub instructions](docs/DOCKER-HUB.md).
+For a self-hosted wedding, use the [public Docker image](https://github.com/kennot90/Wedding-Game-Prep/pkgs/container/wedding-game-prep). The [server instructions](docs/DOCKER-HUB.md#use-the-published-image) cover HTTPS, updates and keeping your wedding on a tested version.
+
+```sh
+docker pull ghcr.io/kennot90/wedding-game-prep:latest
+```
 
 ## Run the quiz at the wedding
 

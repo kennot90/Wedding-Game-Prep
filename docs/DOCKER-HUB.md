@@ -1,8 +1,33 @@
-# Publish an optional Docker image
+# Run Wedding Prep from a Docker image
 
-[Back to the main guide](../README.md)
+[Back to the main guide](../README.md) · [Host without a terminal](HOSTING.md#host-my-wedding-on-render)
 
-Most couples can skip this step. Choose it if your server operator wants to pull a prebuilt image. Docker Hub stores the app. Guests still need a server with a working HTTPS address.
+## Use the published image
+
+The [public GitHub package](https://github.com/kennot90/Wedding-Game-Prep/pkgs/container/wedding-game-prep) supports Linux AMD64 and ARM64. No registry login is required. The image contains the app and sample illustrations. Your saved wedding stays in your own folders.
+
+1. Follow [Set up one server](HOSTING.md#set-up-one-server) through the HTTPS hostname and `.env` steps. Keep the extracted folder for Compose, Caddy and the sample content.
+2. Add this line to the server’s `.env` file.
+
+```dotenv
+WEDDING_IMAGE=ghcr.io/kennot90/wedding-game-prep:latest
+```
+
+3. From the project folder, pull and run the image. This example assumes the server has ports 80 and 443 available.
+
+```sh
+docker compose -f docker-compose.yml -f deploy/registry.yaml pull app
+docker compose -f docker-compose.yml -f deploy/registry.yaml up -d --no-build
+docker compose -f docker-compose.yml -f deploy/registry.yaml ps
+```
+
+4. Open `/admin`, select **Game lobby** and [test from a phone](HOSTING.md#test-the-links-before-you-send-them). Keep `content/`, `data/` and `.env` private and backed up.
+
+**Updates.** GitHub Actions builds both platforms on pushes to `main`. It checks startup, the guest address, sample albums and storage across container replacement before publishing the combined image. A new release does not restart your server. To keep the exact version you rehearsed with, replace `latest` in `.env` with `sha-` followed by the full Git commit ID from the [package tags](https://github.com/kennot90/Wedding-Game-Prep/pkgs/container/wedding-game-prep/versions). Reuse the commands above when you choose to update.
+
+## Optional private Docker Hub copy
+
+Only follow the remaining steps if you need to publish your own build.
 
 ## Build on your laptop
 
