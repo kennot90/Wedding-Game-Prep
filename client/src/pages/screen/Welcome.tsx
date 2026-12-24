@@ -9,7 +9,6 @@ import { Bi } from './Bi'
 import { useQrCode } from './Lobby'
 import { displayUrl } from './logic'
 import { Backdrop } from './PhotoSlide'
-import { pagesOf } from './polaroids'
 import { Polaroids } from './PolaroidScene'
 import { st } from './strings'
 import type { ScreenContent } from './useScreenContent'
@@ -24,24 +23,14 @@ type At = { key: string; n: number }
 /** The scene on screen and the one under it while it fades in. */
 type Showing = { current: At; leaving: At | null }
 
-export function Welcome({
-  content,
-  joinUrl,
-  room,
-  start = 'welcome',
-}: {
-  content: ScreenContent
-  joinUrl: string
-  room: string
-  start?: string
-}) {
+export function Welcome({ content, joinUrl, room }: { content: ScreenContent; joinUrl: string; room: string }) {
   const { albums, drop, event } = content
   const [showing, setShowing] = useState<Showing | null>(null)
   const scenes = useMemo(() => (albums ? sceneSequence(albums) : []), [albums])
 
   useEffect(() => {
-    if (albums !== null && showing === null) setShowing({ current: { key: start, n: 0 }, leaving: null })
-  }, [albums, showing, start])
+    if (albums !== null && showing === null) setShowing({ current: { key: 'welcome', n: 0 }, leaving: null })
+  }, [albums, showing])
 
   // One timer per scene shown, as long as that scene asks for. A scene that has gone (an album whose photos all
   // broke) moves on at once.
@@ -83,19 +72,12 @@ export function Welcome({
 }
 
 /** Hold one slide for inspection, using the album's real backdrop and frame positions. */
-export function SlidePreview({ content, albumId, page }: { content: ScreenContent; albumId: string; page: number }) {
+export function SlidePreview({ content, albumId }: { content: ScreenContent; albumId: string }) {
   const scene = sceneSequence(content.albums ?? []).find((s) => s.kind === 'album' && s.album.id === albumId)
   if (scene?.kind !== 'album') return null
-  const album = scene.album
-  const prints = pagesOf(album.prints, album.perPage, album.slideSizes)[page]
-  if (!prints) return null
   return (
     <div className="scr-welcome">
-      <AlbumScene
-        scene={{ ...scene, album: { ...album, prints, perPage: prints.length, slideSizes: undefined } }}
-        state="is-active"
-        onBroken={content.drop}
-      />
+      <AlbumScene scene={scene} state="is-active" onBroken={content.drop} />
     </div>
   )
 }

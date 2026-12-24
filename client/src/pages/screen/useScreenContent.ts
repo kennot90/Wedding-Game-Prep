@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { PresentationSchema, type EventInfo, type Presentation } from '../../../../shared/event'
-import { pagesOf } from './polaroids'
 import type { LoadedAlbum } from './welcomeScenes'
 
 export interface ScreenContent {
@@ -16,11 +15,9 @@ export function screenContent(show: Presentation): ScreenContent {
     event: show.event,
     version: show.version,
     welcomeMs: show.welcomeSeconds * 1000,
-    albums: show.albums.map(({ id, title, perPage, photos, slideSizes }) => ({
+    albums: show.albums.map(({ id, title, photos }) => ({
       id,
       title,
-      perPage,
-      slideSizes,
       pageMs: show.seconds * 1000,
       prints: photos.map((p) => ({ url: p.url, aspect: p.width / p.height })),
     })),
@@ -67,13 +64,7 @@ export function useScreenContent(): ScreenContent {
         if (stopped) return
         if (!failed.size) version = show.version
         const without = (list: LoadedAlbum[], bad: Set<string>) =>
-          list.map((a) => {
-            if (!bad.size) return a
-            const pages = pagesOf(a.prints, a.perPage, a.slideSizes).map((group) =>
-              group.filter((p) => !bad.has(p.url)),
-            )
-            return { ...a, prints: pages.flat(), slideSizes: pages.map((group) => group.length).filter(Boolean) }
-          })
+          list.map((a) => ({ ...a, prints: a.prints.filter((p) => !bad.has(p.url)) }))
         setContent({
           ...next,
           albums: without(albums, failed),

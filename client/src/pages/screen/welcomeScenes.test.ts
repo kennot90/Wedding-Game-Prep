@@ -16,15 +16,14 @@ const print = (name: string, width: number, height: number): Print => ({
   url: `/media/slideshow/${name}.webp`,
   aspect: width / height,
 })
-const album = (id: string, prints: Print[], perPage = 3): LoadedAlbum => ({
+const album = (id: string, prints: Print[]): LoadedAlbum => ({
   id,
   title: { en: id, zh: id },
-  perPage,
   prints,
 })
 
 const places = album('places', [print('sea', 1600, 1200), print('hills', 1200, 1600), print('dunes', 1600, 1200)])
-const city = album('city', [print('skyline', 1920, 1080), print('tower', 1080, 1920)], 1)
+const city = album('city', [print('skyline', 1920, 1080), print('tower', 1080, 1920)])
 
 describe('welcome loop', () => {
   it('fills the screen with a landscape and frames a portrait whole', () => {
@@ -50,17 +49,11 @@ describe('welcome loop', () => {
     expect(sceneSequence([])).toEqual([{ kind: 'welcome', backdrop: null }])
   })
 
-  it('times the loop from the actual number of custom slides', () => {
-    const [, scene] = sceneSequence([{ ...places, slideSizes: [1, 2], pageMs: 5000 }])
-    expect(sceneMs(scene)).toBe(10000)
-  })
-
-  it('keeps an album up for every page of its prints', () => {
-    const [welcome, placesScene, cityScene] = sceneSequence([places, city])
+  it('shows one timed slide per album regardless of its photo count', () => {
+    const [welcome, first, second] = sceneSequence([{ ...places, pageMs: 5000 }, city])
     expect(sceneMs(welcome)).toBe(WELCOME_MS)
-    expect(sceneMs(placesScene)).toBe(PAGE_MS)
-    // One photo per page: two pages.
-    expect(sceneMs(cityScene)).toBe(2 * PAGE_MS)
+    expect(sceneMs(first)).toBe(5000)
+    expect(sceneMs(second)).toBe(PAGE_MS)
   })
 
   it('wraps round, and starts again from the card when the scene on screen has gone', () => {

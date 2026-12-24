@@ -13,6 +13,8 @@ import {
   SlideshowSchema,
   SlideshowPhotoSchema,
   PresentationSchema,
+  StoredPresentationSchema,
+  importAlbums,
   eventInfo,
   type AlbumSettings,
 } from '../../../shared/event'
@@ -80,9 +82,9 @@ describe('slideshow albums', () => {
     await start({ '2-first': { title: { en: 'First', zh: '第一' }, perPage: 2 } })
 
     const { albums } = await slideshow()
-    expect(albums.map((a) => [a.id, a.title, a.perPage, a.photos.length])).toEqual([
-      ['2-first', { en: 'First', zh: '第一' }, 2, 2],
-      ['10-later', { en: 'Later', zh: 'Later' }, 3, 1],
+    expect(albums.map((a) => [a.id, a.title, a.photos.length])).toEqual([
+      ['2-first', { en: 'First', zh: '第一' }, 2],
+      ['10-later', { en: 'Later', zh: 'Later' }, 1],
     ])
   })
 
@@ -204,14 +206,13 @@ describe('host slideshow editor', () => {
     const draft = {
       ...initial,
       seconds: 5,
-      albums: [{ id: 'trip', title: { en: 'Trip' }, perPage: 1, photos: [photo], slideSizes: [1] }],
+      albums: [{ id: 'trip', title: { en: 'Trip' }, photos: [photo] }],
     }
     expect((await put({ ...draft, seconds: 0 })).status).toBe(400)
-    for (const slideSizes of [[0], [4], [], [1, 1]]) {
-      expect((await put({ ...draft, albums: [{ ...draft.albums[0], slideSizes }] })).status).toBe(400)
-    }
+    expect((await put({ ...draft, albums: [{ ...draft.albums[0], photos: Array(4).fill(photo) }] })).status).toBe(400)
+    expect((await put({ ...draft, albums: [{ ...draft.albums[0], slideSizes: [1] }] })).status).toBe(400)
     const saved = PresentationSchema.parse(await (await put(draft)).json())
-    expect(saved.albums[0].slideSizes).toEqual([1])
+    expect(saved.albums[0].photos).toEqual([photo])
     expect(saved.version).not.toBe(initial.version)
     expect((await put(initial)).status).toBe(409)
     expect((await fetch(base + '/api/slideshow?since=' + saved.version)).status).toBe(204)
@@ -246,5 +247,31 @@ describe('host slideshow editor', () => {
     expect(saved.albums[0].photos[0].url).not.toBe(originalUrl)
     expect((await fetch(base + saved.albums[0].photos[0].url)).status).toBe(200)
     expect(readdirSync(path.join(root, 'content/slideshow/garden'))).toEqual(['one.jpg'])
+  })
+})
+
+describe('converting old multi-slide albums', () => {
+  const photos = Array.from({ length: 5 }, (_, i) => ({ url: '/photo-' + i, width: 60, height: 40 }))
+  const album = { id: 'trip', title: { en: 'Our trip', zh: '我们的旅行' }, photos, perPage: 3 }
+  it('retains order, translations and custom groupings when reopening a saved slideshow', () => {
+    const saved = StoredPresentationSchema.parse({
+      version: 'old',
+      seconds: 7,
+      welcomeSeconds: 12,
+      event: eventInfo(EventFileSchema.parse({})),
+      albums: [{ ...album, slideSizes: [1, 3, 1] }],
+    })
+    expect(saved.albums.map((a) => a.photos.length)).toEqual([1, 3, 1])
+    expect(saved.albums.flatMap((a) => a.photos)).toEqual(photos)
+    expect(saved.albums[1].title).toEqual({ en: 'Our trip · 2', zh: '我们的旅行 · 2' })
+    expect(StoredPresentationSchema.parse(saved)).toEqual(saved)
+  })
+  it('retains balanced groups from folder imports, including when another ID has the same suffix', () => {
+    const albums = importAlbums([
+      { ...album, photos: photos.slice(0, 4) },
+      { ...album, id: 'trip-slide-2' },
+    ])
+    expect(albums.map((a) => a.photos.length)).toEqual([2, 2, 3, 2])
+    expect(new Set(albums.map((a) => a.id)).size).toBe(4)
   })
 })

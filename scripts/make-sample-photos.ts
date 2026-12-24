@@ -192,12 +192,16 @@ const ALBUMS: Record<string, Record<string, () => string>> = {
     '01-sunset-sea': sunsetSea,
     '02-mountains': mountains,
     '03-lake-forest': lakeForest,
+  },
+  '02-road-trip': {
     '04-starry-hills': starryHills,
     '05-dunes': dunes,
   },
-  '02-city-lights': {
+  '03-city-lights': {
     '01-skyline': skyline,
     '02-bridge': bridge,
+  },
+  '04-date-nights': {
     '03-lighthouse': lighthouse,
     '04-ferris-wheel': ferrisWheel,
   },

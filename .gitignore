@@ -7,7 +7,7 @@ data/
 e2e-screenshots/
 .env
 # The host's own content stays out of git: the quiz, its photos and their GPS list, the event file, and every
-# slideshow album except the two committed samples.
+# slideshow album except the four committed samples.
 content/photos/
 content/media/
 content/photo-locations.json
@@ -15,7 +15,9 @@ content/quiz.json
 content/event.json
 content/slideshow/*
 !content/slideshow/01-places/
-!content/slideshow/02-city-lights/
+!content/slideshow/02-road-trip/
+!content/slideshow/03-city-lights/
+!content/slideshow/04-date-nights/
 
 wifi.env
 *.tar.gz

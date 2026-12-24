@@ -13,13 +13,13 @@ export const EventTextSchema = z
   )
 
 /** The most photos on one slideshow page. */
-export const PER_PAGE_MAX = 3
+export const MAX_ALBUM_PHOTOS = 3
 
 const AlbumSettingsSchema = z
   .object({
     title: EventTextSchema.optional(),
-    /** Photos per page: 3 suits snapshots, 2 or 1 shows each one larger. */
-    perPage: z.number().int().min(1).max(PER_PAGE_MAX).default(PER_PAGE_MAX),
+    /** Legacy folder grouping, used only when importing albums. */
+    perPage: z.number().int().min(1).max(MAX_ALBUM_PHOTOS).default(MAX_ALBUM_PHOTOS),
   })
   .strict()
 export type AlbumSettings = z.infer<typeof AlbumSettingsSchema>
@@ -70,18 +70,12 @@ export type SlideshowPhoto = z.infer<typeof SlideshowPhotoSchema>
 
 export const AlbumSchema = z
   .object({
-    /** The folder name: unique, and stable while the photos change. */
     id: z.string().min(1),
-    title: BothSchema,
-    perPage: z.number().int().min(1).max(PER_PAGE_MAX),
-    photos: z.array(SlideshowPhotoSchema),
-    /** Explicit slide boundaries. Without these, balance the photos automatically. */
-    slideSizes: z.array(z.number().int().min(1).max(PER_PAGE_MAX)).optional(),
+    title: BothSchema.refine((t) => Object.keys(t).length > 0),
+    photos: z.array(SlideshowPhotoSchema).max(MAX_ALBUM_PHOTOS),
   })
-  .refine((a) => !a.slideSizes || a.slideSizes.reduce((sum, n) => sum + n, 0) === a.photos.length, {
-    path: ['slideSizes'],
-    message: 'Every photo must appear on exactly one slide',
-  })
+  .strict()
+
 export type Album = z.infer<typeof AlbumSchema>
 
 /** Albums in folder-name order, each with its photos in file-name order. */
@@ -113,3 +107,39 @@ export const PresentationSchema = SlideshowSchema.extend({
   .refine((show) => new Set(show.albums.map((a) => a.id)).size === show.albums.length, 'Duplicate album')
 export type Presentation = z.infer<typeof PresentationSchema>
 export const defaultTiming = { seconds: 7, welcomeSeconds: 12 }
+
+// Older saves stored multiple slides in one album. Keep each group's photos and translated
+// title together, and give the new albums distinct, stable names and IDs on first load.
+const ImportedAlbumSchema = AlbumSchema.extend({
+  photos: z.array(SlideshowPhotoSchema),
+  perPage: z.number().int().min(1).max(MAX_ALBUM_PHOTOS).optional(),
+  slideSizes: z.array(z.number().int().min(1).max(MAX_ALBUM_PHOTOS)).optional(),
+}).refine((a) => !a.slideSizes || a.slideSizes.reduce((sum, n) => sum + n, 0) === a.photos.length)
+
+export function importAlbums(albums: z.infer<typeof ImportedAlbumSchema>[]): Album[] {
+  const ids = new Set(albums.map((a) => a.id))
+  return albums.flatMap(({ id, title, photos, perPage, slideSizes }) => {
+    if (!photos.length) return [{ id, title, photos }]
+    const count = Math.ceil(photos.length / (perPage ?? MAX_ALBUM_PHOTOS))
+    const groups =
+      slideSizes ??
+      Array.from({ length: count }, (_, i) => Math.floor(photos.length / count) + (i < photos.length % count ? 1 : 0))
+    let offset = 0
+    return groups.map((size, i) => {
+      const group = photos.slice(offset, offset + size)
+      offset += size
+      if (i === 0) return { id, title, photos: group }
+      let key = id + '-slide-' + (i + 1)
+      while (ids.has(key)) key += '-'
+      ids.add(key)
+      const name = Object.fromEntries(Object.entries(title).map(([lang, text]) => [lang, text + ' · ' + (i + 1)]))
+      return { id: key, title: name, photos: group }
+    })
+  })
+}
+
+export const StoredPresentationSchema = z
+  .object({ albums: z.array(ImportedAlbumSchema) })
+  .passthrough()
+  .transform((show) => ({ ...show, albums: importAlbums(show.albums) }))
+  .pipe(PresentationSchema)

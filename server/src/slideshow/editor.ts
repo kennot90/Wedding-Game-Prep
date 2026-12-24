@@ -7,6 +7,7 @@ import sharp from 'sharp'
 import {
   defaultTiming,
   PresentationSchema,
+  StoredPresentationSchema,
   type EventInfo,
   type Presentation,
   type Slideshow,
@@ -31,7 +32,7 @@ export function mountEditor(
   const manifest = path.join(dir, 'show.json')
   mkdirSync(dir, { recursive: true })
   let published: Presentation | null = existsSync(manifest)
-    ? PresentationSchema.parse(JSON.parse(readFileSync(manifest, 'utf8')))
+    ? StoredPresentationSchema.parse(JSON.parse(readFileSync(manifest, 'utf8')))
     : null
   const version = () => published?.version ?? 'original'
   const fileOf = (url: string) => path.join(dir, path.basename(url))

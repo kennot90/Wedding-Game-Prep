@@ -7,7 +7,8 @@ import type { EventInfo } from '../../../shared/event'
 import { Router } from 'express'
 import sharp from 'sharp'
 import {
-  PER_PAGE_MAX,
+  importAlbums,
+  MAX_ALBUM_PHOTOS,
   titleFromFolder,
   type Album,
   type AlbumSettings,
@@ -67,7 +68,7 @@ export function slideshowRouter({ contentDir, dataDir, albums: settings, auth, e
 
   async function prepare(): Promise<Slideshow> {
     await mkdir(copyDir, { recursive: true })
-    const albums: Album[] = []
+    const albums: (Album & Pick<AlbumSettings, 'perPage'>)[] = []
     const keep = new Set<string>()
     for (const folder of await albumFolders(sourceDir)) {
       const photos: SlideshowPhoto[] = []
@@ -90,7 +91,7 @@ export function slideshowRouter({ contentDir, dataDir, albums: settings, auth, e
       albums.push({
         id: folder,
         title: own?.title ?? titleFromFolder(folder),
-        perPage: own?.perPage ?? PER_PAGE_MAX,
+        perPage: own?.perPage ?? MAX_ALBUM_PHOTOS,
         photos,
       })
     }
@@ -98,7 +99,7 @@ export function slideshowRouter({ contentDir, dataDir, albums: settings, auth, e
     for (const name of await readdir(copyDir)) {
       if (!keep.has(name)) await rm(path.join(copyDir, name), { force: true })
     }
-    return { albums }
+    return { albums: importAlbums(albums) }
   }
 
   /** One pass at a time: requests that arrive during a pass share its result. */

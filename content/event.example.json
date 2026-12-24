@@ -1,10 +1,55 @@
 {
-  "title": { "en": "Wedding celebration", "zh": "婚礼庆典", "es": "Celebración de la boda", "my": "မင်္ဂလာဧည့်ခံပွဲ" },
+  "title": {
+    "en": "Wedding celebration",
+    "zh": "婚礼庆典",
+    "es": "Celebración de la boda",
+    "my": "မင်္ဂလာဧည့်ခံပွဲ"
+  },
   "names": "Alex & Sam",
-  "date": { "en": "Saturday 12 June 2027", "zh": "2027年6月12日 星期六", "es": "Sábado, 12 de junio de 2027", "my": "၂၀၂၇ ခုနှစ် ဇွန်လ ၁၂ ရက်၊ စနေနေ့" },
-  "venue": { "en": "The Garden Pavilion", "zh": "花园凉亭", "es": "Pabellón del jardín", "my": "ဥယျာဉ်မဏ္ဍပ်" },
+  "date": {
+    "en": "Saturday 12 June 2027",
+    "zh": "2027年6月12日 星期六",
+    "es": "Sábado, 12 de junio de 2027",
+    "my": "၂၀၂၇ ခုနှစ် ဇွန်လ ၁၂ ရက်၊ စနေနေ့"
+  },
+  "venue": {
+    "en": "The Garden Pavilion",
+    "zh": "花园凉亭",
+    "es": "Pabellón del jardín",
+    "my": "ဥယျာဉ်မဏ္ဍပ်"
+  },
   "albums": {
-    "01-places": { "title": { "en": "Places we love", "zh": "我们爱的地方", "es": "Lugares que amamos", "my": "တို့နှစ်ယောက် ချစ်တဲ့နေရာတွေ" }, "perPage": 3 },
-    "02-city-lights": { "title": { "en": "City lights", "zh": "城市灯火", "es": "Luces de la ciudad", "my": "မြို့ပြမီးရောင်များ" }, "perPage": 2 }
+    "01-places": {
+      "title": {
+        "en": "Places we love",
+        "zh": "我们爱的地方",
+        "es": "Lugares que amamos",
+        "my": "တို့နှစ်ယောက် ချစ်တဲ့နေရာတွေ"
+      }
+    },
+    "02-road-trip": {
+      "title": {
+        "en": "Our first road trip",
+        "zh": "第一次自驾游",
+        "es": "Nuestro primer viaje por carretera",
+        "my": "တို့ရဲ့ ပထမဆုံး ကားခရီး"
+      }
+    },
+    "03-city-lights": {
+      "title": {
+        "en": "City lights",
+        "zh": "城市灯火",
+        "es": "Luces de la ciudad",
+        "my": "မြို့ပြမီးရောင်များ"
+      }
+    },
+    "04-date-nights": {
+      "title": {
+        "en": "Date nights",
+        "zh": "约会之夜",
+        "es": "Noches de cita",
+        "my": "ချိန်းတွေ့တဲ့ညများ"
+      }
+    }
   }
 }

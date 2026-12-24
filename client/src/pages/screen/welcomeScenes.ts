@@ -1,5 +1,5 @@
 import type { I18nText } from '../../../../shared/quiz'
-import { PAGE_MS, pagesOf, type Print } from './polaroids'
+import { PAGE_MS, type Print } from './polaroids'
 
 // The Welcome loop on the big screen, from guests arriving until the game: the welcome card (event, names, date,
 // QR code), then each slideshow album as polaroid prints, and round again. Photo breaks show the same photos full
@@ -26,29 +26,23 @@ export interface Slide {
 export interface LoadedAlbum {
   id: string
   title: I18nText
-  perPage: number
-  slideSizes?: number[]
   prints: Print[]
   pageMs?: number
 }
 
 export type Scene =
   | { kind: 'welcome'; backdrop: Slide | null }
-  /** All of the album's prints, shown a page at a time (polaroids.ts, pagesOf). */
   | { kind: 'album'; album: LoadedAlbum; mirror: boolean; backdrop: Slide | null }
 
 export const WELCOME_MS = 12_000
 
-/** How long a scene stays: an album stays for every page of its prints. */
+/** Each album occupies one timed slide. */
 export function sceneMs(scene: Scene, welcomeMs = WELCOME_MS): number {
   switch (scene.kind) {
     case 'welcome':
       return welcomeMs
     case 'album':
-      return (
-        pagesOf(scene.album.prints, scene.album.perPage, scene.album.slideSizes).length *
-        (scene.album.pageMs ?? PAGE_MS)
-      )
+      return scene.album.pageMs ?? PAGE_MS
     default: {
       const _exhaustive: never = scene
       return _exhaustive

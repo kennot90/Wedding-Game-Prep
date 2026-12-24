@@ -1,58 +1,11 @@
-import { PER_PAGE_MAX } from '../../../../shared/event'
-
-// Slideshow photos as polaroid prints on the big screen: a few at a time, a page after a page, so phone snapshots
-// never have to fill the whole projector.
-
 export interface Print {
   url: string
   /** The photo's own width over height. */
   aspect: number
 }
 
-/** How long each page of prints lies on screen before the cards flip over to the next page. */
+/** Default duration of a single album. */
 export const PAGE_MS = 7000
-
-/** Balance automatic slides, fuller ones first. Four photos at a limit of three become two pairs. */
-export function automaticSizes(total: number, per: number = PER_PAGE_MAX): number[] {
-  const count = Math.ceil(total / per)
-  return Array.from({ length: count }, (_, i) => Math.floor(total / count) + (i < total % count ? 1 : 0))
-}
-
-export function pagesOf<T>(
-  prints: readonly T[],
-  per: number = PER_PAGE_MAX,
-  sizes = automaticSizes(prints.length, per),
-): T[][] {
-  let from = 0
-  return sizes.map((size) => {
-    const page = prints.slice(from, from + size)
-    from += size
-    return page
-  })
-}
-
-/** Keep photo order. Spill into the next slide or split off a new one. Grow from the next
- * slides first, borrowing from the left only when the end of the album is reached. */
-export function resizeSlide(sizes: readonly number[], index: number, size: number): number[] {
-  const next = [...sizes]
-  const extra = next[index] - size
-  next[index] = size
-  if (extra > 0) {
-    if (next[index + 1] + extra <= PER_PAGE_MAX) next[index + 1] += extra
-    else next.splice(index + 1, 0, extra)
-  } else {
-    let need = -extra
-    for (const step of [1, -1]) {
-      for (let i = index + step; need > 0 && i >= 0 && i < next.length; i += step) {
-        const take = Math.min(next[i], need)
-        next[i] -= take
-        need -= take
-      }
-    }
-    if (need) return [...sizes]
-  }
-  return next.filter(Boolean)
-}
 
 /**
  * The photo window's shape: the photo's own, held between 3:4 and 4:3, so a selfie with a face at the very edge

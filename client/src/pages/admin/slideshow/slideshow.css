@@ -6,7 +6,6 @@
 .show-header,
 .show-between,
 .show-row,
-.show-tabs,
 .show-samples {
   display: flex;
   align-items: center;
@@ -77,32 +76,7 @@
 .show-fields {
   display: grid;
   gap: 14px;
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-.show-tabs {
-  gap: 8px;
-}
-.show-tabs:empty {
-  display: none;
-}
-.show-tabs button {
-  border-radius: 12px;
-  background: var(--surface-soft);
-  color: var(--ink);
-  font-size: 15px;
-  min-height: 42px;
-  padding: 7px 14px;
-  font-weight: 750;
-  border: 1px solid var(--line);
-  overflow-wrap: anywhere;
-}
-.show-tabs button[aria-pressed='true'] {
-  background: var(--blush);
-  border-color: var(--rose);
-  color: var(--rose-deep);
-}
-.show-tabs span {
-  font-weight: 500;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .show-drop {
   padding: 15px 10px;
@@ -128,7 +102,7 @@
 }
 .show-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(185px, 100%), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 .show-photo {
@@ -243,6 +217,7 @@
     flex: 1.35;
   }
   .show-fields {
+    grid-template-columns: 1fr;
     gap: 8px;
   }
   .show-grid {
@@ -303,88 +278,128 @@
 .show-preview .show-between button {
   padding-inline: 10px;
 }
-.show-plan {
+
+.show-editor .show-albums {
   display: grid;
-  gap: 5px;
-}
-.show-plan span {
-  font-size: 14px;
-  color: var(--muted);
-}
-.show-slide {
-  border-top: 1px solid var(--line);
-  padding: 12px 0 4px;
+  gap: 12px;
   min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
 }
-.show-slide-head {
+.show-album.is-over {
+  outline: 2px solid var(--rose);
+}
+.show-album h4 {
   display: flex;
+  gap: 8px;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 12px;
-}
-.show-slide-head h4 {
-  margin: 0 auto 0 0;
-  font-size: 17px;
+  cursor: grab;
+  font-size: 18px;
+  margin: 0;
   font-weight: 800;
 }
-.show-slide-head h4 span {
+.show-album h4 span {
+  font-size: 23px;
+  color: var(--muted);
+}
+.show-album h4 small {
   font-weight: 600;
   color: var(--muted);
   font-size: 15px;
 }
-.show-count {
+.show-tools {
   display: flex;
-  border-radius: 12px;
-  background: var(--surface-soft);
-  padding: 3px;
-  gap: 3px;
+  align-items: center;
+  gap: 6px;
 }
-.show-count button,
-.show-look {
-  font-size: 15px;
+.show-tools button {
+  font-size: 18px;
   font-weight: 800;
-  color: var(--ink);
-  background: none;
+  background: var(--surface-soft);
   border: 0;
-  min-width: 38px;
-  min-height: 36px;
-  padding: 0 5px;
+  color: var(--ink);
   border-radius: 10px;
+  min-height: 36px;
+  min-width: 36px;
 }
-.show-count button[aria-pressed='true'] {
+.show-tools .show-look {
+  font-size: 14px;
+  padding-inline: 14px;
   background: var(--blush);
-  color: #702f43;
-  box-shadow: inset 0 0 0 1px var(--rose);
+  color: #722f46;
 }
-.show-count button:disabled {
-  opacity: 0.4;
+.show-tools .show-delete {
+  font-size: 22px;
+  color: var(--admin-danger-ink);
+  background: none;
 }
-.show-look {
-  color: #883958;
+.show-tools button:hover:enabled {
+  background: #f2d6dd;
 }
-.show-count button:hover:enabled,
-.show-look:hover {
+.show-tools button:disabled {
+  opacity: 0.35;
+}
+.show-drop.is-empty {
+  grid-column: 1/-1;
+  min-height: 98px;
+}
+.show-drop {
+  min-height: 118px;
+}
+.show-grid > * {
+  min-width: 0;
+}
+.show-move {
+  padding: 6px 8px;
+  display: block;
+  border: 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+  width: 100%;
+  min-height: 36px;
+  background: white;
+}
+.show-samples {
+  padding: 8px 12px;
+  border-radius: 14px;
   background: var(--blush);
+  color: #613344;
+}
+.show-status {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 821px) and (min-height: 1000px) {
+  .show-settings {
+    position: sticky;
+    top: 10px;
+  }
+}
+@media (max-width: 1020px) and (min-width: 821px) {
+  .show-photo-buttons button {
+    padding: 0 1px;
+  }
+  .show-photo-buttons button:nth-child(3) {
+    font-size: 12px;
+  }
 }
 @media (max-width: 550px) {
-  .show-slide-head {
-    gap: 7px;
-    flex-wrap: wrap;
+  .show-tools {
+    gap: 3px;
   }
-  .show-slide-head h4 span {
-    display: block;
+  .show-album h4 {
+    font-size: 16px;
+    gap: 5px;
+  }
+  .show-album h4 small {
     font-size: 13px;
   }
-  .show-count button,
-  .show-look {
-    font-size: 14px;
-    min-width: 34px;
-    padding-inline: 3px;
+  .show-album .show-between {
+    gap: 6px;
   }
-  .show-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(123px, 100%), 1fr));
+  .show-tools .show-look {
+    padding-inline: 10px;
   }
-  .show-grid .show-photo {
-    max-width: 230px;
+  .show-settings {
+    position: static;
   }
 }

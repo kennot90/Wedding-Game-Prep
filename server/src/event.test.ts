@@ -31,6 +31,6 @@ describe('loadEvent', () => {
     const file = path.resolve(import.meta.dirname, '../../content/event.example.json')
     const example = EventFileSchema.parse(JSON.parse(readFileSync(file, 'utf8')))
     expect(example.names?.en).toBe('Alex & Sam')
-    expect(Object.keys(example.albums)).toEqual(['01-places', '02-city-lights'])
+    expect(Object.keys(example.albums)).toEqual(['01-places', '02-road-trip', '03-city-lights', '04-date-nights'])
   })
 })

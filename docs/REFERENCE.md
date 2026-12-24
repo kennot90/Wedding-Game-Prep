@@ -4,7 +4,7 @@
 
 ## Your event
 
-The host can edit the [slideshow](../README.md#put-your-own-photos-on-the-welcome-screen) in the browser. The first save creates `data/presentation/show.json` and WebP copies in the same folder. Back up that folder together with the seating plan. The original albums and event file in `content/` supply the initial slideshow. After saving, use **Restore original albums** to load folder changes into the editor, then preview and save. Wedding details come from the editor after the first save. The seating plan lives in `data/seating.json`. Keep personal photos in a new album folder. The two sample album folders are tracked in Git.
+The host can edit the [slideshow](../README.md#put-your-own-photos-on-the-welcome-screen) in the browser. The first save creates `data/presentation/show.json` and WebP copies in the same folder. Back up that folder together with the seating plan. The original albums and event file in `content/` supply the initial slideshow. After saving, use **Restore original albums** to load folder changes into the editor, then preview and save. Wedding details come from the editor after the first save. The seating plan lives in `data/seating.json`. Keep personal photos in a new album folder. The four sample album folders are tracked in Git.
 
 ### Event details: `content/event.json`
 
@@ -18,8 +18,8 @@ is used. Every field is optional. Use plain text for names or an object such as 
   "date": { "en": "Saturday 12 June 2027", "zh": "2027年6月12日 星期六" },
   "venue": "The Garden Pavilion",
   "albums": {
-    "01-places": { "title": { "en": "Places we love", "zh": "我们爱的地方" }, "perPage": 3 },
-    "02-city-lights": { "title": "City lights", "perPage": 2 }
+    "01-places": { "title": { "en": "Places we love", "zh": "我们爱的地方" } },
+    "02-road-trip": { "title": "Our first road trip" }
   }
 }
 ```
@@ -29,16 +29,15 @@ after changing it.
 
 ### Slideshow albums: `content/slideshow/`
 
-Each folder in `content/slideshow/` is an album, shown in folder-name order, with its photos in file-name order
-(`IMG_2` before `IMG_10`). Number the folders to set the order: `01-trips`, `02-family`. An album's title comes from
-`albums` in `event.json`, or else from its folder name without the number (`02-city-lights` becomes "City lights").
-`perPage` (1 to 3, default 3) sets the automatic maximum. The editor can override it with `slideSizes` in a saved album. For example, `[1, 3, 1]` groups five photos into three slides. Every count must be 1 to 3, and the total must equal the album’s photo count.
+Each album is one slide. Use a separate folder in `content/slideshow/` for each topic and put one to three photos in it. Number folders to set their order, for example `01-trips` and `02-family`. Photos appear in file-name order (`IMG_2` before `IMG_10`). The title comes from `albums` in `event.json` or from the folder name without its number.
+
+Older saves and larger folders open as separate albums for each group of photos. The importer respects existing `slideSizes` or `perPage` settings and numbers additional titles. Rename these albums in the editor, then save.
 
 Photos can be JPEG, PNG or WebP. HEIC (the iPhone default) is not supported, so export those as JPEG first. The
 server turns each photo upright, shrinks it to at most 1920 px, saves it as WebP without any metadata in
 `DATA_DIR/slideshow/` and serves only that copy. Before the first editor save, reloading the big screen picks up added photos. Photo breaks during the game show the same photos full screen.
 
-The two sample albums (`01-places`, `02-city-lights`) are drawn by `scripts/make-sample-photos.ts`. Choose **Start with my photos** in the editor to replace them without deleting any originals. Removed editor uploads stop being served on save. The server cleans up unused copies older than a day at startup and after saves.
+The four sample albums (`01-places`, `02-road-trip`, `03-city-lights`, `04-date-nights`) are drawn by `scripts/make-sample-photos.ts`. Choose **Start with my photos** in the editor to replace them without deleting any originals. Removed editor uploads stop being served on save. The server cleans up unused copies older than a day at startup and after saves.
 
 ### The quiz: `content/quiz.json`
 

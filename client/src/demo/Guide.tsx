@@ -97,13 +97,12 @@ function PlayGuide() {
       <details>
         <summary>Show your own photos</summary>
         <p>
-          Open <b>Host → Slideshow</b>. Choose <b>Start with my photos</b> to clear the sample albums, then{' '}
-          <b>Add photos</b>. Drag a photo or tap the arrows to change its position.
+          Open <b>Host → Slideshow</b> and choose <b>Start with my photos</b>. Each album is one slide. Give it a name
+          such as “How we met” and add one to three photos. You can also add a translation of the title.
         </p>
         <p>
-          Albums start with up to three photos per slide. Choose <b>1</b>, <b>2</b> or <b>3</b> beside a slide to
-          regroup the photos. Choose <b>Preview</b> beside it to check that slide or <b>Reset to auto</b> to regroup the
-          album.
+          Choose <b>+ Add album</b> for the next topic. Drag albums or use the arrows to change their order. Choose{' '}
+          <b>Preview</b> beside an album to see that slide.
         </p>
         <p>
           Enter your names, date and venue. Select <b>Preview</b> to watch the welcome loop or jump to an album. Choose{' '}
