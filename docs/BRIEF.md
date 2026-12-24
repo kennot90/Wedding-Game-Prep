@@ -65,4 +65,4 @@ imported by both.
 
 Run `npm ci` and `npm run build:pages` from the repository root. Open `client/dist-pages/index.html` directly in a browser. Maps, place search and web fonts use the internet. To run the browser check, install Chromium with `npx playwright install chromium` and run `npm run test:pages`.
 
-The Pages build uses the host workspace, guest game, projector and game engine from the live app. The demo keeps the room, quiz and seating plan in memory for one tab. Its slideshow includes only the listed sample illustrations. GitHub Pages serves the built file at the project root and at `try.html`. On a live installation the old `/try.html` link opens the host quiz editor and requires a login.
+The Pages build uses the host workspace, guest game, seat lookup, projector and game engine from the live app. The demo keeps the room, quiz and seating plan in memory for one tab. Its slideshow includes only the listed sample illustrations. GitHub Pages serves the built file at the project root and at `try.html`. On a live installation the old `/try.html` link opens the host quiz editor and requires a login.

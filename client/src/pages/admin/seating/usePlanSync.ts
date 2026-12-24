@@ -3,7 +3,7 @@ import type { AdminToken } from '../../../../../shared/protocol'
 import type { SeatingPlan } from '../../../../../shared/seating'
 import { loadSeating, saveSeating } from './api'
 
-const AUTOSAVE_MS = 700
+const AUTOSAVE_MS = import.meta.env.MODE === 'pages' ? 0 : 700
 
 export type SaveState =
   | { kind: 'idle' }

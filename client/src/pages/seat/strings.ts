@@ -4,7 +4,10 @@ import type { Lang } from '../../../../shared/quiz'
 
 const en = {
   pageTitle: 'Find your seat',
-  lead: 'Type your name to see your table and where it is in the room.',
+  lead:
+    import.meta.env.MODE === 'pages'
+      ? 'Try Alex Tan or 林小雨 to see their table on the floor plan.'
+      : 'Type your name to see your table and where it is in the room.',
   nameLabel: 'Your name',
   namePlaceholder: 'e.g. Mei Lin or 王小明',
   find: 'Find',
@@ -28,7 +31,10 @@ export type SeatKey = keyof typeof en
 
 const zh: Record<SeatKey, string> = {
   pageTitle: '查找座位',
-  lead: '输入您的名字，查看您的桌号和桌子在场内的位置。',
+  lead:
+    import.meta.env.MODE === 'pages'
+      ? '输入 Alex Tan 或林小雨，查看座位和桌子的位置。'
+      : '输入您的名字，查看您的桌号和桌子在场内的位置。',
   nameLabel: '您的名字',
   namePlaceholder: '例如 王小明 或 Mei Lin',
   find: '查找',

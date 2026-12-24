@@ -2,11 +2,11 @@
 
 Run a wedding quiz in English and Chinese. Guests can drop a pin on a map, answer questions about the couple and see the results on the big screen.
 
-**[Try Wedding Prep in your browser](https://kennot90.github.io/wedding-prep/)** · [Edit the quiz](https://kennot90.github.io/wedding-prep/#quiz) · [Plan the tables](https://kennot90.github.io/wedding-prep/#seating)
+**[Try Wedding Prep in your browser](https://kennot90.github.io/Wedding-Game-Prep/)** · [Edit the quiz](https://kennot90.github.io/Wedding-Game-Prep/#quiz) · [Plan the tables](https://kennot90.github.io/Wedding-Game-Prep/#seating) · [Find a seat](https://kennot90.github.io/Wedding-Game-Prep/#seat)
 
 The demo uses the same screens, sample rounds and scoring as the Docker app. No sign-in or download needed.
 
-[![Wedding Prep host controls with the Start game button and the Host, Guest and Big screen tabs](docs/quiz-preview.png)](https://kennot90.github.io/wedding-prep/)
+[![Wedding Prep host controls with the Start game button and the Host, Guest and Big screen tabs](docs/quiz-preview.png)](https://kennot90.github.io/Wedding-Game-Prep/)
 
 ## Rehearse in one tab
 
@@ -16,6 +16,14 @@ The demo uses the same screens, sample rounds and scoring as the Docker app. No 
 4. In the lobby, open **Quiz → Edit**, change a question and choose **Save quiz**. Return to **Host controls → Start game** to play your version. In **Seating**, drag a sample guest to a chair or choose **Room** to arrange the tables.
 
 **Refreshing resets the demo.** The three views share one game in this tab. A QR scan or a new tab starts a separate demo. Maps and place searches use online services. Use sample details when practising.
+
+## Try drag and drop
+
+[Open the seating planner](https://kennot90.github.io/Wedding-Game-Prep/#seating). Drag **Jordan Chen** from **Unseated** to **Seat 4** at **Table 1**. Release when the green ring appears. On a phone, press and hold the name before moving it.
+
+[![Jordan Chen moves from the unseated list to the fourth chair at Table 1](docs/seating.gif)](https://kennot90.github.io/Wedding-Game-Prep/#seating)
+
+Choose **Find seat** in the same tab and search for **Jordan Chen**. The guest sees the table, seat number and a floor plan. To try a fresh [guest lookup](https://kennot90.github.io/Wedding-Game-Prep/#seat), search for **Alex Tan** or **林小雨**.
 
 ## Let guests play on their phones
 
@@ -28,7 +36,7 @@ Guests need a shared game on a Wedding Prep server. [Send the hosting guide to y
 ## 1. Start the live game on your laptop
 
 1. [Install Docker Desktop](https://docs.docker.com/get-docker/) for Mac or Windows. Open it and wait for the engine to start.
-2. [Get the Wedding Prep source ZIP](https://github.com/kennot90/wedding-prep/archive/refs/heads/main.zip) and extract it. Open the folder that contains `compose.local.yaml`. Keep this folder together because the game saves your work here.
+2. [Get the Wedding Prep source ZIP](https://github.com/kennot90/Wedding-Game-Prep/archive/refs/heads/main.zip) and extract it. Open the folder that contains `compose.local.yaml`. Keep this folder together because the game saves your work here.
 3. Double-click **Start on Mac.command** or **Start on Windows.cmd**. The first start downloads and builds the app. Leave Docker Desktop running.
 4. When the [host page](http://127.0.0.1:3090/admin) opens, type `wedding` and select **Log in**. Look for **Lobby** and the green **Connected** indicator.
 
@@ -119,7 +127,17 @@ Docker Desktop runs the game on your computer. To keep it available when the lap
 
 In **Seating**, select **Add table**, choose the number of seats, and name the table. Use **Paste a list** for one guest per line. Drag guests to chairs. In **Room**, position the tables and add landmarks such as the stage and entrance. Wait for **All changes saved**.
 
-Guests can look up a name on [the seat page](http://127.0.0.1:3090/seat). On a public deployment, anyone with the link can search. This page has no guest PIN. Use sample names while rehearsing.
+[![Two round banquet tables with ten chairs each and a list of unseated guests](docs/seating-tables.png)](https://kennot90.github.io/Wedding-Game-Prep/#seating)
+
+| Drag a name to the highlighted chair                                                             | Check the result on a phone                                                                                                     |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| [![Jordan Chen above the highlighted fourth seat](docs/seating-drag.png)](docs/seating-drag.png) | [![Jordan Chen finds Table 1, Seat 4 and the stage and entrance on the floor plan](docs/seat-lookup.png)](docs/seat-lookup.png) |
+
+**Which link should I use?**
+
+- **Trying it out** — [Find a sample seat in your browser](https://kennot90.github.io/Wedding-Game-Prep/#seat). No Docker setup needed.
+- **Testing on your laptop** — [Open the local seat page](http://127.0.0.1:3090/seat) only after starting Wedding Prep in Docker. If the browser cannot connect, start the app from the same folder and wait for **Connected** in Host controls.
+- **At the wedding** — Send guests your own website address ending in **/seat**. Anyone with that link can search by name. There is no guest PIN.
 
 **Import CSV** adds people to the current plan. Create tables first and use the columns `Name,Table,Seat,Note` in that order. Unmatched names stay unseated. Check the result before sharing it. The planner draws round tables. For long tables, Wedding Invite supports table and seat numbers without a floor plan. The two apps do not sync. An exported **Note** is not a meal assignment.
 

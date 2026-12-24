@@ -6,13 +6,11 @@ import {
   type SavedPlan,
   type SeatingPlan,
   type SeatingRefusal,
-  type SeatLookup,
 } from '../../../shared/seating'
-import { publicRoom } from '../../../shared/seatingRoom'
 import type { AdminAuth } from '../auth'
 import type { Config } from '../config'
 import { clientKey, createRateLimiter, type RateLimit } from './rateLimit'
-import { findGuests, normalizeName } from './search'
+import { lookup, normalizeName } from './search'
 import { loadPlan, planVersion, savePlan, seatingFile } from './store'
 
 // Seating: the couple's planner on /admin and the guests' "find my seat" page.
@@ -88,21 +86,4 @@ export function createSeatingRouter({
   })
 
   return router
-}
-
-/** Only the matched guests' names and seats leave the server: no notes, no ids, nobody else. */
-export function lookup(plan: SeatingPlan, query: string): SeatLookup {
-  if (plan.guests.length === 0) return { kind: 'not-ready' }
-  const search = findGuests(plan.guests, query)
-  if (search.kind !== 'found') return search
-  const tables = new Map(plan.tables.map((t) => [t.id, t]))
-  const matches = search.guests.map((guest) => {
-    const table = guest.seat ? tables.get(guest.seat.tableId) : undefined
-    return {
-      name: guest.name,
-      table: table ? { id: table.id, name: table.name } : null,
-      seat: table && guest.seat ? guest.seat.number : null,
-    }
-  })
-  return { kind: 'found', matches, room: publicRoom(plan) }
 }

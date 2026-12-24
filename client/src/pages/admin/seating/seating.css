@@ -226,6 +226,8 @@
 }
 
 .sp-chip--overlay {
+  /* Keep the target chair and its number visible beneath the pointer. */
+  transform: translateY(-48px);
   display: inline-flex;
   align-items: center;
   border-color: var(--rose);

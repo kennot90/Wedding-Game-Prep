@@ -14,6 +14,30 @@ try {
   const click = (name) => page.getByRole('button', { name, exact: true }).first().click()
   await page.goto(new URL('../client/dist-pages/index.html', import.meta.url).href, { waitUntil: 'domcontentloaded' })
   await click('Seating')
+  const jordan = page.getByTestId('unseated').getByText('Jordan Chen')
+  const chair = page.locator('.sp-ring').first().getByRole('button', { name: 'Seat 4', exact: true })
+  const center = async (locator) => {
+    const box = await locator.boundingBox()
+    assert(box)
+    return [box.x + box.width / 2, box.y + box.height / 2]
+  }
+  // Move through the drag threshold before hovering over the chair.
+  await jordan.hover()
+  await page.mouse.down()
+  const [x, y] = await center(chair)
+  await page.mouse.move(x, y, { steps: 24 })
+  await page.locator('.sp-ring__seat.is-over').waitFor()
+  await page.mouse.up()
+  await page.locator('.sp-seat[data-seat="4"]').filter({ hasText: 'Jordan Chen' }).waitFor()
+  await page.getByText(/Saved in this tab · refresh resets the plan/).waitFor()
+  // dnd-kit suppresses clicks for 50 ms after a drop to avoid opening the guest editor.
+  await page.waitForTimeout(100)
+  await click('Find seat')
+  await page.getByLabel('Your name').fill('Jordan Chen')
+  await click('Find')
+  assert.match(await page.locator('.seat__where').innerText(), /Table 1.*Seat 4/)
+  await page.getByRole('img', { name: /Table 1 highlighted/ }).waitFor()
+  await click('Host')
   await click('Add table')
   await page.getByText('Table 3', { exact: true }).first().waitFor()
   await click('Quiz')

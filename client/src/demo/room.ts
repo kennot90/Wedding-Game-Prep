@@ -94,6 +94,10 @@ let plan = SeatingPlanSchema.parse({
     { id: 'one', name: 'Table 1', seats: 10 },
     { id: 'two', name: 'Table 2', seats: 10 },
   ],
+  fixtures: [
+    { id: 'stage', label: 'Stage', at: { x: 50, y: 10 } },
+    { id: 'entrance', label: 'Entrance', at: { x: 50, y: 60 } },
+  ],
   guests: ['Alex Tan', 'Sam Lee', '林小雨', 'Jamie Lim', 'Taylor Wong', 'Jordan Chen'].map((name, i) => ({
     id: String(i + 1),
     name,

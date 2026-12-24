@@ -12,12 +12,12 @@ For a wedding where guests use their own mobile data, run Wedding Prep on a serv
 
 Ask your helper for the game website address and your private host password. The addresses below all use the same site. Replace `quiz.example.com` with the hostname your helper sends you.
 
-| Who needs it | Address                               | What to do                                                                                                                                     |
-| ------------ | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Couple       | `https://quiz.example.com/admin#quiz` | Sign in and edit the questions here, or rehearse in the [demo](https://kennot90.github.io/wedding-prep/#quiz) and choose **Export questions**. |
-| Emcee        | `https://quiz.example.com/admin`      | Sign in privately. If the couple sent you a file, use **Quiz → Import browser quiz** while the game is in the lobby.                           |
-| Projector    | `https://quiz.example.com/screen`     | Show the QR code, questions and scores.                                                                                                        |
-| Guests       | `https://quiz.example.com/play`       | Scan the lobby code, choose a language and enter a name.                                                                                       |
+| Who needs it | Address                               | What to do                                                                                                                                          |
+| ------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Couple       | `https://quiz.example.com/admin#quiz` | Sign in and edit the questions here, or rehearse in the [demo](https://kennot90.github.io/Wedding-Game-Prep/#quiz) and choose **Export questions**. |
+| Emcee        | `https://quiz.example.com/admin`      | Sign in privately. If the couple sent you a file, use **Quiz → Import browser quiz** while the game is in the lobby.                                |
+| Projector    | `https://quiz.example.com/screen`     | Show the QR code, questions and scores.                                                                                                             |
+| Guests       | `https://quiz.example.com/play`       | Scan the lobby code, choose a language and enter a name.                                                                                            |
 
 1. To import a demo quiz, select the exported `quiz.json` and choose **Preview questions**. Check the answers and add any clue photos again. **Save quiz** replaces all rounds. **Discard changes** cancels the preview.
 2. Choose **Host controls → Game lobby → Open big screen window**. Move the new window onto the projector. Keep the host tab and saved quiz files private.
@@ -50,6 +50,8 @@ ROOM_CODE=4827
 GOOGLE_MAPS_API_KEY=
 GOOGLE_MAP_ID=
 ```
+
+**Google Maps is optional.** The GitHub Pages demo and the default Docker setup use OpenStreetMap. If you enable Google Maps on a live site, the browser receives the key through `/api/config`. Use a dedicated browser key, [restrict it to your website and the APIs you use](https://developers.google.com/maps/api-security-best-practices), and keep your `.env` out of Git and shared ZIPs.
 
 4. Fill in the empty password before saving. In nano press **Ctrl+O**, **Enter**, then **Ctrl+X**. Keep `.env` private. The room code appears on the projector and does not protect the host account.
 5. Run the following commands on the server. Caddy handles HTTPS. The local launcher is for your laptop only.

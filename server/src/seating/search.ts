@@ -1,5 +1,6 @@
+import { publicRoom } from '../../../shared/seatingRoom'
 import { pinyin } from 'pinyin-pro'
-import { SEAT_MATCHES_MAX, type Guest } from '../../../shared/seating'
+import { SEAT_MATCHES_MAX, type Guest, type SeatingPlan, type SeatLookup } from '../../../shared/seating'
 
 // Finding a guest by a typed name: any word order, partial words, pinyin for Chinese names, one typo.
 
@@ -111,4 +112,21 @@ export function findGuests(guests: Guest[], rawQuery: string): Search {
   if (candidates.length <= SEAT_MATCHES_MAX) return reply(candidates)
   // Too many loose fits: the best tier alone may still be few enough (an exact full name among many Tans).
   return reply(FITS.map(tier).find((list) => list.length > 0) ?? [])
+}
+
+/** Only the matched guests' names and seats leave the server: no notes, no ids, nobody else. */
+export function lookup(plan: SeatingPlan, query: string): SeatLookup {
+  if (plan.guests.length === 0) return { kind: 'not-ready' }
+  const search = findGuests(plan.guests, query)
+  if (search.kind !== 'found') return search
+  const tables = new Map(plan.tables.map((t) => [t.id, t]))
+  const matches = search.guests.map((guest) => {
+    const table = guest.seat ? tables.get(guest.seat.tableId) : undefined
+    return {
+      name: guest.name,
+      table: table ? { id: table.id, name: table.name } : null,
+      seat: table && guest.seat ? guest.seat.number : null,
+    }
+  })
+  return { kind: 'found', matches, room: publicRoom(plan) }
 }

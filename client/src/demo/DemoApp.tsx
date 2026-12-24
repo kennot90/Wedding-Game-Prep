@@ -8,12 +8,13 @@ import { LiveGame, usePlayTypeScale } from '../pages/play/PlayPage'
 import { PlayBar } from '../pages/play/PlayBar'
 import { LanguageStep, NameStep } from '../pages/play/JoinScreens'
 import type { GuestActions } from '../pages/play/useGuestSession'
+import { SeatPage } from '../pages/seat/SeatPage'
 import { PreviewScreen } from '../pages/screen/ScreenPage'
 import { demoToken, enter, getRoom, guest, leaveGame, respond, send, subscribe } from './room'
 import { content } from './slideshow'
 import './demo.css'
 
-type View = 'host' | 'guest' | 'screen'
+type View = 'host' | 'guest' | 'screen' | 'seat'
 const actions: GuestActions = {
   draft: (req) => {
     respond(req, false)
@@ -22,7 +23,7 @@ const actions: GuestActions = {
 }
 // A QR code on a local copy must never expose the computer's folder name.
 const demoUrl =
-  location.protocol === 'file:' ? 'https://kennot90.github.io/wedding-prep/' : new URL('./', location.href).href
+  location.protocol === 'file:' ? 'https://kennot90.github.io/Wedding-Game-Prep/' : new URL('./', location.href).href
 
 function GuestView() {
   usePlayTypeScale()
@@ -68,7 +69,13 @@ function GuestView() {
 
 function Rehearsal() {
   const [view, setView] = useState<View>(() =>
-    location.hash === '#guest' ? 'guest' : location.hash === '#screen' ? 'screen' : 'host',
+    location.hash === '#seat'
+      ? 'seat'
+      : location.hash === '#guest'
+        ? 'guest'
+        : location.hash === '#screen'
+          ? 'screen'
+          : 'host',
   )
   const room = useSyncExternalStore(subscribe, getRoom)
   const { lang } = useLang()
@@ -99,9 +106,12 @@ function Rehearsal() {
           <button aria-pressed={view === 'screen'} onClick={() => setView('screen')}>
             Big screen
           </button>
+          <button aria-pressed={view === 'seat'} onClick={() => setView('seat')}>
+            Find seat
+          </button>
         </nav>
         <a
-          href="https://github.com/kennot90/wedding-prep#let-guests-play-on-their-phones"
+          href="https://github.com/kennot90/Wedding-Game-Prep#let-guests-play-on-their-phones"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -119,6 +129,7 @@ function Rehearsal() {
         />
       </section>
       {view === 'guest' && <GuestView />}
+      {view === 'seat' && <SeatPage />}
       {view === 'screen' && <PreviewScreen snapshot={{ ...screen, joinUrl: demoUrl + '#guest' }} content={content} />}
       {view === 'guest' && guest(room) && room.phase.name === 'lobby' && (
         <button className="demo-return" onClick={() => setView('host')}>

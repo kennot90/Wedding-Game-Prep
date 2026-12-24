@@ -63,6 +63,7 @@
 .rehearsal .admin-shell {
   height: 100%;
 }
+.rehearsal .seat,
 .rehearsal .screen.play {
   height: calc(100dvh - var(--demo-height));
 }
@@ -86,7 +87,7 @@
   cursor: pointer;
   z-index: 1500;
 }
-@media (max-width: 850px) {
+@media (max-width: 940px) {
   .demo-bar {
     padding: 0 12px;
     gap: 6px;
@@ -98,7 +99,7 @@
     padding: 9px 13px;
   }
 }
-@media (max-width: 590px) {
+@media (max-width: 680px) {
   .rehearsal {
     --demo-height: calc(52px + env(safe-area-inset-top));
   }
@@ -116,7 +117,7 @@
     display: none;
   }
   .demo-bar button {
-    padding: 10px 12px;
+    padding: 10px clamp(6px, 2.3vw, 12px);
   }
   .rehearsal .admin-tabs {
     padding: 8px;
@@ -125,5 +126,14 @@
   .rehearsal .admin-tabs button {
     font-size: 14px;
     padding: 4px;
+  }
+}
+
+@media (max-width: 380px) {
+  .demo-title {
+    display: none;
+  }
+  .demo-bar {
+    justify-content: center;
   }
 }

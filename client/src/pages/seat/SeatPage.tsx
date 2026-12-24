@@ -19,8 +19,14 @@ export function SeatPage() {
   const trimmed = query.trim()
 
   useEffect(() => {
+    const previousTitle = document.title
+    const previousLanguage = document.documentElement.lang
     document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : 'en'
     document.title = st(lang, 'pageTitle')
+    return () => {
+      document.title = previousTitle
+      document.documentElement.lang = previousLanguage
+    }
   }, [lang])
 
   // Results follow the typing after a short pause; the Find button skips the wait.
