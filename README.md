@@ -1,19 +1,30 @@
 # Wedding Prep
 
-**[Open Wedding Prep in your browser](https://kennot90.github.io/Wedding-Game-Prep/)** · [How to play](https://kennot90.github.io/Wedding-Game-Prep/#guide)
+I built Wedding Prep because I wanted a game about the two of us that everyone at our wedding could play together.
 
-Play in **English, 中文, Español or မြန်မာ**. [Choose the languages](https://kennot90.github.io/Wedding-Game-Prep/#quiz) for your quiz, edit the questions, or arrange the tables. The app opens as one standalone HTML page. You can try it without installing Docker, signing in, or downloading anything.
+**“Where did we first meet?”** A friend who was there might know the exact spot. A relative meeting one of us for the first time can still take a guess. Both drop a pin on a map. When the guesses appear on the big screen, we get to tell the story.
 
-**For your first round**, choose **Start game**. Tap the map near the Merlion in Singapore. Choose **Confirm**, then **Big screen** to see the answer.
+I started with **English and Chinese** because I didn’t want anyone waiting for a translation while the clock was ticking. Today, the quiz also supports **Spanish and Burmese**. You can put any two languages on the big screen and offer all four on guests’ phones. I’d love to see that list grow.
 
-| What do you want to do?                   | Where to start                                                                                                                                                                                                                              |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Try the quiz or seating planner           | [Edit questions](https://kennot90.github.io/Wedding-Game-Prep/#quiz), [arrange tables](https://kennot90.github.io/Wedding-Game-Prep/#seating), or [find a sample seat](https://kennot90.github.io/Wedding-Game-Prep/#seat) in your browser. |
-| Keep a copy of the demo                   | [Open the guide](https://kennot90.github.io/Wedding-Game-Prep/#guide) and choose **Save standalone HTML**. Double-click **Wedding Prep.html** on your laptop to reopen it.                                                                  |
-| Keep changes between sessions on a laptop | [Install Docker Desktop](#install-docker-desktop) and start the laptop app.                                                                                                                                                                 |
-| Collect answers from guest phones         | [Rehearse on private Wi-Fi](docs/PHONE-REHEARSAL.md) or [give your website helper the hosting guide](docs/HOSTING.md).                                                                                                                      |
+Before the game, there’s **“Where am I sitting?”** Couples and their helpers can drag names between tables, even after a last-minute change. Guests can look up their seats on a floor plan. I’d like them to see [what’s for dinner](#try-drag-and-drop) there, too.
 
-The HTML file starts with the sample wedding each time. To keep your edits, use **Save quiz** in the editor, then **All rounds → Export questions** and **Seating → Export CSV** before closing the tab. Keep the files private. The quiz file includes answers and map pins. Keep the original photos separately.
+**[Try the wedding quiz](https://kennot90.github.io/Wedding-Game-Prep/)** · [Arrange the tables](https://kennot90.github.io/Wedding-Game-Prep/#seating) · [Find a sample seat](https://kennot90.github.io/Wedding-Game-Prep/#seat)
+
+<p>
+  <a href="docs/first-meeting.png"><img src="docs/first-meeting.png" width="76%" style="width:76%;display:inline-block" alt="The projector asks Where did we first meet? in English and Chinese."></a>
+  <a href="docs/first-meeting-phone.png"><img src="docs/first-meeting-phone.png" width="19.75%" style="width:19.75%;display:inline-block" alt="A guest playing in Chinese drops a pin on the map of Singapore."></a>
+</p>
+
+## Rehearse in one tab
+
+[Open the browser demo](https://kennot90.github.io/Wedding-Game-Prep/) to try a sample wedding without an account, installation, or download. The [in-app guide](https://kennot90.github.io/Wedding-Game-Prep/#guide) is under **How to use** on a laptop or **Guide** on a phone.
+
+1. Choose **Start game** to play as Alex. Tap the map near the Merlion in Singapore, then choose **Confirm**. This first round is practice.
+2. Choose **Big screen** at the top to see the answer. Switch back to **Guest** for the next question. Choose **Host** to pause the game or **Reset to lobby** to end the rehearsal.
+3. To try joining with your own name, start in **Guest**, choose a language and join. Switch to **Host** and choose **Start game**.
+4. In the lobby, open **Quiz → Edit**, change a question and choose **Save quiz**. Return to **Host controls → Start game** to play your version. In **Seating**, drag a sample guest to a chair or choose **Room** to arrange the tables.
+
+**Refreshing resets the demo.** Switch views in the same tab to follow one game. A QR scan or a new tab starts a separate demo. Maps and place searches use online services. Use sample details when practising.
 
 [![Wedding Prep host controls with the Start game button and the Host, Guest and Big screen tabs](docs/quiz-preview.png)](https://kennot90.github.io/Wedding-Game-Prep/)
 
@@ -30,17 +41,6 @@ The HTML file starts with the sample wedding each time. To keep your edits, use 
 
 The sample includes all four languages. Older quizzes open in English and Chinese. The host controls are in English. [Find seat](https://kennot90.github.io/Wedding-Game-Prep/#seat) has its own language menu. Try searching for `မေသက်` to see a sample seat.
 
-## Rehearse in one tab
-
-Choose **How to use** at the top of the app to open the guide. On a phone, choose **Guide**.
-
-1. Choose **Start game** to play as Alex. Tap the map near the Merlion in Singapore, then choose **Confirm**. This first round is practice.
-2. Choose **Big screen** at the top to see the answer. Switch back to **Guest** for the next question. Choose **Host** to pause the game or **Reset to lobby** to end the rehearsal.
-3. To try joining with your own name, start in **Guest**, choose a language and join. Switch to **Host** and choose **Start game**.
-4. In the lobby, open **Quiz → Edit**, change a question and choose **Save quiz**. Return to **Host controls → Start game** to play your version. In **Seating**, drag a sample guest to a chair or choose **Room** to arrange the tables.
-
-**Refreshing resets the demo.** Switch views in the same tab to follow one game. A QR scan or a new tab starts a separate demo. Maps and place searches use online services. Use sample details when practising.
-
 ## Try drag and drop
 
 [Open the seating planner](https://kennot90.github.io/Wedding-Game-Prep/#seating). Drag **Jordan Chen** from **Unseated** to **Seat 4** at **Table 1**. Release when the green ring appears. On a phone, press and hold the name before moving it.
@@ -48,6 +48,18 @@ Choose **How to use** at the top of the app to open the guide. On a phone, choos
 [![Jordan Chen moves from the unseated list to the fourth chair at Table 1](docs/seating.gif)](https://kennot90.github.io/Wedding-Game-Prep/#seating)
 
 Choose **Find seat** in the same tab and search for **Jordan Chen**. The guest sees the table, seat number and a floor plan. To try a fresh [guest lookup](https://kennot90.github.io/Wedding-Game-Prep/#seat), search for **Alex Tan** or **林小雨**.
+
+**What about dinner?** Showing the menu on this page is still an idea for Wedding Prep. The separate Wedding Invite app can already show guests their assigned menu alongside their seat. The two apps don’t sync.
+
+## Keep your work or host a live game
+
+| What do you want to do?                   | Where to start                                                                                                                                                             |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Keep a copy of the demo                   | [Open the guide](https://kennot90.github.io/Wedding-Game-Prep/#guide) and choose **Save standalone HTML**. Double-click **Wedding Prep.html** on your laptop to reopen it. |
+| Keep changes between sessions on a laptop | [Install Docker Desktop](#install-docker-desktop) and start the laptop app.                                                                                                |
+| Collect answers from guest phones         | [Rehearse on private Wi-Fi](docs/PHONE-REHEARSAL.md) or [give your website helper the hosting guide](docs/HOSTING.md).                                                     |
+
+To keep your edits, use **Save quiz** in the editor, then **All rounds → Export questions** and **Seating → Export CSV** before closing the tab. Keep the files private. The quiz file includes answers and map pins. Keep the original photos separately.
 
 ## Let guests play on their phones
 
