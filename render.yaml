@@ -1,0 +1,20 @@
+# One wedding per service. A single disk holds both the editor files and the game state.
+services:
+  - type: web
+    name: wedding-prep
+    runtime: docker
+    region: singapore
+    plan: 0.5c-512mb
+    autoDeployTrigger: 'off'
+    healthCheckPath: /healthz
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CONTENT_DIR
+        value: /var/data/content
+      - key: DATA_DIR
+        value: /var/data/data
+    disk:
+      name: wedding
+      mountPath: /var/data
+      sizeGB: 1
