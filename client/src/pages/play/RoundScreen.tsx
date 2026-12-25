@@ -28,7 +28,7 @@ interface Props {
 
 export function RoundScreen({ stage, rounds, offsetMs, lang, connected, actions }: Props) {
   const questionId = stage.question.id
-  const mapProvider = useMapProvider()
+  const mapProvider = useMapProvider(lang)
   const [local, dispatch] = useReducer(roundReducer, stage.name === 'question' ? stage.mine : null, initialRound)
 
   // Each snapshot is a new stage object, so this runs once per snapshot from the server.

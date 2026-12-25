@@ -1,14 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MAX_ALBUM_PHOTOS, type Album, type Presentation, type SlideshowPhoto } from '../../../../../shared/event'
+import {
+  timingLimits,
+  MAX_ALBUM_PHOTOS,
+  type Album,
+  type Presentation,
+  type SlideshowPhoto,
+} from '../../../../../shared/event'
 import type { AdminSnapshot, AdminToken } from '../../../../../shared/protocol'
-import { defaultLanguages, languageNames, type I18nText } from '../../../../../shared/quiz'
-import { pick } from '../../../../../shared/i18n'
+import { languageNames, languageTag, type Lang, type I18nText } from '../../../../../shared/quiz'
+import { slideText } from '../../../../../shared/i18n'
 import { QuizLanguages } from '../../../lang'
 import { Welcome, SlidePreview } from '../../screen/Welcome'
 import { DISPLAY_FONTS } from '../../screen/ScreenPage'
 import { loadPresentation, screenContent } from '../../screen/useScreenContent'
 import { ConfirmDialog } from '../ConfirmDialog'
-import { localPhoto, originalAlbums, publish } from './photos'
+import { PHOTO_ACCEPT, PHOTO_PRESETS } from '../../../../../shared/photos'
+import { photoLimits, readPhoto } from '../photo'
+import { originalAlbums, publish } from './photos'
 import './slideshow.css'
 
 export type DemoSlides = { sample: Presentation; save: (show: Presentation) => void }
@@ -101,9 +109,9 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
         )}
       </main>
     )
-  const languages = snapshot.languages ?? defaultLanguages
-  const text = (value: I18nText | null) => (value ? pick(languages[0], value) : '')
-  const [first, second] = languages
+  const languages = snapshot.languages
+  const text = (value: I18nText | null) => (value ? slideText(languages, value) : '')
+  const [first] = languages
   const update = (patch: Partial<Presentation>) => {
     setDraft({ ...draft, ...patch })
     setNotice('')
@@ -157,9 +165,9 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
     for (const [i, file] of list.entries()) {
       setBusy(`Reading photo ${i + 1} of ${list.length}…`)
       try {
-        const photo = await localPhoto(file)
-        files.current.set(photo.url, file)
-        photos.push(photo)
+        const { url, width, height, original } = await readPhoto(file)
+        files.current.set(url, original)
+        photos.push({ url, width, height })
       } catch (e) {
         problems.push(file.name + ' — ' + errorText(e))
       }
@@ -214,7 +222,8 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
   }
   const valid =
     draft.albums.every((a) => text(a.title).trim() && Object.values(a.title).every((t) => t?.trim())) &&
-    Object.values(draft.event).every((value) => !value || text(value).trim())
+    text(draft.event.title).trim() &&
+    Object.values(draft.event).every((value) => !value || Object.values(value).every((t) => t?.trim()))
   const sample =
     draft.version === 'original' &&
     draft.albums.length === 4 &&
@@ -320,7 +329,7 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
             hidden
             ref={input}
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept={PHOTO_ACCEPT}
             multiple
             aria-label="Slideshow photos"
             onChange={(e) => {
@@ -431,33 +440,14 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
                     </button>
                   </div>
                 </header>
-                <div className="show-fields">
-                  <label>
-                    Album name
-                    <input
-                      id={'album-name-' + album.id}
-                      className="admin-input"
-                      maxLength={55}
-                      value={name}
-                      onChange={(e) => edit(index, { title: { ...album.title, [first]: e.target.value } })}
-                    />
-                  </label>
-                  <label>
-                    {languageNames[second]} (optional)
-                    <input
-                      className="admin-input"
-                      maxLength={55}
-                      placeholder="Translation"
-                      value={album.title[second] ?? ''}
-                      onChange={(e) => {
-                        const title = { ...album.title, [first]: name }
-                        if (e.target.value) title[second] = e.target.value
-                        else delete title[second]
-                        edit(index, { title })
-                      }}
-                    />
-                  </label>
-                </div>
+                <SlideFields
+                  label="Album name"
+                  languages={languages}
+                  value={album.title}
+                  maxLength={55}
+                  id={'album-name-' + album.id}
+                  onChange={(title) => edit(index, { title })}
+                />
                 <div className="show-grid">
                   {album.photos.map((photo, i) => (
                     <div
@@ -541,24 +531,29 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
             </button>
           )}
           <p className="admin-small admin-muted">
-            JPEG, PNG or WebP · up to 30 MB each. The first photo sets the welcome background.
+            {photoLimits}. Slides fit within {PHOTO_PRESETS.slideshow.edge} px. The first photo sets the welcome
+            background. <a href="#photos">Check photos first</a>
           </p>
         </section>
         <section className="admin-card show-settings">
           <h3>Welcome screen</h3>
+          <p className="admin-muted">
+            Use the two languages saved in Quiz. Enter shared details once. A hint in an empty field shows the fallback
+            text.
+          </p>
           {(['names', 'title', 'date', 'venue'] as const).map((key) => (
-            <label key={key}>
-              {{ names: 'Couple’s names', title: 'Occasion', date: 'Date', venue: 'Venue' }[key]}
-              <input
-                className="admin-input"
-                maxLength={key === 'names' ? 45 : 80}
-                value={text(draft.event[key])}
-                onChange={(e) => {
-                  const value = e.target.value
-                  update({ event: { ...draft.event, [key]: value || key === 'title' ? { en: value } : null } })
-                }}
-              />
-            </label>
+            <SlideFields
+              key={key}
+              languages={languages}
+              label={{ names: 'Couple’s names', title: 'Occasion', date: 'Date', venue: 'Venue' }[key]}
+              maxLength={key === 'names' ? 45 : 80}
+              value={draft.event[key] ?? {}}
+              onChange={(value) =>
+                update({
+                  event: { ...draft.event, [key]: key === 'title' || Object.keys(value).length ? value : null },
+                })
+              }
+            />
           ))}
           <h3>Timing</h3>
           {(['welcomeSeconds', 'seconds'] as const).map((key) => (
@@ -569,7 +564,10 @@ export function SlideshowEditor({ active, token, demo, snapshot }: Props) {
                 value={draft[key]}
                 onChange={(e) => update({ [key]: Number(e.target.value) })}
               >
-                {Array.from({ length: key === 'seconds' ? 27 : 57 }, (_, i) => i + 4).map((n) => (
+                {Array.from(
+                  { length: timingLimits[key].max - timingLimits[key].min + 1 },
+                  (_, i) => i + timingLimits[key].min,
+                ).map((n) => (
                   <option key={n} value={n}>
                     {n} seconds
                   </option>
@@ -660,7 +658,7 @@ function Preview({
               (a) =>
                 a.photos.length > 0 && (
                   <option key={a.id} value={'album:' + a.id}>
-                    {pick(snapshot.languages?.[0] ?? 'en', a.title)}
+                    {slideText(snapshot.languages, a.title)}
                   </option>
                 ),
             )}
@@ -673,7 +671,7 @@ function Preview({
       <div className="show-frame">
         <div className="scr scr--welcome">
           <div className="scr__stage">
-            <QuizLanguages.Provider value={snapshot.languages ?? defaultLanguages}>
+            <QuizLanguages.Provider value={snapshot.languages}>
               {start === 'welcome' ? (
                 <Welcome content={content} />
               ) : (
@@ -684,5 +682,46 @@ function Preview({
         </div>
       </div>
     </dialog>
+  )
+}
+
+function SlideFields({
+  label,
+  languages,
+  value,
+  maxLength,
+  id,
+  onChange,
+}: {
+  label: string
+  languages: Lang[]
+  value: I18nText
+  maxLength: number
+  id?: string
+  onChange: (text: I18nText) => void
+}) {
+  const edit = (lang: Lang, text: string) => {
+    const next = { ...value }
+    if (text) next[lang] = text
+    else delete next[lang]
+    onChange(next)
+  }
+  return (
+    <div className="show-fields">
+      {languages.map((lang, i) => (
+        <label key={lang}>
+          {label} · {languageNames[lang]}
+          <input
+            id={i === 0 ? id : undefined}
+            className="admin-input"
+            lang={languageTag(lang)}
+            maxLength={maxLength}
+            value={value[lang] ?? ''}
+            placeholder={slideText(languages, value)}
+            onChange={(e) => edit(lang, e.target.value)}
+          />
+        </label>
+      ))}
+    </div>
   )
 }

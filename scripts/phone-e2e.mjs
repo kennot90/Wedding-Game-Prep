@@ -24,7 +24,7 @@ const { values: opt } = parseArgs({
     'all-shots': { type: 'boolean', default: false },
   },
 })
-const PASSWORD = process.env.ADMIN_PASSWORD ?? 'wedding'
+const PASSWORD = process.env.ADMIN_PASSWORD ?? (opt.url ? 'wedding' : crypto.randomUUID())
 const MIN_PROMPT_PX = 14
 /** Answer tiles may shrink below this to fit, but it is reported: older guests may struggle to read it. */
 const SMALL_TILE_PX = 12
@@ -124,8 +124,8 @@ async function run() {
   const host = await connectHost(server.url, PASSWORD)
   await host.command({ type: 'reset' })
   await host.command({ type: 'set-auto', auto: { on: false } })
-  const { roomCode, languages = ['en', 'zh'] } = await (await fetch(`${server.url}/api/config`)).json()
-  const holdout = await joinHoldout(server.url, roomCode)
+  const { roomCode, languages } = await (await fetch(`${server.url}/api/config`)).json()
+  const holdout = await joinHoldout(server.url, roomCode, languages[0])
 
   const browsers = { webkit: await webkit.launch(), chromium: await chromium.launch(), dark: await launchDark() }
   for (const profile of PROFILES)

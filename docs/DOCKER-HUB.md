@@ -6,7 +6,7 @@
 
 The [public GitHub package](https://github.com/kennot90/Wedding-Game-Prep/pkgs/container/wedding-game-prep) supports Linux AMD64 and ARM64. No registry login is required. The image contains the app and sample illustrations. Your saved wedding stays in your own folders.
 
-1. Follow [Set up one server](HOSTING.md#set-up-one-server) through the HTTPS hostname and `.env` steps. Keep the extracted folder for Compose, Caddy and the sample content.
+1. Follow [Set up one server](HOSTING.md#set-up-one-server) through the HTTPS hostname and `.env` steps. Set a private `ADMIN_PASSWORD` of at least 12 characters in `.env` before starting. [Password changes](HOSTING.md#change-the-host-password) require recreating the app container. Keep the extracted folder for Compose, Caddy and the sample content.
 2. Add this line to the server’s `.env` file.
 
 ```dotenv

@@ -8,7 +8,7 @@ import { trackAllIn } from './answers'
 import { nextAutoStep, runDue } from './auto'
 import { quizMedia } from './media'
 import type { Change, Room } from './model'
-import { adminSnapshot, playerSnapshot, screenSnapshot } from './snapshots'
+import { snapshotsFor } from './snapshots'
 import { replaceQuiz } from './room'
 import { registerSockets, roleRoom } from './sockets'
 import { loadRooms, saveQuiz, saveRooms } from './storage'
@@ -52,11 +52,12 @@ export function registerGame(deps: GameDeps): Game {
       if (!latest) return
       const now = Date.now()
       lastBroadcast.set(room.code, now)
+      const snapshots = snapshotsFor(latest, config.publicUrl, now)
       for (const player of latest.players)
         if (player.presence.kind === 'online')
-          io.to(roleRoom(room.code, `player:${player.id}`)).emit('player:snapshot', playerSnapshot(latest, player, now))
-      io.to(roleRoom(room.code, 'screen')).emit('screen:snapshot', screenSnapshot(latest, config.publicUrl, now))
-      io.to(roleRoom(room.code, 'admin')).emit('admin:snapshot', adminSnapshot(latest, config.publicUrl, now))
+          io.to(roleRoom(room.code, `player:${player.id}`)).emit('player:snapshot', snapshots.player(player))
+      io.to(roleRoom(room.code, 'screen')).emit('screen:snapshot', snapshots.screen)
+      io.to(roleRoom(room.code, 'admin')).emit('admin:snapshot', snapshots.admin)
     }, delay)
     timer.unref()
     broadcasts.set(room.code, timer)

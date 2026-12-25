@@ -1,7 +1,7 @@
-import { languageTag, defaultLanguages } from '../../../shared/quiz'
+import { languageTag } from '../../../shared/quiz'
 import { useMemo, useState, useSyncExternalStore } from 'react'
-import { adminSnapshot, playerSnapshot, screenSnapshot } from '../../../server/src/game/snapshots'
-import type { AdminCommand } from '../../../shared/protocol'
+import { snapshotsFor } from '../../../server/src/game/snapshots'
+import type { AdminCommand, PlayerSnapshot } from '../../../shared/protocol'
 import { CrashScreen } from '../CrashScreen'
 import { GuestLanguages, LangProvider, useLang } from '../lang'
 import { navigate, useNavigation } from '../pages/admin/navigation'
@@ -28,26 +28,19 @@ const actions: GuestActions = {
 const demoUrl =
   location.protocol === 'file:' ? 'https://kennot90.github.io/Wedding-Game-Prep/' : new URL('./', location.href).href
 
-function GuestView() {
+function GuestView({ snapshot }: { snapshot: PlayerSnapshot | null }) {
   usePlayTypeScale()
-  const room = useSyncExternalStore(subscribe, getRoom)
   const { lang } = useLang()
   const [languagePicked, pickLanguage] = useState(false)
   const [name, setName] = useState('')
-  const player = guest(room)
   const join = () => {
     if (!name.trim()) return
     enter(name.trim(), lang)
   }
   return (
     <div className="screen play" lang={languageTag(lang)}>
-      {player ? (
-        <LiveGame
-          live={{ snapshot: playerSnapshot(room, player, Date.now()), offsetMs: 0 }}
-          connected
-          actions={actions}
-          onLeave={leaveGame}
-        />
+      {snapshot ? (
+        <LiveGame live={{ snapshot, offsetMs: 0 }} connected actions={actions} onLeave={leaveGame} />
       ) : (
         <>
           <PlayBar me={null} reconnecting={false} />
@@ -77,7 +70,7 @@ function Rehearsal() {
   const { view, host: hostView } = navigation
   const room = useSyncExternalStore(subscribe, getRoom)
   const { lang: preferred } = useLang()
-  const languages = room.quiz.languages ?? defaultLanguages
+  const languages = room.quiz.languages
   const lang = languages.includes(preferred) ? preferred : languages[0]
   const run = async (cmd: AdminCommand) => {
     if (cmd.type === 'start' && room.phase.name === 'lobby') enter('Alex', lang)
@@ -85,9 +78,8 @@ function Rehearsal() {
     if (result.ok && cmd.type === 'start') navigate('guest')
     return result
   }
-  const now = Date.now()
-  const screen = screenSnapshot(room, demoUrl, now)
-  const host = adminSnapshot(room, demoUrl, now)
+  const { screen, admin: host, player } = snapshotsFor(room, demoUrl, Date.now())
+  const currentGuest = guest(room)
 
   return (
     <div className="rehearsal">
@@ -128,12 +120,12 @@ function Rehearsal() {
       </section>
       {view === 'guest' && (
         <GuestLanguages languages={languages}>
-          <GuestView />
+          <GuestView snapshot={currentGuest ? player(currentGuest) : null} />
         </GuestLanguages>
       )}
       {view === 'seat' && <SeatPage />}
       {view === 'screen' && <PreviewScreen snapshot={{ ...screen, joinUrl: demoUrl + '#guest' }} content={content} />}
-      {view === 'guest' && guest(room) && room.phase.name === 'lobby' && (
+      {view === 'guest' && currentGuest && room.phase.name === 'lobby' && (
         <button className="demo-return" onClick={() => navigate(hostView)}>
           Go to Host to start the game
         </button>

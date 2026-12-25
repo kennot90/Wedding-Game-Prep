@@ -199,3 +199,15 @@
   font-size: calc(48 * var(--u) * var(--fit, 1));
   text-wrap: balance;
 }
+
+.scr-title-card__pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.scr-title-card__names:has(.scr-title-card__dot) {
+  font-size: calc(108 * var(--u) * var(--fit, 1));
+}
+.scr-title-card [lang='my'] {
+  line-height: 1.5;
+}

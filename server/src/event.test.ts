@@ -17,7 +17,7 @@ describe('loadEvent', () => {
   it('reads event.json before the example, and the example before the defaults', () => {
     expect(loadEvent(dir).names).toBeUndefined()
     write('event.example.json', { names: 'Alex & Sam' })
-    expect(loadEvent(dir).names).toEqual({ en: 'Alex & Sam', zh: 'Alex & Sam' })
+    expect(loadEvent(dir).names).toEqual({ en: 'Alex & Sam' })
     write('event.json', { names: { en: 'Robin & Lee', zh: '罗宾和李' } })
     expect(loadEvent(dir).names).toEqual({ en: 'Robin & Lee', zh: '罗宾和李' })
   })

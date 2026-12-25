@@ -1,7 +1,7 @@
 // Drives the seating planner (mouse, then touch on a tablet) and the guests' /seat page in Chromium.
 // It REPLACES the seating plan, so run it only against a dev server with a throwaway data folder:
-//   PORT=3141 SERVER_PORT=3141 CLIENT_PORT=5241 ADMIN_PASSWORD=secret DATA_DIR=/tmp/seating-e2e npm run dev
-//   ADMIN_PASSWORD=secret node scripts/seating-e2e.mjs http://localhost:5241 e2e-screenshots
+//   PORT=3141 SERVER_PORT=3141 CLIENT_PORT=5241 ADMIN_PASSWORD=temporary-test-only DATA_DIR=/tmp/seating-e2e npm run dev
+//   ADMIN_PASSWORD=temporary-test-only node scripts/seating-e2e.mjs http://localhost:5241 e2e-screenshots
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'

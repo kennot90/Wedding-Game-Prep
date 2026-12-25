@@ -1,5 +1,4 @@
 import { QuizLanguages } from '../../lang'
-import { defaultLanguages } from '../../../../shared/quiz'
 // Shared screen styles load before each view's own stylesheet so the views can override them.
 import './screen.css'
 import { useEffect, type ReactNode } from 'react'
@@ -52,7 +51,7 @@ export function ScreenPage() {
         <Shell dark={onPhotos(feed.latest.snap)}>
           <Stage received={feed.latest} content={content} />
           {!feed.connected && (
-            <QuizLanguages.Provider value={feed.latest.snap.languages ?? defaultLanguages}>
+            <QuizLanguages.Provider value={feed.latest.snap.languages}>
               <Bi k="reconnecting" className="scr-offline" layout="inline" />
             </QuizLanguages.Provider>
           )}
@@ -81,7 +80,7 @@ function onPhotos(snap: ScreenSnapshot): boolean {
 
 function Stage(props: { received: Received; content: ScreenContent }) {
   return (
-    <QuizLanguages.Provider value={props.received.snap.languages ?? defaultLanguages}>
+    <QuizLanguages.Provider value={props.received.snap.languages}>
       <StageContent {...props} />
     </QuizLanguages.Provider>
   )

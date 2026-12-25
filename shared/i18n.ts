@@ -422,6 +422,12 @@ export function pick(lang: Lang, text: I18nText): string {
   return text[lang] ?? text.en ?? Object.values(text).find(Boolean) ?? ''
 }
 
+// Prefer either selected translation over a caption in an unrelated language.
+export function slideText(languages: Lang[], text: I18nText): string {
+  const [first, second] = languages
+  return text[first] ?? text[second] ?? pick(first, text)
+}
+
 export function formatKm(km: number): string {
   const metres = Math.round(km * 1000)
   if (metres < 1000) return `${metres} m`

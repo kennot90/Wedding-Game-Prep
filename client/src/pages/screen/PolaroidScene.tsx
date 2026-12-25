@@ -1,6 +1,6 @@
 import { useQuizLanguages } from '../../lang'
 import { languageTag } from '../../../../shared/quiz'
-import { pick } from '../../../../shared/i18n'
+import { slideText } from '../../../../shared/i18n'
 import { type CSSProperties } from 'react'
 import { placements, windowAspect } from './polaroids'
 import type { LoadedAlbum } from './welcomeScenes'
@@ -17,7 +17,9 @@ export function Polaroids({
   mirror: boolean
   onBroken: (url: string) => void
 }) {
-  const [first, second] = useQuizLanguages()
+  const languages = useQuizLanguages()
+  const [first, second] = languages
+  const primary = slideText(languages, album.title)
   const { title, prints } = album
   const placed = placements(prints, mirror)
   return (
@@ -25,10 +27,10 @@ export function Polaroids({
       <header className="scr-polaroids__heading">
         <div className="scr-polaroids__title">
           <span className="scr-polaroids__script" lang={languageTag(first)}>
-            {pick(first, title)}
+            {primary}
           </span>
           {/* The same words twice (a name, an English-only title) read as a stutter, so show them once. */}
-          {title[second] && title[second] !== pick(first, title) && (
+          {title[second] && title[second] !== primary && (
             <span className="scr-polaroids__brush" lang={languageTag(second)}>
               {title[second]}
             </span>

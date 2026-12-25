@@ -3,12 +3,12 @@ import path from 'node:path'
 import express, { Router, type NextFunction, type Request, type Response } from 'express'
 import multer from 'multer'
 import type { ZodIssue } from 'zod'
-import { UPLOAD_LIMITS } from '../../../shared/protocol'
+import { PHOTO_MAX_BYTES } from '../../../shared/photos'
 import { QuizSchema, type LatLng, type Quiz } from '../../../shared/quiz'
 import type { AdminAuth } from '../auth'
 import type { Config } from '../config'
 import type { Game } from '../game'
-import { sniffMedia } from './sniff'
+import { photoMime, sniffMedia } from '../../../shared/sniff'
 import { prepareCluePhoto } from './photo'
 
 // The host's quiz editor on /admin. Every route is admin only.
@@ -31,7 +31,8 @@ export type PhotoResponse = { ok: true; src: string; gps: LatLng | null; width: 
 
 const receivePhoto = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: UPLOAD_LIMITS.imageBytes, files: 1, fields: 0 },
+  // Multer signals the limit when it is reached. Allow exactly the advertised size.
+  limits: { fileSize: PHOTO_MAX_BYTES + 1, files: 1, fields: 0 },
 }).single('file')
 
 const toIssue = (issue: ZodIssue): QuizIssue => ({ path: issue.path.join('.'), message: issue.message })
@@ -88,11 +89,13 @@ export function quizEditorRouter({ config, auth, game }: QuizEditorDeps): Router
 
   async function storePhoto(req: Request, res: Response) {
     if (!req.file) return refuse(res, 400, { ok: false, error: 'no-file' })
+    if (req.file.size > PHOTO_MAX_BYTES) return refuse(res, 413, { ok: false, error: 'too-large' })
     const media = sniffMedia(req.file.buffer.subarray(0, 64))
     if (media?.kind !== 'image') return refuse(res, 415, { ok: false, error: 'wrong-type' })
     // sharp's prebuilt binaries cannot decode HEIC, the iPhone default.
     if (media.mime === 'image/heic' || media.mime === 'image/heif')
       return refuse(res, 415, { ok: false, error: 'heic' })
+    if (!photoMime(media)) return refuse(res, 415, { ok: false, error: 'wrong-type' })
     try {
       const photo = await prepareCluePhoto(req.file.buffer, path.join(config.contentDir, 'media'))
       const body: PhotoResponse = {

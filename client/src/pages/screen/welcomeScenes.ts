@@ -1,5 +1,6 @@
 import type { I18nText } from '../../../../shared/quiz'
-import { PAGE_MS, type Print } from './polaroids'
+import type { Print } from './polaroids'
+import { defaultTiming, PHOTOS_PER_BREAK } from '../../../../shared/event'
 
 // The Welcome loop on the big screen, from guests arriving until the game: the welcome card (event, names, date,
 // QR code), then each slideshow album as polaroid prints, and round again. Photo breaks show the same photos full
@@ -34,15 +35,13 @@ export type Scene =
   | { kind: 'welcome'; backdrop: Slide | null }
   | { kind: 'album'; album: LoadedAlbum; mirror: boolean; backdrop: Slide | null }
 
-export const WELCOME_MS = 12_000
-
 /** Each album occupies one timed slide. */
-export function sceneMs(scene: Scene, welcomeMs = WELCOME_MS): number {
+export function sceneMs(scene: Scene, welcomeMs = defaultTiming.welcomeSeconds * 1000): number {
   switch (scene.kind) {
     case 'welcome':
       return welcomeMs
     case 'album':
-      return scene.album.pageMs ?? PAGE_MS
+      return scene.album.pageMs ?? defaultTiming.seconds * 1000
     default: {
       const _exhaustive: never = scene
       return _exhaustive
@@ -106,9 +105,6 @@ export function nextScene(scenes: readonly Scene[], current: string | null): Sce
   const at = scenes.findIndex((s) => sceneKey(s) === current)
   return scenes[(at + 1) % scenes.length]
 }
-
-/** Photos each photo break shows when it runs by itself. The next break starts that many photos further on. */
-export const PHOTOS_PER_BREAK = 2
 
 /**
  * The photo up `elapsedMs` into photo break `nth` (counting from 0), and which turn it is (`n`), so two breaks

@@ -182,16 +182,17 @@ export function score(room: Room, player: Player, without: Question | null = nul
 }
 
 /** Best first. A tie on points goes to whoever took less time answering in total, then to who joined first. */
-export function rankedPlayers(room: Room, without: Question | null = null): Player[] {
+function rankedPlayers(room: Room, without: Question | null = null) {
   const completed = counted(room, without).filter((q) => room.players.some((p) => p.results[q.id]))
   const answerTime = (p: Player) =>
     completed.reduce((sum, q) => sum + (p.results[q.id]?.answerMs ?? q.timeLimitSec * 1000), 0)
   const points = new Map(room.players.map((p) => [p.id, score(room, p, without)]))
   const pointsOf = (p: Player) => points.get(p.id) ?? 0
-  return activePlayers(room).sort(
+  const players = activePlayers(room).sort(
     (a, b) =>
       pointsOf(b) - pointsOf(a) || answerTime(a) - answerTime(b) || a.joinedAt - b.joinedAt || a.order - b.order,
   )
+  return { players, pointsOf }
 }
 
 /**
@@ -199,16 +200,20 @@ export function rankedPlayers(room: Room, without: Question | null = null): Play
  * players without that round, so a kick or a late joiner never shows as movement; it is null for the first
  * scored round, since there was no board before it.
  */
-export function ranking(room: Room): LeaderRow[] {
+export function standings(room: Room) {
   const latest = lastScoredQuestion(room)
   const hadBoard = latest !== null && counted(room, latest).some((q) => room.players.some((p) => p.results[q.id]))
-  const before = hadBoard ? new Map(rankedPlayers(room, latest).map((p, i) => [p.id, i + 1])) : null
-  return rankedPlayers(room).map((p, i) => ({
+  const before = hadBoard ? new Map(rankedPlayers(room, latest).players.map((p, i) => [p.id, i + 1])) : null
+  const { players, pointsOf } = rankedPlayers(room)
+  const rows: LeaderRow[] = players.map((p, i) => ({
     rank: i + 1,
     playerId: p.id,
     name: p.name,
-    score: score(room, p),
+    score: pointsOf(p),
     prevRank: before?.get(p.id) ?? null,
     gained: latest ? (p.results[latest.id]?.points ?? 0) : 0,
   }))
+  // Until the first scored reveal the host still needs a roster, but join order is not a guest rank.
+  const byId = new Map(rows.map((row) => [row.playerId, row]))
+  return { players, rows, byId, hasScores: latest !== null }
 }

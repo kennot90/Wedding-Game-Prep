@@ -2,7 +2,7 @@ import { useQuizLanguages } from '../../lang'
 import { useEffect, useRef } from 'react'
 import { pick, formatKm } from '../../../../shared/i18n'
 import type { RevealPin, RoundCounts } from '../../../../shared/protocol'
-import type { ChoiceQuestion, MapQuestion } from '../../../../shared/quiz'
+import { CHOICE_LABELS, type ChoiceQuestion, type MapQuestion } from '../../../../shared/quiz'
 import { showRevealMap } from '../../maps/revealMap'
 import { Bi, BiText } from './Bi'
 import { RoundPill } from './RoundPill'
@@ -11,8 +11,6 @@ import { st } from './strings'
 import { useFitText } from './useFitText'
 import './reveal.css'
 import './markers.css'
-
-const LETTERS = ['A', 'B', 'C', 'D']
 
 interface MapRevealProps {
   index: number
@@ -44,6 +42,7 @@ export function MapReveal({ index, rounds, question, pins }: MapRevealProps) {
       const margin = 40 * unit
       const panel = panelRef.current?.getBoundingClientRect()
       destroy = showRevealMap(el, {
+        lang: first,
         unit,
         answer: question.answer,
         answerTitle: `${st(first, 'answer')} · ${st(second, 'answer')}`,
@@ -136,7 +135,7 @@ export function ChoiceReveal({ index, rounds, question, choiceCounts }: ChoiceRe
               className={`scr-result scr-option--${i} ${correct ? 'scr-result--correct' : ''}`}
               style={{ animationDelay: `${0.15 * i}s` }}
             >
-              <span className="scr-option__letter">{correct ? '✓' : LETTERS[i]}</span>
+              <span className="scr-option__letter">{correct ? '✓' : CHOICE_LABELS[i]}</span>
               <BiText text={option} className="scr-result__text" />
               <span className="scr-result__track">
                 <span

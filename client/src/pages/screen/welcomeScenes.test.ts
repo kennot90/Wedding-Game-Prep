@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { PAGE_MS, type Print } from './polaroids'
+import type { Print } from './polaroids'
+import { breakPhotoMs, defaultTiming } from '../../../../shared/event'
 import {
-  WELCOME_MS,
   breakSlide,
   nextScene,
   sceneKey,
@@ -51,9 +51,9 @@ describe('welcome loop', () => {
 
   it('shows one timed slide per album regardless of its photo count', () => {
     const [welcome, first, second] = sceneSequence([{ ...places, pageMs: 5000 }, city])
-    expect(sceneMs(welcome)).toBe(WELCOME_MS)
+    expect(sceneMs(welcome)).toBe(defaultTiming.welcomeSeconds * 1000)
     expect(sceneMs(first)).toBe(5000)
-    expect(sceneMs(second)).toBe(PAGE_MS)
+    expect(sceneMs(second)).toBe(defaultTiming.seconds * 1000)
   })
 
   it('wraps round, and starts again from the card when the scene on screen has gone', () => {
@@ -93,4 +93,13 @@ describe('photo breaks', () => {
     expect(breakSlide(slides, 0, -500, 15_000)).toMatchObject({ n: 0, slide: { url: '/media/slideshow/sea.webp' } })
     expect(breakSlide([], 0, 0, 15_000)).toBeNull()
   })
+})
+
+it('continues with the next photo at the next automatic break and protects short breaks', () => {
+  const slides = slidesFrom([places, city])
+  const ms = breakPhotoMs(30)
+  expect(ms).toBe(15000)
+  expect(breakSlide(slides, 0, 29999, ms)?.slide).toBe(slides[1])
+  expect(breakSlide(slides, 1, 0, ms)?.slide).toBe(slides[2])
+  expect(breakPhotoMs(3)).toBe(5000)
 })

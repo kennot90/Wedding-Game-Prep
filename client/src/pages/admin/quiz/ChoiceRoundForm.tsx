@@ -1,12 +1,10 @@
 import { useId, useRef } from 'react'
+import { MAX_OPTIONS, MIN_OPTIONS } from '../../../../../shared/quiz'
 import type { AdminToken } from '../../../../../shared/protocol'
 import { CluePhotoField } from './CluePhotoField'
 import { removeOption, type ChoiceRoundDraft, type QuizProblem } from './draft'
 import { TranslationFields, FieldError, TimeAndPoints, problemsByField } from './fields'
 import { fmt, q } from './strings'
-
-const MAX_OPTIONS = 4
-const MIN_OPTIONS = 2
 
 interface Props {
   round: ChoiceRoundDraft
@@ -91,7 +89,7 @@ export function ChoiceRoundForm({ round, onChange, problems, token, disabled }: 
             type="button"
             className="admin-btn admin-btn--outline admin-btn--small"
             disabled={disabled}
-            onClick={() => onChange({ ...round, options: [...round.options, { en: '', zh: '' }] })}
+            onClick={() => onChange({ ...round, options: [...round.options, {}] })}
           >
             {q.addOption}
           </button>

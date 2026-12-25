@@ -1,4 +1,4 @@
-import { t } from './i18n'
+import { slideText, t } from './i18n'
 import { describe, expect, it } from 'vitest'
 import { LangSchema, QuizSchema, practiceRounds } from './quiz'
 import { sampleQuiz } from '../server/src/sampleQuiz'
@@ -321,4 +321,15 @@ it('requires exactly two distinct supported quiz languages', () => {
 
 it('shows earned points in each phone language', () => {
   for (const lang of LangSchema.options) expect(t(lang, 'thisRound', { points: 672 })).toContain('672')
+})
+
+it('resolves the language pair for older quizzes when loading them', () => {
+  expect(QuizSchema.parse(validQuiz()).languages).toEqual(['en', 'zh'])
+})
+
+it('prefers an available wedding translation over an unrelated English caption', () => {
+  const title = { en: 'Welcome', es: 'Bienvenidos' }
+  expect(slideText(['my', 'es'], title)).toBe('Bienvenidos')
+  expect(slideText(['es', 'en'], title)).toBe('Bienvenidos')
+  expect(slideText(['my', 'zh'], title)).toBe('Welcome')
 })

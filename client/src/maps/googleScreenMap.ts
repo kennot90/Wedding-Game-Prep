@@ -1,70 +1,16 @@
 import type { LatLng } from '../../../shared/quiz'
+import { loadGoogleMaps, mapFailed } from './mapConfig'
 import { cameraBetween, fitCamera, metresPerPixel, project, type Camera } from './revealCamera'
 import { MAX_ZOOM_256, playReveal, type RevealEngine, type RevealMapArgs } from './revealOverlay'
 
-// The projector's reveal map on Google Maps. The screen never uses the guest map provider (google.ts),
-// so it loads the script itself, with only the marker library. Any failure (script error, timeout,
-// or Google refusing the key after loading) calls `onFail`, and the screen redraws on OpenStreetMap.
-// A failure is remembered for the rest of the session, so later rounds go straight to the fallback.
-
-const CALLBACK = '__onGoogleScreenMapReady'
 const TILE_SIZE = 256
-const LOAD_TIMEOUT_MS = 8000
 const DRAWN_WAIT_MS = 2500
 
-declare global {
-  interface Window {
-    [CALLBACK]?: () => void
-    /** Google calls this when it refuses the key (wrong website, billing, API off), after loading fine. */
-    gm_authFailure?: () => void
-  }
-}
-
-let loading: Promise<void> | null = null
-let failed = false
-const refusalListeners = new Set<() => void>()
-
-/** False once Google has failed on this page; the screen then uses OpenStreetMap until a reload. */
-export const googleUsable = () => !failed
-
-function loadGoogle(apiKey: string): Promise<void> {
-  loading ??= new Promise<void>((resolve, reject) => {
-    window.gm_authFailure = () => {
-      failed = true
-      for (const listener of refusalListeners) listener()
-    }
-    const script = document.createElement('script')
-    const timer = window.setTimeout(() => fail(new Error('Google Maps took too long to load')), LOAD_TIMEOUT_MS)
-    const fail = (error: Error) => {
-      window.clearTimeout(timer)
-      script.remove()
-      reject(error)
-    }
-    window[CALLBACK] = () => {
-      window.clearTimeout(timer)
-      resolve()
-    }
-    const url = new URL('https://maps.googleapis.com/maps/api/js')
-    url.searchParams.set('key', apiKey)
-    url.searchParams.set('v', 'quarterly')
-    url.searchParams.set('libraries', 'marker')
-    url.searchParams.set('language', 'en')
-    url.searchParams.set('loading', 'async')
-    url.searchParams.set('callback', CALLBACK)
-    script.src = url.toString()
-    script.async = true
-    script.onerror = () => fail(new Error('Google Maps script failed to load'))
-    document.head.append(script)
-  })
-  return loading
-}
-
-/** Draws the reveal into `host`. Returns a destroy function; `onFail` runs at most once. */
+/** Draws the reveal into `host`. Returns a destroy function. */
 export function createGoogleRevealMap(
   host: HTMLElement,
   args: RevealMapArgs,
   key: { apiKey: string; mapId: string },
-  onFail: (error: unknown) => void,
 ): () => void {
   const layer = document.createElement('div')
   layer.className = 'scr-reveal-engine'
@@ -73,19 +19,10 @@ export function createGoogleRevealMap(
   layer.append(container)
   host.append(layer)
   const aborted = new AbortController()
-  const fail = (error: unknown) => {
-    failed = true
-    if (aborted.signal.aborted) return
-    aborted.abort()
-    onFail(error)
-  }
-  const refused = () => fail(new Error('Google refused the key'))
-  refusalListeners.add(refused)
   const markers: google.maps.marker.AdvancedMarkerElement[] = []
 
   const run = async () => {
-    await loadGoogle(key.apiKey)
-    if (failed) throw new Error('Google refused the key')
+    await loadGoogleMaps(key.apiKey, args.lang, 'marker')
     aborted.signal.throwIfAborted()
     const map = new google.maps.Map(container, {
       mapId: key.mapId,
@@ -102,12 +39,11 @@ export function createGoogleRevealMap(
     await playReveal(googleEngine(map, container, markers, aborted.signal), args, layer, aborted.signal)
   }
   run().catch((error: unknown) => {
-    if (!aborted.signal.aborted) fail(error)
+    if (!aborted.signal.aborted) mapFailed(error)
   })
 
   return () => {
     aborted.abort()
-    refusalListeners.delete(refused)
     for (const marker of markers) marker.map = null
     layer.remove()
   }

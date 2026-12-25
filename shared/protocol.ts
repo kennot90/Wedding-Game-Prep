@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { EventInfo } from './event'
 import {
   LangSchema,
+  MAX_OPTIONS,
   LatLngSchema,
   type ChoiceQuestion,
   type Lang,
@@ -43,7 +44,7 @@ export const QuestionIdSchema = z.string().min(1)
 
 export const AnswerSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('map'), guess: LatLngSchema }).strict(),
-  z.object({ kind: z.literal('choice'), choice: z.number().int().min(0).max(3) }).strict(),
+  z.object({ kind: z.literal('choice'), choice: z.number().int().min(0).lt(MAX_OPTIONS) }).strict(),
 ])
 export type Answer = z.infer<typeof AnswerSchema>
 
@@ -83,7 +84,10 @@ export const SetLangRequestSchema = z.object({ lang: LangSchema }).strict()
 
 export const WatchRequestSchema = z.object({ room: RoomCodeSchema }).strict()
 
-export const AdminAuthRequestSchema = z.object({ password: z.string().min(1).max(200) }).strict()
+// Short login attempts must still reach the normal authentication and lockout checks.
+export const MIN_HOST_PASSWORD_LENGTH = 12
+export const MAX_HOST_PASSWORD_LENGTH = 200
+export const AdminAuthRequestSchema = z.object({ password: z.string().min(1).max(MAX_HOST_PASSWORD_LENGTH) }).strict()
 export type AdminAuthResponse = { ok: true; token: AdminToken } | { ok: false; error: 'wrong-password' | 'locked' }
 
 // ---------- Auto-run ----------
@@ -167,6 +171,17 @@ export const PRIZE_PLACES = PRIZE_RANKS.length
 /** `revealed` counts podium places shown so far, from the last prize up: 1 → 5th, 5 → every place down to 1st. */
 export function isPlaceRevealed(rank: number, revealed: number): boolean {
   return rank >= 1 && rank <= PRIZE_PLACES && rank > PRIZE_PLACES - revealed
+}
+
+// The projector and phones receive only announced places, even on a fresh connection.
+type PodiumStage = { name: 'podium'; revealed: number; top: LeaderRow[] }
+
+export function publicPodium(rows: LeaderRow[], revealed: number): PodiumStage {
+  return {
+    name: 'podium',
+    revealed,
+    top: rows.slice(0, PRIZE_PLACES).filter((row) => isPlaceRevealed(row.rank, revealed)),
+  }
 }
 
 export function podiumDone(revealed: number): boolean {
@@ -294,13 +309,12 @@ export type PlayerStage =
   | { name: 'leaderboard'; index: number; top: LeaderRow[] }
   /** A pause for the slideshow photos after round `index`; the phone points guests at the big screen. */
   | { name: 'break'; index: number }
-  /** `top` holds only the places revealed so far (see `isPlaceRevealed`), so no phone knows a winner early. */
-  | { name: 'podium'; revealed: number; top: LeaderRow[] }
+  | PodiumStage
   | { name: 'kicked' }
 
 export interface PlayerSnapshot {
   role: 'player'
-  languages?: Lang[]
+  languages: Lang[]
   serverNow: number
   room: RoomCode
   rounds: RoundCounts
@@ -334,12 +348,11 @@ export type ScreenStage =
    * photos; `since` (server ms) and `slideMs` say which photo is up, so a reloaded screen lands on the same one.
    */
   | { name: 'break'; index: number; nth: number; since: number; slideMs: number }
-  /** `revealed` counts podium places shown so far (see `isPlaceRevealed`); `top` is every prize place. */
-  | { name: 'podium'; revealed: number; top: LeaderRow[] }
+  | PodiumStage
 
 export interface ScreenSnapshot {
   role: 'screen'
-  languages?: Lang[]
+  languages: Lang[]
   serverNow: number
   room: RoomCode
   joinUrl: string
@@ -407,19 +420,16 @@ export interface ClientToServerEvents {
  */
 
 /** Which map guests and the quiz editor use. The Google key is public by design: lock it to your own web address in the Google Cloud console. */
-export type MapConfig = { provider: 'osm' } | { provider: 'google'; apiKey: string; mapId: string }
+export const MapConfigSchema = z.discriminatedUnion('provider', [
+  z.object({ provider: z.literal('osm') }),
+  z.object({ provider: z.literal('google'), apiKey: z.string().min(1), mapId: z.string().min(1) }),
+])
+export type MapConfig = z.infer<typeof MapConfigSchema>
 
 export interface SiteConfig {
-  languages?: Lang[]
+  languages: Lang[]
   roomCode: RoomCode
   publicUrl: string
   map: MapConfig
   event: EventInfo
 }
-
-/** Clue photos uploaded in the quiz editor. */
-export const UPLOAD_LIMITS = {
-  imageBytes: 30 * 1024 * 1024,
-  imageTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'image/gif'],
-  videoTypes: ['video/mp4', 'video/quicktime', 'video/webm'],
-} as const

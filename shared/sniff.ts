@@ -1,7 +1,8 @@
-import { UPLOAD_LIMITS } from '../../../shared/protocol'
+import { PHOTO_TYPES } from './photos'
 
-export type ImageMime = (typeof UPLOAD_LIMITS.imageTypes)[number]
-export type VideoMime = (typeof UPLOAD_LIMITS.videoTypes)[number]
+// Recognize unsupported formats too, so the editor can explain how to export a compatible copy.
+export type ImageMime = (typeof PHOTO_TYPES)[number] | 'image/heic' | 'image/heif' | 'image/gif'
+export type VideoMime = 'video/mp4' | 'video/quicktime' | 'video/webm'
 export type MediaType = { kind: 'image'; mime: ImageMime } | { kind: 'video'; mime: VideoMime }
 
 const ascii = (bytes: Uint8Array, start: number, end: number) => String.fromCharCode(...bytes.subarray(start, end))
@@ -47,4 +48,8 @@ export function sniffMedia(head: Uint8Array): MediaType | null {
     if (MP4_BRANDS.has(brand)) return { kind: 'video', mime: 'video/mp4' }
   }
   return null
+}
+
+export function photoMime(media: MediaType | null) {
+  return PHOTO_TYPES.find((type) => type === media?.mime)
 }

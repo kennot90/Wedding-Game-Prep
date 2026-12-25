@@ -1,9 +1,8 @@
+import { breakPhotoMs } from '../../../shared/event'
 import {
-  isPlaceRevealed,
-  PRIZE_PLACES,
+  publicPodium,
   toPublicQuestion,
   type AdminSnapshot,
-  type LeaderRow,
   type Me,
   type PlayerSnapshot,
   type PlayerStage,
@@ -14,10 +13,8 @@ import {
   activePlayers,
   currentIndex,
   lastRevealedQuestion,
-  lastScoredQuestion,
-  rankedPlayers,
   roundCounts,
-  ranking,
+  standings,
   score,
   shownScreen,
   type Player,
@@ -28,21 +25,34 @@ import { autoWait, breakNumber } from './wait'
 /** How many leaders a phone's leaderboard lists; the big screen still shows the top 10. */
 export const PHONE_TOP_ROWS = 5
 
+type Standings = ReturnType<typeof standings>
+
+/** Share one board for this room update only. Each phone still gets its own answers and score. */
+export function snapshotsFor(room: Room, publicUrl: string, now: number) {
+  const board = standings(room)
+  const screen = screenSnapshot(room, publicUrl, now, board)
+  return {
+    screen,
+    admin: adminSnapshot(room, screen, board),
+    player: (player: Player) => playerSnapshot(room, player, now, board),
+  }
+}
+
 /** The guest's own standing. Gaps carry points only, never the neighbours' names. */
-function me(room: Room, player: Player, rows: LeaderRow[]): Me {
+function me(room: Room, player: Player, board: Standings): Me {
   const lastRound = lastRevealedQuestion(room)
-  // Before the first scored reveal every rank would just be join order.
-  const index = lastScoredQuestion(room) ? rows.findIndex((row) => row.playerId === player.id) : -1
-  const row = rows[index]
-  // Gaps hint at who is close to winning, so they stay hidden while the podium is revealed place by place.
-  const above = room.phase.name === 'podium' ? undefined : rows[index - 1]
-  const below = room.phase.name === 'podium' ? undefined : rows[index + 1]
+  const row = board.byId.get(player.id)
+  const rank = board.hasScores ? (row?.rank ?? null) : null
+  // Ranks start at one. Keep neighbouring scores private during the podium.
+  const showGaps = rank !== null && room.phase.name !== 'podium'
+  const above = showGaps ? board.rows[rank - 2] : undefined
+  const below = showGaps ? board.rows[rank] : undefined
   return {
     id: player.id,
     name: player.name,
     lang: player.lang,
-    score: score(room, player),
-    rank: row?.rank ?? null,
+    score: row?.score ?? score(room, player),
+    rank,
     prevRank: row?.prevRank ?? null,
     lastPoints: lastRound ? (player.results[lastRound.id]?.points ?? null) : null,
     gapAbove: row && above ? above.score - row.score : null,
@@ -50,15 +60,15 @@ function me(room: Room, player: Player, rows: LeaderRow[]): Me {
   }
 }
 
-export function playerSnapshot(room: Room, player: Player, now: number): PlayerSnapshot {
-  const rows = ranking(room)
+export function playerSnapshot(room: Room, player: Player, now: number, board = standings(room)): PlayerSnapshot {
+  const { rows } = board
   const phase = room.phase
   let stage: PlayerStage
   if (player.presence.kind === 'kicked') stage = { name: 'kicked' }
   else
     switch (phase.name) {
       case 'lobby':
-        stage = { name: 'lobby', playerCount: activePlayers(room).length }
+        stage = { name: 'lobby', playerCount: rows.length }
         break
       case 'question': {
         const q = room.quiz.questions[phase.index]
@@ -85,12 +95,7 @@ export function playerSnapshot(room: Room, player: Player, now: number): PlayerS
         stage = { name: 'break', index: phase.index }
         break
       case 'podium':
-        // Only places already revealed, so no phone holds a winner's name early.
-        stage = {
-          name: 'podium',
-          revealed: phase.revealed,
-          top: rows.slice(0, PRIZE_PLACES).filter((r) => isPlaceRevealed(r.rank, phase.revealed)),
-        }
+        stage = publicPodium(rows, phase.revealed)
         break
       default: {
         const exhaustive: never = phase
@@ -103,12 +108,12 @@ export function playerSnapshot(room: Room, player: Player, now: number): PlayerS
     serverNow: now,
     room: room.code,
     rounds: roundCounts(room),
-    me: me(room, player, rows),
+    me: me(room, player, board),
     stage,
   }
 }
 
-export function screenSnapshot(room: Room, publicUrl: string, now: number): ScreenSnapshot {
+function screenSnapshot(room: Room, publicUrl: string, now: number, board: Standings): ScreenSnapshot {
   const players = activePlayers(room)
   const phase = room.phase
   let stage: ScreenStage
@@ -163,7 +168,7 @@ export function screenSnapshot(room: Room, publicUrl: string, now: number): Scre
       break
     }
     case 'leaderboard':
-      stage = { name: 'leaderboard', index: phase.index, rows: ranking(room) }
+      stage = { name: 'leaderboard', index: phase.index, rows: board.rows }
       break
     case 'break':
       stage = {
@@ -171,13 +176,11 @@ export function screenSnapshot(room: Room, publicUrl: string, now: number): Scre
         index: phase.index,
         nth: breakNumber(room, phase.index),
         since: phase.since,
-        // Two photos fill a break that runs by itself; a longer, manual one keeps turning at the same pace.
-        // Never quicker than the crossfade and a little pan.
-        slideMs: Math.max(5000, room.auto.breakSec * 500),
+        slideMs: breakPhotoMs(room.auto.breakSec),
       }
       break
     case 'podium':
-      stage = { name: 'podium', revealed: phase.revealed, top: ranking(room).slice(0, PRIZE_PLACES) }
+      stage = publicPodium(board.rows, phase.revealed)
       break
     default: {
       const exhaustive: never = phase
@@ -199,22 +202,22 @@ export function screenSnapshot(room: Room, publicUrl: string, now: number): Scre
   }
 }
 
-export function adminSnapshot(room: Room, publicUrl: string, now: number): AdminSnapshot {
+function adminSnapshot(room: Room, screen: ScreenSnapshot, board: Standings): AdminSnapshot {
   const id = room.quiz.questions[currentIndex(room)]?.id
   // While the question runs only a confirmed answer counts; from the reveal on, an unconfirmed pin or
   // choice was scored too, so the tick matches the "Answered" count above the list.
   const counted = (p: Player) =>
     !!id && (room.phase.name === 'question' ? p.entries[id]?.kind === 'locked' : p.entries[id] !== undefined)
   return {
-    ...screenSnapshot(room, publicUrl, now),
+    ...screen,
     role: 'admin',
-    roster: rankedPlayers(room).map((p, i) => ({
-      rank: i + 1,
+    roster: board.players.map((p, i) => ({
+      rank: board.rows[i].rank,
       id: p.id,
       name: p.name,
       lang: p.lang,
       connected: p.presence.kind === 'online',
-      score: score(room, p),
+      score: board.rows[i].score,
       answeredCurrent: counted(p),
     })),
     upcoming: room.quiz.questions

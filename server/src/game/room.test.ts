@@ -10,11 +10,11 @@ import {
 } from '../../../shared/protocol'
 import { sampleQuiz } from '../sampleQuiz'
 import { ALL_IN_BEAT_MS, answer, earlyRevealAt, everyoneAnswered, revealAt, timeout, trackAllIn } from './answers'
-import { RoomSchema, ranking, score, shownScreen, type Change, type Room } from './model'
+import { RoomSchema, score, shownScreen, standings, type Change, type Room } from './model'
 import { command, createRoom, disconnect, join, leave } from './room'
+import { playerSnapshot, snapshotsFor } from './snapshots'
 
 const next = (room: Room, now: number) => command(room, { type: 'next', from: stageKey(room.phase) }, now)
-import { adminSnapshot, playerSnapshot, screenSnapshot } from './snapshots'
 
 // The timing tests below predate practice rounds, so they play the scored rounds only.
 const sampleScored = { ...sampleQuiz, questions: sampleQuiz.questions.filter((q) => !q.practice) }
@@ -61,7 +61,9 @@ function send(room: Room, now: number, submit = false) {
   )
 }
 
-export function expectNoSecrets(snapshot: ReturnType<typeof playerSnapshot> | ReturnType<typeof screenSnapshot>) {
+export function expectNoSecrets(
+  snapshot: ReturnType<typeof playerSnapshot> | ReturnType<typeof snapshotsFor>['screen'],
+) {
   if (snapshot.stage.name !== 'question') return
   const raw = JSON.stringify(snapshot)
   expect(raw).not.toContain('"answerLabel"')
@@ -204,14 +206,18 @@ describe('wedding room', () => {
             : { [q.id]: { kind: 'map', guess: null, distanceKm: null, points: 0, answerMs: i === 0 ? 2000 : 1000 } },
       })),
     }
-    expect(ranking(room).map((r) => r.playerId)).toEqual([room.players[1].id, room.players[0].id, room.players[2].id])
+    expect(standings(room).rows.map((r) => r.playerId)).toEqual([
+      room.players[1].id,
+      room.players[0].id,
+      room.players[2].id,
+    ])
     // The host's player list must name the same winner as the big screen when points tie.
-    const roster = adminSnapshot(room, 'https://wedding.test', 0).roster
-    expect(roster.map((r) => [r.rank, r.id])).toEqual(ranking(room).map((r) => [r.rank, r.playerId]))
+    const roster = snapshotsFor(room, 'https://wedding.test', 0).admin.roster
+    expect(roster.map((r) => [r.rank, r.id])).toEqual(standings(room).rows.map((r) => [r.rank, r.playerId]))
     room = { ...room, players: room.players.map((p) => ({ ...p, results: {} })) }
-    expect(ranking(room).map((r) => r.playerId)).toEqual(room.players.map((p) => p.id))
+    expect(standings(room).rows.map((r) => r.playerId)).toEqual(room.players.map((p) => p.id))
   })
-  it('reveals the five prize places from 5th to 1st, and no phone holds a name before its turn', () => {
+  it('sends each prize place to phones and the projector only when announced, from 5th to 1st', () => {
     const names = ['Ann', 'Ben', 'Cai', 'Dev', 'Eve', 'Fay', 'Gus']
     let room = createRoom(code, sampleScored)
     names.forEach((name, i) => {
@@ -243,21 +249,20 @@ describe('wedding room', () => {
     for (let revealed = 0; revealed <= PRIZE_PLACES; revealed++) {
       expect(room.phase).toMatchObject({ name: 'podium', revealed })
       const out = [1, 2, 3, 4, 5].filter((rank) => rank > PRIZE_PLACES - revealed)
-      // The big screen holds every prize row and shows them by `revealed`; it never lists 6th or 7th.
-      expect(screenSnapshot(room, 'https://wedding.test', 0).stage).toMatchObject({
+      const snapshots = snapshotsFor(room, 'https://wedding.test', 0)
+      expect(snapshots.screen.stage).toEqual({
         name: 'podium',
         revealed,
-        top: names.slice(0, PRIZE_PLACES).map((name) => ({ name })),
+        top: out.map((rank) => expect.objectContaining({ rank, name: placeName(rank) })),
       })
+      const projector = JSON.stringify(snapshots.screen)
+      for (const name of names) {
+        if (!out.some((rank) => placeName(rank) === name)) expect(projector).not.toContain(name)
+      }
+      expect(snapshots.admin.roster.map((p) => p.name)).toEqual(names)
       for (const player of room.players) {
-        const snap = playerSnapshot(room, player, 0)
-        expect(snap.stage).toEqual({
-          name: 'podium',
-          revealed,
-          top: out.map((rank) => expect.objectContaining({ rank, name: placeName(rank) })),
-        })
-        const stage = JSON.stringify(snap.stage)
-        for (const rank of [1, 2, 3, 4, 5].filter((r) => !out.includes(r))) expect(stage).not.toContain(placeName(rank))
+        const snap = snapshots.player(player)
+        expect(snap.stage).toEqual(snapshots.screen.stage)
         // Gaps would hint at who is close to the top.
         expect(snap.me).toMatchObject({ gapAbove: null, gapBelow: null })
       }
@@ -271,12 +276,12 @@ describe('wedding room', () => {
     for (const _q of sampleScored.questions) {
       room = changed(send(room, 2000))
       for (const player of room.players) expectNoSecrets(playerSnapshot(room, player, 2000))
-      expectNoSecrets(screenSnapshot(room, 'https://wedding.test', 2000))
+      expectNoSecrets(snapshotsFor(room, 'https://wedding.test', 2000).screen)
       room = changed(next(room, 2000))
       // Through the reveal, the leaderboard and any photo break, to the next question or the podium.
       do {
         for (const player of room.players) expectNoSecrets(playerSnapshot(room, player, 2000))
-        expectNoSecrets(screenSnapshot(room, 'https://wedding.test', 2000))
+        expectNoSecrets(snapshotsFor(room, 'https://wedding.test', 2000).screen)
         room = changed(next(room, 2000))
       } while (room.phase.name !== 'question' && room.phase.name !== 'podium')
     }
@@ -345,15 +350,15 @@ describe('practice rounds and movement', () => {
       gapBelow: null,
     })
     room = board(room)
-    expect(ranking(room).map((r) => [r.score, r.prevRank, r.gained])).toEqual([
+    expect(standings(room).rows.map((r) => [r.score, r.prevRank, r.gained])).toEqual([
       [0, null, 0],
       [0, null, 0],
     ])
     expect(playerSnapshot(room, room.players[0], 0).rounds).toEqual({ practice: 1, scored: 5 })
-    expect(screenSnapshot(room, 'https://wedding.test', 0).rounds).toEqual({ practice: 1, scored: 5 })
+    expect(snapshotsFor(room, 'https://wedding.test', 0).screen.rounds).toEqual({ practice: 1, scored: 5 })
     // First scored round: nobody answers, so both tie on 0 points and full time; join order decides.
     room = round(nextQuestion(room, 20_000), 20_000, [null, null])
-    expect(ranking(room).map((r) => r.playerId)).toEqual([room.players[0].id, room.players[1].id])
+    expect(standings(room).rows.map((r) => r.playerId)).toEqual([room.players[0].id, room.players[1].id])
     expect(meOf(room, 1)).toMatchObject({ rank: 2, prevRank: null, lastPoints: 0, gapAbove: 0, gapBelow: null })
   })
 
@@ -362,13 +367,13 @@ describe('practice rounds and movement', () => {
     room = nextQuestion(board(round(room, 0, ['wrong', 'wrong', 'right'])), 20_000)
     // Scored round 1: only guest 2 is right; guests 1 and 3 tie on 0 and guest 1 answered sooner.
     room = board(round(room, 20_000, ['wrong', 'right', 'wrong']))
-    const first = ranking(room)
+    const first = standings(room).rows
     expect(first.map((r) => r.playerId)).toEqual(['player-2', 'player-1', 'player-3'])
     expect(first.map((r) => r.prevRank)).toEqual([null, null, null])
     expect(first.map((r) => r.gained)).toEqual(first.map((r) => r.score))
     // Scored round 2: only guest 3 is right, so guest 3 climbs past guest 1.
     room = round(nextQuestion(room, 40_000), 40_000, ['wrong', null, 'right'])
-    const second = ranking(room)
+    const second = standings(room).rows
     const choiceId = sampleQuiz.questions[2].id
     expect(second.map((r) => [r.playerId, r.prevRank])).toEqual([
       ['player-2', 1],
@@ -388,12 +393,42 @@ describe('practice rounds and movement', () => {
     expect(meOf(room, 0)).toMatchObject({ rank: 3, prevRank: 2, gapBelow: null })
     // While round 3 runs, the latest revealed scored round is still round 2.
     room = nextQuestion(board(room), 60_000)
-    expect(ranking(room).map((r) => [r.prevRank, r.gained])).toEqual(second.map((r) => [r.prevRank, r.gained]))
+    expect(standings(room).rows.map((r) => [r.prevRank, r.gained])).toEqual(second.map((r) => [r.prevRank, r.gained]))
     expect(meOf(room, 1).lastPoints).toBe(room.players[1].results[choiceId].points)
     // The podium hides the gaps so no phone can work out the winner early.
     room = changed(command(room, { type: 'end' }, 61_000))
     expect(meOf(room, 1)).toMatchObject({ gapAbove: null, gapBelow: null })
     expect(meOf(room, 1).rank).not.toBeNull()
+  })
+
+  it('keeps personal movement and gaps aligned with the host and projector across broadcasts', () => {
+    let room = changed(command(lobbyWith(100), { type: 'start' }, 0))
+    room = nextQuestion(board(round(room, 0, [])), 20_000)
+    room = board(round(room, 20_000, ['wrong', 'right', 'wrong']))
+    const first = snapshotsFor(room, 'https://wedding.test', 30_000)
+    room = board(round(nextQuestion(room, 40_000), 40_000, ['wrong', null, 'right']))
+    const second = snapshotsFor(room, 'https://wedding.test', 50_000)
+    if (second.screen.stage.name !== 'leaderboard') throw new Error('Expected leaderboard')
+    const rows = second.screen.stage.rows
+    expect(rows).toHaveLength(100)
+    const previous = new Map(first.admin.roster.map((p) => [p.id, p.rank]))
+    for (const guest of room.players) {
+      const { me } = second.player(guest)
+      const index = rows.findIndex((row) => row.playerId === guest.id)
+      const row = rows[index]
+      expect(me).toMatchObject({
+        id: guest.id,
+        score: row.score,
+        rank: index + 1,
+        prevRank: previous.get(guest.id),
+        lastPoints: row.gained,
+        gapAbove: index ? rows[index - 1].score - row.score : null,
+        gapBelow: index + 1 < rows.length ? row.score - rows[index + 1].score : null,
+      })
+      expect(second.admin.roster[index]).toMatchObject({ id: guest.id, rank: me.rank, score: me.score })
+    }
+    expect(rows.some((r) => r.prevRank !== null && r.rank < r.prevRank)).toBe(true)
+    expect(rows.some((r) => r.prevRank !== null && r.rank > r.prevRank)).toBe(true)
   })
 
   it('redo in practice or in the first scored round clears only that round, and the rank waits for a scored one', () => {
@@ -421,7 +456,7 @@ describe('practice rounds and movement', () => {
     room = changed(command(room, { type: 'end' }, 14_000))
     expect(room.phase).toMatchObject({ name: 'podium', index: 1 })
     expect(score(room, room.players[0])).toBeGreaterThan(0)
-    expect(ranking(room)[0]).toMatchObject({ prevRank: null, gained: score(room, room.players[0]) })
+    expect(standings(room).rows[0]).toMatchObject({ prevRank: null, gained: score(room, room.players[0]) })
   })
 })
 
@@ -528,9 +563,9 @@ describe('joining after a reset, and leaving', () => {
     const leaver = room.players[0]
     room = changed(leave(room, 'socket-1'))
     expect(room.players[0].presence).toEqual({ kind: 'left' })
-    expect(ranking(room).map((r) => r.playerId)).toEqual(['player-2'])
-    expect(screenSnapshot(room, 'https://wedding.test', 0)).toMatchObject({ players: 1, connected: 1 })
-    expect(adminSnapshot(room, 'https://wedding.test', 0).roster.map((r) => r.id)).toEqual(['player-2'])
+    expect(standings(room).rows.map((r) => r.playerId)).toEqual(['player-2'])
+    expect(snapshotsFor(room, 'https://wedding.test', 0).screen).toMatchObject({ players: 1, connected: 1 })
+    expect(snapshotsFor(room, 'https://wedding.test', 0).admin.roster.map((r) => r.id)).toEqual(['player-2'])
     expect(send(room, 2000, true)).toEqual({ ok: false, error: 'not-joined' })
     expect(command(room, { type: 'kick', playerId: leaver.id }, 0)).toEqual({ ok: false, error: 'player-not-found' })
     expect(join(room, request(leaver.token), identity(1), 3000)).toEqual({ ok: false, error: 'new-game' })
@@ -544,7 +579,7 @@ describe('joining after a reset, and leaving', () => {
 
 describe('big screen welcome card', () => {
   const show = (room: Room, type: 'show-welcome' | 'show-game') => command(room, { type }, 0)
-  const screenOf = (room: Room) => screenSnapshot(room, 'https://wedding.test', 0).screen
+  const screenOf = (room: Room) => snapshotsFor(room, 'https://wedding.test', 0).screen.screen
   /** Ended with every podium place shown. */
   function finished() {
     let room = changed(command(changed(send(started(), 2000, true)), { type: 'end' }, 3000))
@@ -556,8 +591,11 @@ describe('big screen welcome card', () => {
     const room = guest(createRoom(code, sampleScored))
     expect(screenOf(room)).toBe('welcome')
     const lobby = changed(show(room, 'show-game'))
-    expect(screenSnapshot(lobby, 'https://wedding.test', 0)).toMatchObject({ screen: 'game', stage: { name: 'lobby' } })
-    expect(adminSnapshot(changed(show(lobby, 'show-welcome')), 'https://wedding.test', 0).screen).toBe('welcome')
+    expect(snapshotsFor(lobby, 'https://wedding.test', 0).screen).toMatchObject({
+      screen: 'game',
+      stage: { name: 'lobby' },
+    })
+    expect(snapshotsFor(changed(show(lobby, 'show-welcome')), 'https://wedding.test', 0).admin.screen).toBe('welcome')
   })
 
   it('start switches to the game, and the welcome card is refused while a game runs', () => {

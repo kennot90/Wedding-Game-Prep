@@ -5,6 +5,8 @@
 
 import { io, type Socket } from 'socket.io-client'
 import {
+  breakFollows,
+  PRIZE_PLACES,
   stageKey,
   type AdminSnapshot,
   type ClientToServerEvents,
@@ -145,13 +147,24 @@ async function main() {
     }
     await hostDoes({ type: 'next', from: `reveal:${index}` }, `leaderboard:${index}`)
     await waitFor(() => (screen?.stage.name === 'leaderboard' ? screen : undefined), `leaderboard ${index}`)
-    await hostDoes({ type: 'next', from: `leaderboard:${index}` }, `question:${index + 1}`)
+    let from = `leaderboard:${index}`
+    if (breakFollows(index, admin!.rounds, admin!.auto.breakAfter)) {
+      await hostDoes({ type: 'next', from }, `break:${index}`)
+      await waitFor(() => (screen?.stage.name === 'break' ? screen : undefined), `break ${index}`)
+      from = `break:${index}`
+    }
+    await hostDoes({ type: 'next', from }, `question:${index + 1}`)
   }
-  await waitFor(() => (screen?.stage.name === 'podium' ? screen : undefined), 'podium')
-  await waitFor(
-    () => ((firstSeen.get('podium:0')?.length ?? 0) >= guestCount ? true : undefined),
-    'all guests on podium',
-  )
+  for (let revealed = 0; revealed <= PRIZE_PLACES; revealed++) {
+    const key = `podium:${revealed}`
+    if (revealed > 0) await hostDoes({ type: 'next', from: `podium:${revealed - 1}` }, key)
+    const stage = await waitFor(
+      () => (screen?.stage.name === 'podium' && screen.stage.revealed === revealed ? screen.stage : undefined),
+      key,
+    )
+    if (stage.top.some((row) => row.rank <= PRIZE_PLACES - revealed)) throw new Error(`Early winner at ${key}`)
+    await waitFor(() => ((firstSeen.get(key)?.length ?? 0) >= guestCount ? true : undefined), `all guests at ${key}`)
+  }
 
   console.info('\nStage reached by guests after the host acted (ms):')
   for (const [key, at] of actedAt) {

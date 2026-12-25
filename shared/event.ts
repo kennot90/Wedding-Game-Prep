@@ -4,13 +4,10 @@ import { I18nTextSchema, type I18nText } from './quiz'
 // The event's own words, from CONTENT_DIR/event.json: what the big screen says between rounds, and the titles of
 // the slideshow albums. Everything is optional, so an empty file (or none) still gives a working screen.
 
-/** A plain string, or one per language. Chinese falls back to English, so a name need not be typed twice. */
+// A plain string is one shared caption. Don't manufacture a second translation that goes stale on edit.
 export const EventTextSchema = z
   .union([z.string().trim().min(1), I18nTextSchema.refine((text) => Object.keys(text).length > 0)])
-  .transform(
-    (text): I18nText =>
-      typeof text === 'string' ? { en: text, zh: text } : text.en ? { ...text, zh: text.zh ?? text.en } : text,
-  )
+  .transform((text): I18nText => (typeof text === 'string' ? { en: text } : text))
 
 /** The most photos on one slideshow page. */
 export const MAX_ALBUM_PHOTOS = 3
@@ -93,20 +90,34 @@ export function titleFromFolder(folder: string): I18nText {
       .replace(/[_-]+/g, ' ')
       .trim() || folder
   const title = words.charAt(0).toUpperCase() + words.slice(1)
-  return { en: title, zh: title }
+  return { en: title }
+}
+
+export const timingLimits = {
+  seconds: { min: 4, max: 30 },
+  welcomeSeconds: { min: 4, max: 60 },
+}
+export const defaultTiming = { seconds: 7, welcomeSeconds: 12 }
+function seconds({ min, max }: { min: number; max: number }) {
+  return z.number().int().min(min).max(max)
+}
+
+export const PHOTOS_PER_BREAK = 2
+export function breakPhotoMs(breakSeconds: number) {
+  // Leave enough time for a crossfade and a short pan, even on a very short break.
+  return Math.max(5000, (breakSeconds * 1000) / PHOTOS_PER_BREAK)
 }
 
 // One published welcome loop. Revisions let two hosts edit without silently replacing each other's work.
 export const PresentationSchema = SlideshowSchema.extend({
   event: EventInfoSchema,
   version: z.string().min(1),
-  seconds: z.number().int().min(4).max(30),
-  welcomeSeconds: z.number().int().min(4).max(60),
+  seconds: seconds(timingLimits.seconds),
+  welcomeSeconds: seconds(timingLimits.welcomeSeconds),
 })
   .strict()
   .refine((show) => new Set(show.albums.map((a) => a.id)).size === show.albums.length, 'Duplicate album')
 export type Presentation = z.infer<typeof PresentationSchema>
-export const defaultTiming = { seconds: 7, welcomeSeconds: 12 }
 
 // Older saves stored multiple slides in one album. Keep each group's photos and translated
 // title together, and give the new albums distinct, stable names and IDs on first load.

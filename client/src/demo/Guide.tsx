@@ -1,3 +1,4 @@
+import { MIN_HOST_PASSWORD_LENGTH } from '../../../shared/protocol'
 import { useEffect, useRef, useState } from 'react'
 
 const repo = 'https://github.com/kennot90/Wedding-Game-Prep'
@@ -187,8 +188,9 @@ function SetupGuide() {
           Docker Desktop open while the app starts.
         </li>
         <li>
-          When the host page opens, enter <b>wedding</b> and select <b>Log in</b>. Look for <b>Lobby</b> and{' '}
-          <b>Connected</b>.
+          For laptop rehearsal, enter <b>wedding</b> or the password you set in <code>.env</code> and choose{' '}
+          <b>Log in</b>. Before inviting guests, choose a private host password of at least {MIN_HOST_PASSWORD_LENGTH}{' '}
+          characters. Open <b>How do I set or change my password?</b> on the host login page for instructions.
         </li>
       </ol>
       <aside>
@@ -226,8 +228,8 @@ function PhonesGuide() {
           Set up my wedding site ↗
         </a>
         <p>
-          Set <code>ADMIN_PASSWORD</code> to a unique password of at least 12 characters. When the service is live, add{' '}
-          <code>/admin</code> to its address and sign in.
+          Set <code>ADMIN_PASSWORD</code> to a unique password of at least {MIN_HOST_PASSWORD_LENGTH} characters. When
+          the service is live, add <code>/admin</code> to its address and sign in.
         </p>
         <a href={repo + '/blob/main/docs/HOSTING.md#host-my-wedding-on-render'} target="_blank" rel="noreferrer">
           Follow the setup guide

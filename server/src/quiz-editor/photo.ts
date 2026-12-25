@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { mkdir, rename } from 'node:fs/promises'
 import path from 'node:path'
 import exifr from 'exifr'
-import sharp from 'sharp'
+import { webPhoto } from '../photo'
 import { z } from 'zod'
 import type { LatLng } from '../../../shared/quiz'
 
@@ -23,18 +23,14 @@ export async function prepareCluePhoto(bytes: Buffer, mediaDir: string): Promise
   const file = `${randomBytes(12).toString('hex')}.webp`
   const destination = path.join(mediaDir, file)
   const temporary = `${destination}.tmp`
-  const info = await sharp(bytes, { limitInputPixels: 100_000_000 })
-    .rotate()
-    .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
-    .webp({ quality: 84 })
-    .toFile(temporary)
+  const info = await webPhoto(bytes, 'clue').toFile(temporary)
   await rename(temporary, destination)
   return { file, gps, width: info.width, height: info.height }
 }
 
 const ExifGpsSchema = z.object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180) })
 
-async function readGps(bytes: Buffer): Promise<LatLng | null> {
+export async function readGps(bytes: Buffer | string): Promise<LatLng | null> {
   const gps = ExifGpsSchema.safeParse(await exifr.gps(bytes).catch(() => undefined))
   if (!gps.success) return null
   return { lat: Number(gps.data.latitude.toFixed(6)), lng: Number(gps.data.longitude.toFixed(6)) }

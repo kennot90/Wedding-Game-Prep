@@ -6,6 +6,8 @@ import type { AdminAuth } from '../auth'
 import type { EventInfo } from '../../../shared/event'
 import { Router } from 'express'
 import sharp from 'sharp'
+import { webPhoto } from '../photo'
+import { PHOTO_PRESETS } from '../../../shared/photos'
 import {
   importAlbums,
   MAX_ALBUM_PHOTOS,
@@ -22,10 +24,7 @@ import { albumFolders, picturesIn } from './sources'
 // (GPS included) left behind, so only those copies are ever served. The copies are made on start and again
 // whenever the screen asks for the albums, so photos dropped in while the server runs show on the next reload.
 
-const LONGEST_SIDE = 1920
-const QUALITY = 82
-/** Part of every copy's name: bump it when the copies should be made again, say at another size. */
-const RECIPE = 'v1'
+const RECIPE = JSON.stringify(PHOTO_PRESETS.slideshow)
 const COPY_FILE = /^[0-9a-f]{16}\.webp$/
 
 export interface SlideshowDeps {
@@ -54,11 +53,7 @@ export function slideshowRouter({ contentDir, dataDir, albums: settings, auth, e
     }
     if (!size) {
       const partial = `${file}.part`
-      const made = await sharp(source, { limitInputPixels: 100_000_000 })
-        .rotate()
-        .resize({ width: LONGEST_SIDE, height: LONGEST_SIDE, fit: 'inside', withoutEnlargement: true })
-        .webp({ quality: QUALITY })
-        .toFile(partial)
+      const made = await webPhoto(source, 'slideshow').toFile(partial)
       await rename(partial, file)
       size = { width: made.width, height: made.height }
     }

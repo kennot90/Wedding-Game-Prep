@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PHOTO_ACCEPT, PHOTO_PRESETS } from '../../../../../shared/photos'
 import type { AdminToken } from '../../../../../shared/protocol'
 import type { Media } from '../../../../../shared/quiz'
 import { uploadCluePhoto, useAdminImage } from './api'
@@ -45,7 +46,7 @@ export function CluePhotoField({ media, token, disabled, hint, onUploaded, onRem
             {uploading ? q.uploading : media ? q.replacePhoto : q.uploadPhoto}
             <input
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept={PHOTO_ACCEPT}
               className="admin-sr"
               disabled={disabled || uploading}
               onChange={(e) => {
@@ -68,7 +69,9 @@ export function CluePhotoField({ media, token, disabled, hint, onUploaded, onRem
               {q.removePhoto}
             </button>
           )}
-          <p className="admin-small admin-muted">{hint}</p>
+          <p className="admin-small admin-muted">
+            {hint} Up to {PHOTO_PRESETS.clue.edge} px. <a href="#photos">Check photos first</a>
+          </p>
           {error && <p className="admin-alert admin-alert--error">{error}</p>}
         </div>
       </div>

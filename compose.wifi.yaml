@@ -7,8 +7,10 @@ services:
     environment:
       PORT: '3001'
       PUBLIC_URL: http://${LAN_IP:?Set LAN_IP in wifi.env}:3090
-      ADMIN_PASSWORD: ${HOST_PASSWORD:?Choose a private HOST_PASSWORD in wifi.env}
+      ADMIN_PASSWORD: ${HOST_PASSWORD:?Set HOST_PASSWORD in wifi.env to a private password of at least 12 characters}
       ROOM_CODE: '1234'
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      GOOGLE_MAP_ID: ${GOOGLE_MAP_ID:-}
     volumes:
       - ./content:/app/content
       - ./data:/app/data

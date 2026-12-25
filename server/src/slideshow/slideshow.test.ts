@@ -84,7 +84,7 @@ describe('slideshow albums', () => {
     const { albums } = await slideshow()
     expect(albums.map((a) => [a.id, a.title, a.photos.length])).toEqual([
       ['2-first', { en: 'First', zh: '第一' }, 2],
-      ['10-later', { en: 'Later', zh: 'Later' }, 1],
+      ['10-later', { en: 'Later' }, 1],
     ])
   })
 
@@ -154,7 +154,7 @@ describe('slideshow albums', () => {
 })
 
 describe('event file', () => {
-  it('takes plain strings or both languages, Chinese defaulting to English', () => {
+  it('keeps plain text as a single value and preserves supplied translations', () => {
     const event = EventFileSchema.parse({
       names: 'Alex & Sam',
       date: { en: '12 June 2027' },
@@ -162,8 +162,8 @@ describe('event file', () => {
     })
     expect(event).toEqual({
       title: { en: 'Wedding celebration', zh: '婚礼庆典', es: 'Celebración de la boda', my: 'မင်္ဂလာဧည့်ခံပွဲ' },
-      names: { en: 'Alex & Sam', zh: 'Alex & Sam' },
-      date: { en: '12 June 2027', zh: '12 June 2027' },
+      names: { en: 'Alex & Sam' },
+      date: { en: '12 June 2027' },
       venue: { en: 'The Pavilion', zh: '凉亭' },
       albums: {},
     })

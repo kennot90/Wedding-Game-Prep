@@ -1,4 +1,4 @@
-import type { LatLng } from '../../../shared/quiz'
+import type { Lang, LatLng } from '../../../shared/quiz'
 import { layoutReveal, type Point, type Rect, type RevealLayout } from '../pages/screen/revealLayout'
 import { pinElement } from './osm'
 import { fitCamera, scaleBar, type Edges } from './revealCamera'
@@ -17,6 +17,7 @@ export interface RevealMapPin {
 }
 
 export interface RevealMapArgs {
+  lang: Lang
   answer: LatLng
   answerTitle: string
   answerLines: [string, string]
@@ -249,17 +250,17 @@ function answerElement(args: RevealMapArgs, pinW: number, pinH: number) {
   return { root, card }
 }
 
-function answerCard(title: string, [en, zh]: [string, string]): HTMLElement {
+function answerCard(title: string, [first, second]: [string, string]): HTMLElement {
   const card = document.createElement('div')
   card.className = 'scr-tag'
   const inner = document.createElement('div')
   inner.className = 'scr-tag__card'
   for (const [className, text] of [
     ['scr-tag__kicker', title],
-    ['scr-tag__title', en],
-    ['scr-tag__detail', zh],
+    ['scr-tag__title', first],
+    ['scr-tag__detail', second],
   ] as const) {
-    if (className === 'scr-tag__detail' && zh === en) continue
+    if (className === 'scr-tag__detail' && second === first) continue
     const line = document.createElement('div')
     line.className = className
     line.textContent = text

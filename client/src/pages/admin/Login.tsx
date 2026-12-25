@@ -22,6 +22,7 @@ export function Login({
   onToken: (token: AdminToken) => void
 }) {
   const [password, setPassword] = useState('')
+  const [steps, setSteps] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<LoginError | null>(initialError)
 
@@ -66,6 +67,19 @@ export function Login({
         <button type="submit" className="admin-btn admin-btn--primary" disabled={busy || password === ''}>
           {busy ? s.loggingIn : s.loginButton}
         </button>
+        <details className="admin-password-help">
+          <summary>{s.passwordHelp}</summary>
+          <p>{s.passwordReminder}</p>
+          <select aria-label={s.chooseSetup} value={steps} onChange={(event) => setSteps(event.target.value)}>
+            <option value="">{s.chooseSetup}</option>
+            {s.passwordSetup.map(([setup, instructions]) => (
+              <option key={setup} value={instructions}>
+                {setup}
+              </option>
+            ))}
+          </select>
+          <p aria-live="polite">{steps}</p>
+        </details>
       </form>
     </div>
   )

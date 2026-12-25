@@ -55,6 +55,10 @@
   gap: 16px;
   grid-template-columns: minmax(0, 1fr);
 }
+.show-settings .show-fields {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
 .show-settings h3:not(:first-child) {
   border-top: 1px solid var(--line);
   padding-top: 15px;
@@ -203,19 +207,6 @@
   }
 }
 @media (max-width: 550px) {
-  .admin-tabs {
-    padding-inline: 5px;
-    gap: 4px;
-  }
-  .admin-tabs button {
-    font-size: 13px;
-    padding: 4px 1px;
-    min-width: 0;
-  }
-  .admin-tabs button:first-child,
-  .admin-tabs button:nth-child(3) {
-    flex: 1.35;
-  }
   .show-fields {
     grid-template-columns: 1fr;
     gap: 8px;
@@ -252,9 +243,6 @@
 @media (max-width: 360px) {
   .show-fields {
     grid-template-columns: 1fr;
-  }
-  .admin-tabs button {
-    font-size: 12px;
   }
 }
 .show-preview label {

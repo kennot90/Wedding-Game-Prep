@@ -204,10 +204,13 @@ async function search({ query, lang, near, signal }: SearchArgs): Promise<PlaceS
   url.searchParams.set('limit', '6')
   url.searchParams.set('lat', String(near.lat))
   url.searchParams.set('lon', String(near.lng))
-  // Photon has no Chinese option. "default" returns local names, so Chinese places come back in Chinese.
-  url.searchParams.set('lang', lang === 'en' ? 'en' : 'default')
-
-  const res = await fetch(url, { signal })
+  url.searchParams.set('lang', lang)
+  let res = await fetch(url, { signal })
+  // A Photon server can reject languages absent from its index. Retry with local place names.
+  if (res.status === 400) {
+    url.searchParams.set('lang', 'default')
+    res = await fetch(url, { signal })
+  }
   if (!res.ok) throw new Error(`Photon search failed with ${res.status}`)
   const { features } = PhotonResponseSchema.parse(await res.json())
 

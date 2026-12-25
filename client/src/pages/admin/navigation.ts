@@ -1,7 +1,7 @@
 import { useEffect, useReducer } from 'react'
 
 export type SeatingView = 'seating' | 'room'
-type HostView = 'host' | 'quiz' | 'slideshow' | SeatingView
+type HostView = 'host' | 'quiz' | 'slideshow' | 'photos' | SeatingView
 type Preview = 'guest' | 'screen' | 'seat'
 type Navigation = {
   view: 'host' | Preview
@@ -23,6 +23,8 @@ function readHash(previous: Navigation, hash: string): Navigation {
     case '#quiz':
     case '#browser-quiz':
       return { ...previous, view: 'host', host: 'quiz' }
+    case '#photos':
+      return { ...previous, view: 'host', host: 'photos' }
     case '#slideshow':
       return { ...previous, view: 'host', host: 'slideshow' }
     case '#seating':

@@ -1,6 +1,6 @@
 # Put the quiz online
 
-[Play a practice game first](../README.md)
+[Play a practice game first](PLAY.md) · [Wedding Prep](../README.md)
 
 For a wedding where guests use their own mobile data, run Wedding Prep on a server that stays online. The laptop and phones open the same website. Closing the laptop no longer stops the server.
 
@@ -19,6 +19,8 @@ Use this option if you want a live website without setting up Docker or buying a
 5. Set up **Quiz**, **Slideshow** and **Seating** on that site. If you rehearsed in the demo, use **Quiz → Import browser quiz** and **Seating → Room → Open plan** with your exported files. Add your photos on the live site. Changes in the demo do not transfer automatically.
 6. Share the `/seat` address with arriving guests. On the projector, show **Welcome** until the emcee switches to **Game lobby**. Follow the [phone check below](#for-the-couple-and-emcee) before inviting everyone.
 
+[Set up Google Maps](MAPS.md) if you want to use it. The default map works without a key.
+
 **Privacy and backups.** Anyone with the projector link can see the photos. Guests can search for seats by name. Only use information you’re comfortable sharing with attendees. Keep original photos, exported questions and your seating plan privately. The disk holds the quiz, clue photos, seating, slideshow and game state across restarts. Watch available disk space before uploading a large album.
 
 **After the wedding**, export anything you want to keep. In Render, turn off Blueprint Auto Sync before deleting the wedding service. Remove the dedicated Blueprint and check that the service and disk are gone in the dashboard and billing view. Deleting the disk removes the saved wedding. [Render explains how Blueprint sync can recreate deleted services](https://render.com/docs/infrastructure-as-code#deleting-resources).
@@ -31,7 +33,7 @@ If you already have a server, send your helper this request.
 
 ## For the couple and emcee
 
-Before sharing the QR code, [choose your quiz languages](../README.md#choose-your-languages) and save. Check the projector and join from a phone in each language you plan to offer.
+Before sharing the QR code, [choose your quiz languages](PLAY.md#choose-your-languages) and save. Check the projector and join from a phone in each language you plan to offer.
 
 Use your Render address and private password, or ask your helper for them. The addresses below all use the same site. Replace `quiz.example.com` with the hostname your helper sends you.
 
@@ -50,6 +52,14 @@ Use your Render address and private password, or ask your helper for them. The a
 
 If the host link starts with `127.0.0.1` or `localhost`, it only works on that computer. If the QR code opens the sample or a different wedding, check the website address with your helper before you save. Keep exported quiz files private. Anyone who opens the file can read the answers.
 
+## Run the quiz at the wedding
+
+- Before guests arrive, connect the projector as an **extended display**. Select **Open big screen window** and move only that window to the projector. The host screen shows the answers.
+- Select **Welcome** for photos. When the emcee is ready, select **Game lobby**. Scan the QR code from a phone with Wi-Fi turned off to check the public link.
+- Tell guests, "Scan the code, choose your language, and enter a name we can call out. The first round is just for practice."
+- Check **Online** and choose **Start game**. With **Auto-run** on, the game advances through answers, scores, and prizes. Use **Pause** and **Resume** for speeches. With it off, follow **Next step** after each round.
+- Take a photo of the final podium before resetting. **Reset to lobby** clears the scores. To show the slideshow again, use **Welcome**.
+
 ## For the person setting up the server
 
 The live game needs a running Wedding Prep server with persistent storage and WebSocket support. A regular file upload can display the standalone quiz, but cannot collect live answers. If your web host only offers static pages, ask them about hosting a Docker Compose application on a separate subdomain.
@@ -64,7 +74,7 @@ These steps assume a Linux server with [Docker Engine and the Compose plugin](ht
 
 1. Create a DNS **A** record for `quiz` pointing to the server's public IPv4 address. Allow incoming TCP ports 80 and 443. Only add an IPv6 record if the server accepts IPv6 traffic.
 2. Upload the unmodified Wedding Prep ZIP with your host's file manager or SFTP. Extract it on the server. Open the folder containing `docker-compose.yml` in the server terminal.
-3. Run `cp deploy/env.example .env` once. Open the new file with `nano .env`. Replace the example hostname in both places. Enter a unique long password and a four-digit room code. Leave the Google fields blank for the built-in map option.
+3. Run `cp deploy/env.example .env` once. Open the new file with `nano .env`. Replace the example hostname in both places. Enter a unique host password of at least 12 characters and a four-digit room code. Leave the Google fields blank for the built-in map option.
 
 ```dotenv
 SITE_ADDRESS=quiz.example.com
@@ -101,6 +111,15 @@ To move an existing rehearsal to a **fresh** server, stop both copies first. Bac
 | `data/seating.json`                           | Seating plan with table layouts and guest names       |
 
 Do not bring the game snapshot or player sessions from a rehearsal. Start the server with `docker compose up -d`. On the host page, check **Quiz** and **Seating** before guests arrive. A saved game can take precedence over a manually replaced quiz. For later changes, use **Quiz** in the live editor.
+
+## Change the host password
+
+Choose a private password of 12 to 200 characters. **Upgrading an existing installation?** Change any shorter password before updating. The live app will refuse to start with it. Restarting disconnects guests and signs hosts out, so do this before guests join.
+
+- **Render** — Open the service’s **Environment** settings. Change `ADMIN_PASSWORD`, save and redeploy.
+- **Docker server** — Edit the existing `ADMIN_PASSWORD=` line in the server’s `.env` file. Save, then run `docker compose up -d app` in the same folder. If you use the [published image](DOCKER-HUB.md#use-the-published-image), rerun its `up` command with both Compose files instead. A simple container restart keeps the old environment.
+
+Open `/admin` in a private browser window and check the new password. If the app does not start, check the service logs or run `docker compose logs --tail=20 app`. If you use a helper, ask them to update the password in the hosting account.
 
 ## Test the links before you send them
 

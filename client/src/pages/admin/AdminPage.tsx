@@ -9,6 +9,7 @@ import { HostControls, type Connection } from './HostControls'
 import { navigate, useNavigation } from './navigation'
 import { SlideshowEditor, type DemoSlides } from './slideshow/SlideshowEditor'
 import { Login } from './Login'
+import { PhotoTools } from './PhotoTools'
 import { readToken, sendCommand, storeToken, useAdminFeed, type LoginError, type SendCommand, type Feed } from './live'
 import { QuizEditor } from './quiz/QuizEditor'
 import { q } from './quiz/strings'
@@ -103,7 +104,7 @@ export function AdminWorkspace({
   const { host, seating } = navigation
   const tab = host === 'room' ? 'seating' : host
 
-  // Both views stay mounted, so switching tabs never throws away an unsaved quiz draft.
+  // Editors stay mounted, so switching tabs never throws away an unsaved quiz draft.
   return (
     <div className="admin-shell">
       <nav className="admin-tabs" aria-label={s.pageTitle}>
@@ -119,7 +120,15 @@ export function AdminWorkspace({
         <button type="button" aria-pressed={tab === 'seating'} onClick={() => navigate(seating)}>
           {sp.tab}
         </button>
+        <button type="button" aria-pressed={tab === 'photos'} onClick={() => navigate('photos')}>
+          Photo tools
+        </button>
       </nav>
+      {tab === 'photos' && (
+        <div className="admin admin-shell__view">
+          <PhotoTools />
+        </div>
+      )}
       <div className="admin-shell__view" hidden={tab !== 'host'}>
         <HostControls feed={feed} connection={connection} send={send} onLogout={onLogout} openScreen={openScreen} />
       </div>

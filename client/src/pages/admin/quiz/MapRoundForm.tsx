@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AdminToken } from '../../../../../shared/protocol'
 import { SearchBox } from '../../../game/SearchBox'
 import { usePinMap } from '../../../game/usePinMap'
+import { useQuizLanguages } from '../../../lang'
 import { useMapProvider } from '../../../maps/useMapProvider'
 import { CluePhotoField, type UploadedPhoto } from './CluePhotoField'
 import {
@@ -39,10 +40,11 @@ export function MapRoundForm({ round, onChange, problems, token, disabled }: Pro
   latest.current = round
   const [note, setNote] = useState<Note | null>(null)
 
-  const provider = useMapProvider()
+  const [lang] = useQuizLanguages()
+  const provider = useMapProvider(lang)
   const { ref, state } = usePinMap({
     provider,
-    lang: 'en',
+    lang,
     center: round.answer ?? WORLD.center,
     zoom: round.answer ? PIN_ZOOM : WORLD.zoom,
     onPick: (answer) => {
@@ -106,7 +108,7 @@ export function MapRoundForm({ round, onChange, problems, token, disabled }: Pro
           {!disabled && provider && (
             <SearchBox
               provider={provider}
-              lang="en"
+              lang={lang}
               near={near}
               onLocate={(answer) => {
                 onChange(placeAnswer(latest.current, answer))

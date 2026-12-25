@@ -1,3 +1,7 @@
 # Copy this file to wifi.env for a rehearsal on a trusted private network.
 LAN_IP=
+# Use a temporary password of at least 12 characters. Keep the host password private.
 HOST_PASSWORD=
+# Optional. Leave both empty for OpenStreetMap. See docs/MAPS.md.
+GOOGLE_MAPS_API_KEY=
+GOOGLE_MAP_ID=

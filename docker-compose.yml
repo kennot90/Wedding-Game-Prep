@@ -27,7 +27,8 @@ services:
   caddy:
     image: caddy:2.8.4-alpine
     restart: unless-stopped
-    env_file: .env
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in .env}
     ports:
       - '80:80'
       - '443:443'

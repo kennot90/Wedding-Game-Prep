@@ -15,7 +15,7 @@ import { sampleQuiz } from '../sampleQuiz'
 import { nextAutoStep, runDue } from './auto'
 import { RoomSchema, type Change, type Room } from './model'
 import { command, createRoom, join } from './room'
-import { adminSnapshot, playerSnapshot, screenSnapshot } from './snapshots'
+import { playerSnapshot, snapshotsFor } from './snapshots'
 
 // sampleQuiz: one practice round (index 0), then scored rounds 1–5 (indexes 1–5). Indexes 2 and 5 are
 // multiple choice, the rest map rounds.
@@ -169,9 +169,13 @@ describe('auto-run', () => {
 
   it('numbers the breaks so each shows different photos, and keeps the next clue off phones', () => {
     let room = runAlone(startedRoom({ ...fast, breakAfter: [2, 4] }), 1000, (r) => r.phase.name === 'break').room
-    expect(screenSnapshot(room, 'https://wedding.test', 0).stage).toMatchObject({ name: 'break', index: 2, nth: 0 })
+    expect(snapshotsFor(room, 'https://wedding.test', 0).screen.stage).toMatchObject({
+      name: 'break',
+      index: 2,
+      nth: 0,
+    })
     room = runAlone(room, 0, (r) => r.phase.name === 'break' && r.phase.index === 4).room
-    expect(screenSnapshot(room, 'https://wedding.test', 0).stage).toMatchObject({
+    expect(snapshotsFor(room, 'https://wedding.test', 0).screen.stage).toMatchObject({
       name: 'break',
       index: 4,
       nth: 1,
@@ -185,7 +189,7 @@ describe('auto-run', () => {
     room = ok(next(room, 2000))
     expect(nextAutoStep(room)).toBeNull()
     expect(runDue(room, 10 ** 9)).toBe(room)
-    expect(adminSnapshot(room, 'https://wedding.test', 0).autoStep).toBeNull()
+    expect(snapshotsFor(room, 'https://wedding.test', 0).admin.autoStep).toBeNull()
     while (room.phase.name !== 'leaderboard' || room.phase.index !== 3) room = ok(next(room, 3000))
     room = ok(next(room, 3000))
     expect(room.phase.name).toBe('break')
@@ -212,7 +216,10 @@ describe('auto-run', () => {
     expect(paused.phase).toMatchObject({ wait: { kind: 'paused', remainingMs: 22_000 } })
     expect(nextAutoStep(paused)).toBeNull()
     expect(runDue(paused, 10 ** 9)).toBe(paused)
-    expect(adminSnapshot(paused, 'https://wedding.test', 0).autoStep).toEqual({ kind: 'paused', remainingMs: 22_000 })
+    expect(snapshotsFor(paused, 'https://wedding.test', 0).admin.autoStep).toEqual({
+      kind: 'paused',
+      remainingMs: 22_000,
+    })
     const resumed = ok(command(paused, { type: 'resume' }, 60_000))
     expect(nextAutoStep(resumed)?.at).toBe(82_000)
     // A Next while paused still moves on, and the new stage runs by itself.

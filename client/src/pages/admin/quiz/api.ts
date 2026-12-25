@@ -4,6 +4,7 @@ import type { AdminToken } from '../../../../../shared/protocol'
 import { LatLngSchema, QuizSchema, type LatLng, type Quiz } from '../../../../../shared/quiz'
 import { describeProblem, splitPath, type QuizProblem } from './draft'
 import { q } from './strings'
+import { readPhoto } from '../photo'
 
 // The quiz editor's calls to /api/admin/quiz. Responses are parsed here, at the boundary.
 
@@ -100,22 +101,15 @@ export async function saveQuiz(token: AdminToken, quiz: Quiz, basedOn: string | 
 }
 
 export async function uploadCluePhoto(token: AdminToken, file: File): Promise<Photo> {
-  if (import.meta.env.MODE === 'pages') {
-    if (!['image/jpeg', 'image/webp', 'image/png'].includes(file.type)) return { ok: false, text: q.errWrongType }
-    if (file.size > 30 * 1024 * 1024) return { ok: false, text: q.errTooLarge }
-    const src = URL.createObjectURL(file)
-    try {
-      const image = new Image()
-      image.src = src
-      await image.decode()
-      return { ok: true, src, gps: null }
-    } catch {
-      URL.revokeObjectURL(src)
-      return { ok: false, text: q.errUnreadable }
-    }
-  }
   const form = new FormData()
-  form.append('file', file)
+  try {
+    const { original, url } = await readPhoto(file)
+    if (import.meta.env.MODE === 'pages') return { ok: true, src: url, gps: null }
+    URL.revokeObjectURL(url)
+    form.append('file', original)
+  } catch (error) {
+    return { ok: false, text: error instanceof Error ? error.message : q.errUnreadable }
+  }
   try {
     const res = await fetch('/api/admin/quiz/photos', {
       method: 'POST',

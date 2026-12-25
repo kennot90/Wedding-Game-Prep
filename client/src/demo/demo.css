@@ -110,14 +110,6 @@
     flex: 1;
     justify-content: space-evenly;
   }
-  .rehearsal .admin-tabs {
-    padding: 8px;
-    gap: 4px;
-  }
-  .rehearsal .admin-tabs button {
-    font-size: 14px;
-    padding: 4px;
-  }
 }
 
 .demo-help {

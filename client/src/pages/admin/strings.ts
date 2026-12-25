@@ -1,3 +1,5 @@
+import { MIN_HOST_PASSWORD_LENGTH } from '../../../../shared/protocol'
+
 // Host-facing text for /admin. English only: the host and helpers read English (per the admin brief).
 
 export const s = {
@@ -7,7 +9,22 @@ export const s = {
 
   // Login
   loginTitle: 'Host login',
-  loginLead: 'Enter the host password to control the game.',
+  loginLead: 'Keep your host password private. Guests only need the room code.',
+  passwordHelp: 'How do I set or change my password?',
+  chooseSetup: 'Choose your setup',
+  passwordReminder: `Before inviting guests, choose a unique password of at least ${MIN_HOST_PASSWORD_LENGTH} characters. Restarting disconnects guests.`,
+  passwordSetup: [
+    [
+      'Laptop rehearsal',
+      'Open or create .env in the Wedding Prep folder. Add your password after ADMIN_PASSWORD=, save and reopen the launcher.',
+    ],
+    [
+      'Private Wi-Fi',
+      'Change HOST_PASSWORD in wifi.env and repeat the Wi-Fi setup command. Use a temporary password here.',
+    ],
+    ['Docker server', 'Change ADMIN_PASSWORD in the server’s .env file and rerun the Docker Compose setup command.'],
+    ['Render', 'Open your service’s Environment settings, update ADMIN_PASSWORD, then save and redeploy.'],
+  ],
   passwordLabel: 'Password',
   loginButton: 'Log in',
   loggingIn: 'Checking…',

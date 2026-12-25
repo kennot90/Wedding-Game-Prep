@@ -1,4 +1,5 @@
-import type { Lang, LatLng } from '../../../shared/quiz'
+import type { LatLng } from '../../../shared/quiz'
+import { googleLanguage, loadGoogleMaps } from './mapConfig'
 import {
   normalizeLatLng,
   revealPadding,
@@ -14,68 +15,15 @@ import { guideLabelElement, guideLongitudes, pinElement } from './osm'
 // OpenStreetMap data cannot match. Google's terms require its search results to be shown on a Google map,
 // so search and map always come from here together.
 
-const CALLBACK = '__onGoogleMapsReady'
-
-declare global {
-  interface Window {
-    [CALLBACK]?: () => void
-    /** Google calls this when it refuses the key (wrong website, billing, API off), after loading fine. */
-    gm_authFailure?: () => void
-  }
-}
-
-let loading: Promise<void> | null = null
-let loadedLang: Lang | null = null
-
-/** The language Google's labels loaded in; null until a Google map loads. See `reloadForMapLanguage`. */
-export const googleLabelLanguage = (): Lang | null => loadedLang
-
-/** Google fixes label language when its script loads, so the first language used wins until a reload. */
-function loadGoogleMaps(apiKey: string, lang: Lang, onRefused: () => void): Promise<void> {
-  loadedLang ??= lang
-  loading ??= new Promise<void>((resolve, reject) => {
-    window.gm_authFailure = onRefused
-    const script = document.createElement('script')
-    const timer = window.setTimeout(() => fail(new Error('Google Maps took too long to load')), 10_000)
-    const fail = (error: Error) => {
-      window.clearTimeout(timer)
-      script.remove()
-      loading = null
-      loadedLang = null
-      reject(error)
-    }
-    window[CALLBACK] = () => {
-      window.clearTimeout(timer)
-      resolve()
-    }
-    const url = new URL('https://maps.googleapis.com/maps/api/js')
-    url.searchParams.set('key', apiKey)
-    // Quarterly changes four times a year rather than every week, so the map can't shift under us near the day.
-    url.searchParams.set('v', 'quarterly')
-    url.searchParams.set('libraries', 'places,marker')
-    url.searchParams.set('language', googleLanguage(lang))
-    url.searchParams.set('loading', 'async')
-    url.searchParams.set('callback', CALLBACK)
-    script.src = url.toString()
-    script.async = true
-    script.onerror = () => fail(new Error('Google Maps script failed to load'))
-    document.head.append(script)
-  })
-  return loading
-}
-
-const googleLanguage = (lang: Lang) => (lang === 'zh' ? 'zh-CN' : lang)
-
 function toLatLng(p: google.maps.LatLng | google.maps.LatLngLiteral | google.maps.LatLngAltitudeLiteral): LatLng {
   return p instanceof google.maps.LatLng ? normalizeLatLng(p.lat(), p.lng()) : normalizeLatLng(p.lat, p.lng)
 }
 
-/** `onRefused` runs if Google turns the key down after its script has loaded; maps already drawn go grey. */
-export function googleProvider(apiKey: string, mapId: string, onRefused: () => void): MapProvider {
+export function googleProvider(apiKey: string, mapId: string): MapProvider {
   let sessionToken: google.maps.places.AutocompleteSessionToken | null = null
 
   async function createMap({ el, center, zoom, lang, onPick }: CreateMapArgs): Promise<MapView> {
-    await loadGoogleMaps(apiKey, lang, onRefused)
+    await loadGoogleMaps(apiKey, lang, 'places,marker')
     const map = new google.maps.Map(el, {
       center,
       zoom,
@@ -189,7 +137,7 @@ export function googleProvider(apiKey: string, mapId: string, onRefused: () => v
   }
 
   async function search({ query, lang, near, signal }: SearchArgs): Promise<PlaceSuggestion[]> {
-    await loadGoogleMaps(apiKey, lang, onRefused)
+    await loadGoogleMaps(apiKey, lang, 'places,marker')
     signal.throwIfAborted()
     // One token per typing session lets Google bill the keystrokes and the final lookup as one session.
     sessionToken ??= new google.maps.places.AutocompleteSessionToken()

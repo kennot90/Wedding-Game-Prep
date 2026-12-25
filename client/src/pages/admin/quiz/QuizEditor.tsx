@@ -1,7 +1,7 @@
 import { pick } from '../../../../../shared/i18n'
 import { QuizLanguages } from '../../../lang'
 import { TranslationFields, problemsByField } from './fields'
-import { LangSchema, languageNames, defaultLanguages, restoreLanguagePair, type Lang } from '../../../../../shared/quiz'
+import { LangSchema, languageNames, restoreLanguagePair, type Lang } from '../../../../../shared/quiz'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { AdminToken } from '../../../../../shared/protocol'
 import type { Confirm } from '../actions'
@@ -10,6 +10,7 @@ import { loadQuiz, saveQuiz } from './api'
 import { ChoiceRoundForm } from './ChoiceRoundForm'
 import {
   checkDraft,
+  draftLanguages,
   copyRound,
   hasTypeSpecificWork,
   moveRound,
@@ -113,7 +114,7 @@ export function QuizEditor({ token, editable }: { token: AdminToken; editable: b
   if (loadError) return <p className="admin-alert admin-alert--error">{loadError}</p>
   if (!draft) return <p className="admin-muted">{q.loading}</p>
 
-  const languages = draft.languages ?? defaultLanguages
+  const languages = draftLanguages(draft)
   const changeLanguage = (index: number, lang: Lang) => {
     const next = [...languages]
     const other = 1 - index
@@ -213,7 +214,8 @@ export function QuizEditor({ token, editable }: { token: AdminToken; editable: b
               ))}
             </div>
             <p className="admin-muted">
-              The big screen shows both languages in this order. Guests choose one on their phone.
+              The big screen shows both languages in this order. Maps use the first language. Guests choose one on their
+              phone.
             </p>
             <TranslationFields
               label="Quiz title"
@@ -438,7 +440,7 @@ export function QuizEditor({ token, editable }: { token: AdminToken; editable: b
 
       {deleting && (
         <ConfirmDialog
-          confirm={deleteConfirm(deleting, rounds.indexOf(deleting))}
+          confirm={deleteConfirm(deleting, rounds.indexOf(deleting), languages[0])}
           onCancel={() => setDeleting(null)}
           onOk={() => {
             changeRounds((rs) => rs.filter((r) => r.id !== deleting.id))
@@ -450,7 +452,9 @@ export function QuizEditor({ token, editable }: { token: AdminToken; editable: b
   )
 }
 
-const sameQuiz = (a: QuizDraft | null, b: QuizDraft | null) => JSON.stringify(a) === JSON.stringify(b)
+// Older drafts may omit the default language pair. Compare them without discarding unsaved edits.
+const draftKey = (quiz: QuizDraft | null) => quiz && JSON.stringify({ languages: draftLanguages(quiz), ...quiz })
+const sameQuiz = (a: QuizDraft | null, b: QuizDraft | null) => draftKey(a) === draftKey(b)
 
 // Photos in the demo belong to this tab. Their blob URLs cannot be reused on another device.
 function exportQuestions(quiz: QuizDraft) {
@@ -541,10 +545,11 @@ function fixFirstText(problems: QuizProblem[]): string {
   return numbers.length > 0 ? `${summary} ${q.tapToGo}` : summary
 }
 
-function deleteConfirm(round: RoundDraft, index: number): Confirm {
+function deleteConfirm(round: RoundDraft, index: number, lang: Lang): Confirm {
+  const prompt = pick(lang, round.prompt).trim()
   return {
     title: fmt(q.deleteTitle, { n: index + 1 }),
-    body: pick('en', round.prompt).trim() ? `“${pick('en', round.prompt).trim()}” ${q.deleteBody}` : q.deleteBody,
+    body: prompt ? `“${prompt}” ${q.deleteBody}` : q.deleteBody,
     ok: q.deleteOk,
     danger: true,
   }

@@ -4,9 +4,6 @@ export interface Print {
   aspect: number
 }
 
-/** Default duration of a single album. */
-export const PAGE_MS = 7000
-
 /**
  * The photo window's shape: the photo's own, held between 3:4 and 4:3, so a selfie with a face at the very edge
  * keeps it and a panorama does not become a strip.

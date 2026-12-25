@@ -99,9 +99,9 @@ export async function connectHost(url, password) {
 }
 
 /** A guest with no phone screen who never answers, so no question ends early before every tap is checked. */
-export async function joinHoldout(url, room) {
+export async function joinHoldout(url, room, lang) {
   const socket = connect(url)
-  const res = await socket.emitWithAck('player:join', { room, name: 'Holdout', lang: 'en' })
+  const res = await socket.emitWithAck('player:join', { room, name: 'Holdout', lang })
   if (!res.ok) throw new Error(`Holdout guest could not join: ${res.error}`)
   return { close: () => socket.close() }
 }

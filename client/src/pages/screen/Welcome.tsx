@@ -1,6 +1,6 @@
 import { useQuizLanguages } from '../../lang'
 import { languageTag } from '../../../../shared/quiz'
-import { pick } from '../../../../shared/i18n'
+import { slideText } from '../../../../shared/i18n'
 import { useEffect, useMemo, useState, useRef } from 'react'
 import type { EventInfo } from '../../../../shared/event'
 import type { I18nText } from '../../../../shared/quiz'
@@ -133,11 +133,7 @@ function TitleCard({ event }: { event: EventInfo | null }) {
           {st(second, 'welcome')}
         </span>
       </div>
-      {headline && (
-        <div className="scr-title-card__names" lang={languageTag(first)}>
-          {pick(first, headline)}
-        </div>
-      )}
+      {headline && <Pair className="scr-title-card__names" text={headline} />}
       {event?.names && <Pair className="scr-title-card__occasion" text={event.title} />}
       {event?.date && <Pair className="scr-title-card__date" text={event.date} />}
       {event?.venue && <Pair className="scr-title-card__venue" text={event.venue} />}
@@ -147,14 +143,16 @@ function TitleCard({ event }: { event: EventInfo | null }) {
 
 /** "English · 中文" on one line, or just one when both say the same. */
 function Pair({ text, className }: { text: I18nText; className: string }) {
-  const [first, second] = useQuizLanguages()
+  const languages = useQuizLanguages()
+  const [first, second] = languages
+  const primary = slideText(languages, text)
   return (
-    <div className={className}>
-      <span lang={languageTag(first)}>{pick(first, text)}</span>
-      {pick(second, text) !== pick(first, text) && (
+    <div className={className + ' scr-title-card__pair'}>
+      <span lang={languageTag(first)}>{primary}</span>
+      {text[second] && text[second] !== primary && (
         <>
           <span className="scr-title-card__dot">·</span>
-          <span lang={languageTag(second)}>{pick(second, text)}</span>
+          <span lang={languageTag(second)}>{text[second]}</span>
         </>
       )}
     </div>

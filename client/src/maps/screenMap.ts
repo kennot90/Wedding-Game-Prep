@@ -65,7 +65,7 @@ export function createRevealMap(host: HTMLElement, args: RevealMapArgs): () => v
   }
   map.once('load', () => {
     if (aborted.signal.aborted) return
-    applyLabelLanguage(map, 'en')
+    applyLabelLanguage(map, args.lang)
     playReveal(engine, args, layer, aborted.signal).catch((error: unknown) => {
       if (!aborted.signal.aborted) console.error('Reveal map failed', error)
     })

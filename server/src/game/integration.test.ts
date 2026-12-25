@@ -176,20 +176,26 @@ it('plays the sample quiz with real sockets, reconnect, draft-only guest, role i
         await hostNext()
       }
     }
-    await until(() => (screenState?.stage.name === 'podium' ? screenState : undefined))
     // Three guests, five prizes: 5th and 4th step past empty, then 3rd, 2nd and 1st.
-    for (let revealed = 1; revealed <= PRIZE_PLACES; revealed++) {
-      await hostNext()
-      await until(() =>
-        screenState?.stage.name === 'podium' && screenState.stage.revealed === revealed ? screenState : undefined,
+    for (let revealed = 0; revealed <= PRIZE_PLACES; revealed++) {
+      if (revealed > 0) await hostNext()
+      const projector = await until(() =>
+        screenState?.stage.name === 'podium' && screenState.stage.revealed === revealed ? screenState.stage : undefined,
       )
-      // Phones only hold the places revealed so far.
+      expect(projector.top.map((row) => row.rank)).toEqual([1, 2, 3].filter((rank) => rank > PRIZE_PLACES - revealed))
       const phone = await until(() => {
         const s = snapshots.get(draftOnly)
-        return s?.stage.name === 'podium' && s.stage.revealed === revealed ? s : undefined
+        return s?.stage.name === 'podium' && s.stage.revealed === revealed ? s.stage : undefined
       })
-      if (phone.stage.name === 'podium')
-        expect(phone.stage.top.map((r) => r.rank)).toEqual([1, 2, 3].filter((rank) => rank > PRIZE_PLACES - revealed))
+      expect(phone).toEqual(projector)
+      if (revealed === PRIZE_PLACES - 1) {
+        // A projector rejoining just before first place must still wait for the host.
+        screen.disconnect()
+        const replacement = client()
+        const firstFrame = new Promise<ScreenSnapshot>((resolve) => replacement.once('screen:snapshot', resolve))
+        expect(await replacement.emitWithAck('screen:watch', { room: config.roomCode })).toEqual({ ok: true })
+        expect((await firstFrame).stage).toEqual(projector)
+      }
     }
     expect(screenState?.stage).toMatchObject({
       name: 'podium',

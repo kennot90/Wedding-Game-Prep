@@ -4,6 +4,9 @@ import { copyFile, readdir, rm, stat } from 'node:fs/promises'
 import path from 'node:path'
 import express, { type Router } from 'express'
 import sharp from 'sharp'
+import { webPhoto } from '../photo'
+import { PHOTO_MAX_BYTES, PHOTO_TYPES } from '../../../shared/photos'
+import { photoMime, sniffMedia } from '../../../shared/sniff'
 import {
   defaultTiming,
   PresentationSchema,
@@ -79,27 +82,17 @@ export function mountEditor(
       next(err)
     }
   })
-  router.post(
-    api + '/photos',
-    express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '30mb' }),
-    async (req, res) => {
-      if (!Buffer.isBuffer(req.body)) return res.sendStatus(415)
-      const url = prefix + randomUUID() + '.webp'
-      try {
-        const image = sharp(req.body, { limitInputPixels: 100_000_000 })
-        const { format } = await image.metadata()
-        if (!format || !['jpeg', 'png', 'webp'].includes(format)) return res.sendStatus(415)
-        const { width, height } = await image
-          .rotate()
-          .resize({ width: 1920, height: 1920, fit: 'inside', withoutEnlargement: true })
-          .webp({ quality: 85 })
-          .toFile(fileOf(url))
-        res.json({ url, width, height })
-      } catch {
-        res.sendStatus(422)
-      }
-    },
-  )
+  router.post(api + '/photos', express.raw({ type: [...PHOTO_TYPES], limit: PHOTO_MAX_BYTES }), async (req, res) => {
+    if (!Buffer.isBuffer(req.body)) return res.sendStatus(415)
+    if (!photoMime(sniffMedia(req.body))) return res.sendStatus(422)
+    const url = prefix + randomUUID() + '.webp'
+    try {
+      const { width, height } = await webPhoto(req.body, 'slideshow').toFile(fileOf(url))
+      res.json({ url, width, height })
+    } catch {
+      res.sendStatus(422)
+    }
+  })
 
   router.put(api, express.json({ limit: '1mb' }), async (req, res, next) => {
     const result = PresentationSchema.safeParse(req.body)

@@ -1,3 +1,5 @@
+import { MIN_OPTIONS, MAX_OPTIONS } from '../../../../../shared/quiz'
+import { PHOTO_MAX_BYTES } from '../../../../../shared/photos'
 // Host-facing text for the quiz editor on /admin. English only, like the rest of /admin.
 // The quiz content itself is bilingual and typed by the host.
 
@@ -106,7 +108,7 @@ export const q = {
   advancedHint:
     'Beyond the full-points distance, points drop to about a third for every fall-off distance further away. Zoom 1 shows the world, 20 a single street.',
   options: 'Options',
-  optionsHint: '2 to 4 options. Pick the correct one.',
+  optionsHint: MIN_OPTIONS + ' to ' + MAX_OPTIONS + ' options. Pick the correct one.',
   optionN: 'Option {n}',
   correct: 'Correct answer',
   markCorrect: 'Mark as correct',
@@ -142,7 +144,7 @@ export const q = {
   conflictOk: 'Replace with mine',
   errNotInLobby: 'Not saved: the game has started. Edit the quiz again after “Reset to lobby”.',
   errInvalid: 'The server refused the quiz:',
-  errTooLarge: 'That file is too big (30 MB at most).',
+  errTooLarge: `That file is too big (${PHOTO_MAX_BYTES / 1024 ** 2} MB at most).`,
   errWrongType: 'That file is not a JPEG, PNG or WebP photo.',
   errHeic:
     'iPhone HEIC photos cannot be read here. Send it as JPEG (on iPhone: Share, then Options, keep Location on), or pick “Most Compatible” in Camera settings.',

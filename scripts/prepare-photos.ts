@@ -8,8 +8,8 @@
 
 import { mkdir, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import exifr from 'exifr'
-import sharp from 'sharp'
+import { webPhoto } from '../server/src/photo'
+import { readGps } from '../server/src/quiz-editor/photo'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const ORIGINALS = path.join(ROOT, 'content', 'photos')
@@ -31,19 +31,15 @@ async function prepare(file: string): Promise<PreparedPhoto> {
     .parse(file)
     .name.replace(/[^a-z0-9-]+/gi, '-')
     .toLowerCase()}.webp`
-  const gps = await exifr.gps(input).catch(() => undefined)
-  const info = await sharp(input, { limitInputPixels: 100_000_000 })
-    .rotate()
-    .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
-    .webp({ quality: 84 })
-    .toFile(path.join(OUTPUT, name))
+  const gps = await readGps(input)
+  const info = await webPhoto(input, 'clue').toFile(path.join(OUTPUT, name))
   return {
     original: file,
     mediaSrc: `/media/quiz/${name}`,
     width: info.width,
     height: info.height,
     kilobytes: Math.round(info.size / 1024),
-    gps: gps ? { lat: Number(gps.latitude.toFixed(6)), lng: Number(gps.longitude.toFixed(6)) } : null,
+    gps,
   }
 }
 

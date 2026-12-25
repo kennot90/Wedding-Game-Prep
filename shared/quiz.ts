@@ -64,11 +64,15 @@ const MapQuestionSchema = z
   .strict()
 export type MapQuestion = z.infer<typeof MapQuestionSchema>
 
+export const CHOICE_LABELS = ['A', 'B', 'C', 'D'] as const
+export const MIN_OPTIONS = 2
+export const MAX_OPTIONS = CHOICE_LABELS.length
+
 const ChoiceQuestionSchema = z
   .object({
     ...questionBase,
     kind: z.literal('choice'),
-    options: z.array(I18nTextSchema).min(2).max(4),
+    options: z.array(I18nTextSchema).min(MIN_OPTIONS).max(MAX_OPTIONS),
     correctIndex: z.number().int().nonnegative(),
   })
   .strict()
@@ -81,12 +85,12 @@ export const QuizSchema = z
   .object({
     id: z.string().min(1).brand<'QuizId'>(),
     title: I18nTextSchema,
-    languages: LanguagesSchema.optional(),
+    languages: LanguagesSchema.default(defaultLanguages),
     questions: z.array(QuestionSchema).min(1),
   })
   .strict()
   .superRefine((quiz, ctx) => {
-    const languages = quiz.languages ?? defaultLanguages
+    const { languages } = quiz
     function requireTranslations(text: I18nText, path: (string | number)[]) {
       for (const lang of languages)
         if (text[lang] === undefined)

@@ -1,0 +1,112 @@
+.photo-tools {
+  max-width: 820px;
+  margin: auto;
+  padding: 22px 14px;
+  line-height: 1.5;
+}
+.photo-tools .admin-card {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.photo-tools fieldset {
+  padding: 0;
+  margin: 6px 0 0;
+  border: 0;
+  min-width: 0;
+}
+.photo-tools legend {
+  padding: 0 0 8px;
+  font-weight: 800;
+}
+.photo-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.photo-presets button {
+  display: grid;
+  gap: 3px;
+  align-content: center;
+  font-size: inherit;
+  padding: 12px 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.photo-presets button[aria-pressed='true'] {
+  background: var(--blush);
+  border-color: var(--rose-deep);
+  box-shadow: inset 0 0 0 1px var(--rose-deep);
+}
+.photo-drop {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+  border: 2px dashed var(--line);
+  border-radius: 18px;
+  padding: 22px 12px;
+  background: var(--surface-soft);
+  text-align: center;
+  cursor: pointer;
+}
+.photo-drop:is(:focus-within, :hover, [data-over='true']) {
+  border-color: var(--rose-deep);
+}
+.photo-tools a {
+  color: inherit;
+  font-weight: 800;
+}
+.photo-results header,
+.photo-results article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.photo-results article {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  flex-wrap: wrap;
+  font-size: var(--text-sm);
+}
+.photo-results article div {
+  flex: 1 1 180px;
+  overflow-wrap: anywhere;
+}
+.photo-results img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+.photo-results [role='alert'] {
+  color: var(--admin-danger-ink);
+}
+.photo-results a {
+  text-decoration: none;
+}
+@media (max-width: 550px) {
+  .photo-tools {
+    padding: 12px 8px;
+  }
+  .photo-presets {
+    gap: 4px;
+    font-size: var(--text-xs);
+  }
+  .photo-results img {
+    width: 54px;
+    height: 54px;
+  }
+  .photo-results a {
+    width: 100%;
+  }
+}
+
+.photo-drop[data-compact='true'] {
+  padding: 6px;
+}

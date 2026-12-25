@@ -7,8 +7,11 @@ services:
     environment:
       PORT: '3001'
       PUBLIC_URL: http://127.0.0.1:3090
-      ADMIN_PASSWORD: wedding
+      LAPTOP_ONLY: '1'
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD-wedding}
       ROOM_CODE: '1234'
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      GOOGLE_MAP_ID: ${GOOGLE_MAP_ID:-}
     volumes:
       - ./content:/app/content
       - ./data:/app/data

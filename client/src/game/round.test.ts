@@ -222,7 +222,6 @@ describe('podium', () => {
   })
 
   it('never names a place before its turn, even when the rows are there', () => {
-    // The big screen holds every prize row; the reveal count alone decides what shows.
     for (let n = 0; n <= PRIZE_PLACES; n++)
       for (const place of podiumPlaces(top, n)) expect(place.kind === 'won').toBe(place.rank > PRIZE_PLACES - n)
   })

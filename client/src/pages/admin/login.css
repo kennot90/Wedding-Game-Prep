@@ -2,7 +2,7 @@
 
 .admin-splash {
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
   padding: 24px 16px;
 }
@@ -62,6 +62,31 @@
 .admin-login .admin-btn {
   min-height: 56px;
   font-size: var(--text-button);
+}
+
+.admin-password-help {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.admin-password-help summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 8px 0;
+}
+
+.admin-password-help select {
+  width: 100%;
+  min-height: 44px;
+  margin: 12px 0;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-md);
 }
 
 .admin-spinner {

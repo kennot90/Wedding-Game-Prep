@@ -3,7 +3,6 @@ import { QuizSchema, type QuizInput } from '../../shared/quiz'
 // Placeholder questions for a fresh install and the tests. Write your own in content/quiz.json or the /admin editor.
 const sample: QuizInput = {
   id: 'sample',
-  languages: ['en', 'zh'],
   title: { en: 'Our Story', zh: '我们的故事', es: 'Nuestra historia', my: 'တို့နှစ်ယောက်ရဲ့ ဇာတ်လမ်း' },
   questions: [
     {

@@ -1,12 +1,12 @@
 import { z } from 'zod'
-import { StoredQuizSchema, type Quiz } from '../../../../../shared/quiz'
+import { defaultLanguages, StoredQuizSchema, type Quiz } from '../../../../../shared/quiz'
 
 const text = z.string().trim().min(1)
 const browserQuiz = z.object({
   title: text,
   questions: z.array(z.object({ q: text, a: z.array(text), correct: z.number() })),
 })
-const both = (value: string) => ({ en: value, zh: value })
+const both = (value: string) => Object.fromEntries(defaultLanguages.map((lang) => [lang, value]))
 
 /** Read the embedded data as text only. The selected file must never run in the host's browser. */
 export function readBrowserQuiz(source: string): Quiz {

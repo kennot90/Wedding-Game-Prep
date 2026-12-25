@@ -2,7 +2,7 @@ import { useQuizLanguages } from '../../lang'
 import { pick } from '../../../../shared/i18n'
 import { useEffect, useRef, useState } from 'react'
 import type { PublicQuestion, ScreenSnapshot, Timer } from '../../../../shared/protocol'
-import type { Media } from '../../../../shared/quiz'
+import { CHOICE_LABELS, type Media } from '../../../../shared/quiz'
 import { clueMediaUrl } from '../../game/ClueCard'
 import { remainingMs, useNow } from '../../live/socket'
 import { Bi, BiText } from './Bi'
@@ -10,8 +10,6 @@ import { RoundPill } from './RoundPill'
 import { countdown } from './logic'
 import { useFitText } from './useFitText'
 import './question.css'
-
-const LETTERS = ['A', 'B', 'C', 'D']
 
 interface Props {
   snap: ScreenSnapshot
@@ -60,7 +58,7 @@ export function QuestionView({ snap, index, question, timer, answered, offset }:
             <ol className="scr-options">
               {question.options.map((option, i) => (
                 <li key={i} className={`scr-option scr-option--${i}`}>
-                  <span className="scr-option__letter">{LETTERS[i]}</span>
+                  <span className="scr-option__letter">{CHOICE_LABELS[i]}</span>
                   <BiText text={option} />
                 </li>
               ))}

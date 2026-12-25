@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { pick, t } from '../../../shared/i18n'
 import type { PublicChoiceQuestion } from '../../../shared/protocol'
-import type { Lang } from '../../../shared/quiz'
+import { CHOICE_LABELS, type Lang } from '../../../shared/quiz'
 import { useFitTiles } from './fitPrompt'
 import { ResultBar } from './ResultBar'
 import { revealedOption, type RevealedOption, type RoundPhase } from './round'
@@ -18,8 +18,6 @@ interface Props {
   /** One tap locks the answer in: there is no Confirm on a choice round. */
   onPick: (choice: number) => void
 }
-
-const OPTION_LABELS = ['A', 'B', 'C', 'D']
 
 const REVEALED_CLASS: Record<RevealedOption, string> = {
   'picked-right': 'correct mine',
@@ -43,13 +41,13 @@ export function ChoiceRound({ question, lang, choice, phase, onPick }: Props) {
           const state = shown ? REVEALED_CLASS[shown] : i === choice ? 'selected' : ''
           return (
             <button
-              key={OPTION_LABELS[i]}
+              key={CHOICE_LABELS[i]}
               type="button"
               className={`choice choice--${i} ${state}`}
               disabled={phase.kind !== 'answering'}
               onClick={() => onPick(i)}
             >
-              <span className="choice__label">{OPTION_LABELS[i]}</span>
+              <span className="choice__label">{CHOICE_LABELS[i]}</span>
               {pick(lang, option)}
               {shown && <OptionTags shown={shown} lang={lang} />}
             </button>

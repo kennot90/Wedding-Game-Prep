@@ -11,7 +11,7 @@ import type {
   ScreenSnapshot,
   ScreenStage,
 } from '../../../shared/protocol'
-import { DEFAULT_AUTO, isPlaceRevealed, PRIZE_PLACES, toPublicQuestion } from '../../../shared/protocol'
+import { DEFAULT_AUTO, PRIZE_PLACES, publicPodium, toPublicQuestion } from '../../../shared/protocol'
 import { practiceRounds, type ChoiceQuestion, type MapQuestion, type Question } from '../../../shared/quiz'
 import { scoreChoice, scoreMap } from '../../../shared/scoring'
 import { sampleQuiz } from '../../../server/src/sampleQuiz'
@@ -196,17 +196,6 @@ const running = { kind: 'running' as const, deadline: now + 32_000 }
 /** The guest whose row sits at `rank` on this board. */
 const playerAt = (rows: LeaderRow[], rank: number) => NAMES.indexOf(rows[rank - 1]!.name)
 const fewBoard = movementBoard.slice(0, 3)
-/** The phone gets only the places already revealed, as the server sends them. */
-const phonePodium = (rows: LeaderRow[], revealed: number): PlayerStage => ({
-  name: 'podium',
-  revealed,
-  top: rows.slice(0, PRIZE_PLACES).filter((r) => isPlaceRevealed(r.rank, revealed)),
-})
-const screenPodium = (rows: LeaderRow[], revealed: number): ScreenStage => ({
-  name: 'podium',
-  revealed,
-  top: rows.slice(0, PRIZE_PLACES),
-})
 const top = (rows: LeaderRow[]) => rows.slice(0, 10)
 /** Phones list the top 5 (PHONE_TOP_ROWS on the server); the big screen the top 10. */
 const phoneTop = (rows: LeaderRow[]) => rows.slice(0, 5)
@@ -281,23 +270,23 @@ const playerStages: Record<FixtureStage, { stage: PlayerStage; me: Me }> = {
     me: meOn(movementBoard, MRS_CHEN, round3Points[MRS_CHEN]!),
   },
   'podium-start': {
-    stage: phonePodium(movementBoard, 0),
+    stage: publicPodium(movementBoard, 0),
     me: meOn(movementBoard, PRIYA, priyaRound3.points, true),
   },
   'podium-fourth': {
-    stage: phonePodium(movementBoard, 2),
+    stage: publicPodium(movementBoard, 2),
     me: meOn(movementBoard, playerAt(movementBoard, 4), null, true),
   },
   'podium-winner': {
-    stage: phonePodium(movementBoard, PRIZE_PLACES),
+    stage: publicPodium(movementBoard, PRIZE_PLACES),
     me: meOn(movementBoard, playerAt(movementBoard, 1), null, true),
   },
   'podium-few': {
-    stage: phonePodium(fewBoard, PRIZE_PLACES),
+    stage: publicPodium(fewBoard, PRIZE_PLACES),
     me: meOn(fewBoard, playerAt(fewBoard, 3), null, true),
   },
   podium: {
-    stage: phonePodium(movementBoard, PRIZE_PLACES),
+    stage: publicPodium(movementBoard, PRIZE_PLACES),
     me: meOn(movementBoard, PRIYA, priyaRound3.points, true),
   },
   kicked: { stage: { name: 'kicked' }, me: unranked(null) },
@@ -359,21 +348,22 @@ const screenStages: Record<FixtureStage, ScreenStage> = {
   leaderboard: { name: 'leaderboard', index: indexOf(mapQ), rows: top(movementBoard) },
   'leaderboard-leader': { name: 'leaderboard', index: indexOf(mapQ), rows: top(movementBoard) },
   'leaderboard-low': { name: 'leaderboard', index: indexOf(mapQ), rows: top(movementBoard) },
-  'podium-start': screenPodium(movementBoard, 0),
-  'podium-fourth': screenPodium(movementBoard, 2),
-  'podium-winner': screenPodium(movementBoard, PRIZE_PLACES),
-  'podium-few': screenPodium(fewBoard, PRIZE_PLACES),
-  podium: screenPodium(movementBoard, PRIZE_PLACES),
+  'podium-start': publicPodium(movementBoard, 0),
+  'podium-fourth': publicPodium(movementBoard, 2),
+  'podium-winner': publicPodium(movementBoard, PRIZE_PLACES),
+  'podium-few': publicPodium(fewBoard, PRIZE_PLACES),
+  podium: publicPodium(movementBoard, PRIZE_PLACES),
   kicked: { name: 'lobby', names: NAMES },
 }
 
 export function playerFixture(stage: FixtureStage): PlayerSnapshot {
-  return { role: 'player', serverNow: now, room, rounds, ...playerStages[stage] }
+  return { role: 'player', languages: sampleQuiz.languages, serverNow: now, room, rounds, ...playerStages[stage] }
 }
 
 export function screenFixture(stage: FixtureStage): ScreenSnapshot {
   return {
     role: 'screen',
+    languages: sampleQuiz.languages,
     serverNow: now,
     room,
     joinUrl: `${window.location.origin}/play?room=${room}`,

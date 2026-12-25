@@ -113,9 +113,9 @@ describe('podiumStands', () => {
 
   it('stands 4, 2, 1, 3, 5 left to right and reveals from 5th place up', () => {
     const top = [1, 2, 3, 4, 5].map(row)
-    expect(show(top, 0)).toEqual(['4:coming', '2:coming', '1:coming', '3:coming', '5:coming'])
-    expect(show(top, 2)).toEqual(['4:Guest 4', '2:coming', '1:coming', '3:coming', '5:Guest 5'])
-    expect(show(top, 4)).toEqual(['4:Guest 4', '2:Guest 2', '1:coming', '3:Guest 3', '5:Guest 5'])
+    expect(show([], 0)).toEqual(['4:coming', '2:coming', '1:coming', '3:coming', '5:coming'])
+    expect(show(top.slice(3), 2)).toEqual(['4:Guest 4', '2:coming', '1:coming', '3:coming', '5:Guest 5'])
+    expect(show(top.slice(1), 4)).toEqual(['4:Guest 4', '2:Guest 2', '1:coming', '3:Guest 3', '5:Guest 5'])
     expect(show(top, 5)).toEqual(['4:Guest 4', '2:Guest 2', '1:Guest 1', '3:Guest 3', '5:Guest 5'])
   })
   it('shows a revealed place as empty when fewer guests played than there are prizes', () => {

@@ -3,7 +3,6 @@ import {
   PresentationSchema,
   SlideshowSchema,
   type Presentation,
-  type SlideshowPhoto,
 } from '../../../../../shared/event'
 import type { AdminToken } from '../../../../../shared/protocol'
 
@@ -14,24 +13,6 @@ export async function originalAlbums(token: AdminToken) {
   const response = await fetch(endpoint + '/originals', { headers: headers(token) })
   if (!response.ok) throw new Error('Could not load the original albums. Check your connection and host login.')
   return SlideshowSchema.parse(await response.json()).albums
-}
-
-// The browser decodes a local object URL. Nothing leaves the device during editing or preview.
-export async function localPhoto(file: File): Promise<SlideshowPhoto> {
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type))
-    throw new Error('Choose a JPEG, PNG or WebP. Export iPhone HEIC photos as JPEG first.')
-  if (file.size > 30 * 1024 * 1024) throw new Error('Choose a photo under 30 MB.')
-  const url = URL.createObjectURL(file)
-  try {
-    const image = new Image()
-    image.src = url
-    await image.decode()
-    if (image.naturalWidth * image.naturalHeight > 100_000_000) throw new Error()
-    return { url, width: image.naturalWidth, height: image.naturalHeight }
-  } catch {
-    URL.revokeObjectURL(url)
-    throw new Error('This photo could not be read. Try a smaller JPEG.')
-  }
 }
 
 export async function publish(

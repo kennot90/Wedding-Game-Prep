@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
+import sharp from 'sharp'
 
 const browser = await chromium.launch()
 try {
@@ -41,6 +42,33 @@ try {
   await expectView('room', 'Host', 'Seating', 'Room')
   await click('Tables')
   await expectView('seating', 'Tables')
+  await click('Photo tools')
+  await expectView('photos', 'Photo tools')
+  const source = await sharp({ create: { width: 2400, height: 1200, channels: 3, background: '#dba665' } })
+    .withMetadata({ orientation: 6 })
+    .jpeg()
+    .toBuffer()
+  await page.getByLabel('Choose photos', { exact: true }).setInputFiles([
+    { name: 'broken.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('broken') },
+    { name: 'vertical.jpg', mimeType: 'image/jpeg', buffer: source },
+  ])
+  await page.getByText('1 ready · 1 skipped').waitFor()
+  for (const [label, edge] of [
+    ['Slideshow', 1920],
+    ['Quiz clue', 1600],
+    ['Guest phone', 1080],
+  ]) {
+    await click(label + ' ' + edge + ' px')
+    await page.getByText('WebP · ' + edge / 2 + ' × ' + edge + ' px', { exact: false }).waitFor()
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('link', { name: 'Save WebP' }).click(),
+    ])
+    const copy = await sharp(await download.path()).metadata()
+    assert.deepEqual([copy.format, copy.width, copy.height, copy.exif], ['webp', edge / 2, edge, undefined])
+  }
+  await click('Clear all')
+  assert.equal(await page.getByRole('link', { name: 'Save WebP' }).count(), 0)
   await click('Slideshow')
   await expectView('slideshow', 'Slideshow')
   const cards = page.locator('.show-album')
@@ -65,10 +93,10 @@ try {
   const first = await photos.first().locator('img').getAttribute('src')
   await photos.first().dragTo(photos.last())
   assert.equal(await photos.last().locator('img').getAttribute('src'), first)
-  await page.getByLabel('Couple’s names').fill('Ari & Min')
-  await page.getByLabel('Album name', { exact: true }).fill('Our first trip')
+  await page.getByLabel('Couple’s names · English').fill('Ari & Min')
+  await page.getByLabel('Album name · English', { exact: true }).fill('Our first trip')
   await click('+ Add album')
-  await cards.nth(1).getByLabel('Album name').fill('Our wedding')
+  await cards.nth(1).getByLabel('Album name · English').fill('Our wedding')
   await cards.first().getByLabel('Move photo 2 to album').selectOption('1')
   assert.deepEqual(await counts(), [1, 1])
   const checkWelcome = async () => {
@@ -95,6 +123,14 @@ try {
   await click('Big screen')
   await checkWelcome()
   await click('Host')
+  await page.getByLabel('Couple’s names · 中文').fill('阿丽和明')
+  await page.getByLabel('Venue · English').fill('New pavilion')
+  assert.equal(await page.getByLabel('Venue · 中文').inputValue(), '花园凉亭')
+  await click('Save slideshow')
+  await click('Preview')
+  await page.locator('.scr-title-card__names').getByText('阿丽和明').first().waitFor()
+  await page.locator('.scr-title-card__names').getByText('Ari & Min').first().waitFor()
+  await click('Close preview')
   await click('Restore sample photos')
   await click('Restore albums')
   await photos.nth(4).waitFor()
@@ -226,6 +262,34 @@ try {
   await click('Guest')
   assert.deepEqual(await page.locator('.play-lang').allInnerTexts(), ['မြန်မာ', 'Español'])
   await click('Host')
+  await click('Slideshow')
+  const venue = page.locator('.show-settings')
+  const burmese = venue.getByLabel('Venue · မြန်မာ')
+  const spanish = venue.getByLabel('Venue · Español')
+  const previous = await burmese.inputValue()
+  await spanish.fill('Jardín de verano')
+  await venue.getByLabel('Couple’s names · မြန်မာ').fill('လနှင့်နေ')
+  await venue.getByLabel('Couple’s names · Español').fill('Luna y Sol')
+  await click('Save slideshow')
+  await click('Preview')
+  await page.locator('.scr-title-card__venue').getByText('Jardín de verano').first().waitFor()
+  await page.locator('.scr-title-card__venue').getByText(previous).first().waitFor()
+  const pair = page.locator('.scr-title-card__names').first()
+  assert.equal(await pair.locator('[lang]').count(), 2)
+  await page.evaluate(() => document.fonts.ready)
+  assert(
+    await pair.evaluate((el) => {
+      const [first, dot, second] = Array.from(el.children, (child) => child.getBoundingClientRect())
+      return first.right <= dot.left && dot.right <= second.left
+    }),
+    'The separator should stay between the two names',
+  )
+  await click('Close preview')
+  await click('Quiz')
+  await click('Edit')
+  await page.locator('.qe-map input[placeholder]').first().waitFor()
+  assert.match(await page.locator('.qe-map input[placeholder]').first().getAttribute('placeholder'), /[\u1000-\u109f]/)
+
   await click('Host controls')
   await click('Start game')
   await click('Big screen')

@@ -1,15 +1,15 @@
 # Wedding Prep configuration and development
 
-[Play a practice game](../README.md) · [Put the game online](HOSTING.md)
+[Play a practice game](PLAY.md) · [Put the game online](HOSTING.md)
 
 ## Your event
 
-The host can edit the [slideshow](../README.md#put-your-own-photos-on-the-welcome-screen) in the browser. The first save creates `data/presentation/show.json` and WebP copies in the same folder. Back up that folder together with the seating plan. The original albums and event file in `content/` supply the initial slideshow. After saving, use **Restore original albums** to load folder changes into the editor, then preview and save. Wedding details come from the editor after the first save. The seating plan lives in `data/seating.json`. Keep personal photos in a new album folder. The four sample album folders are tracked in Git.
+The host can edit the [slideshow](SLIDESHOW.md#put-your-own-photos-on-the-welcome-screen) in the browser. The first save creates `data/presentation/show.json` and WebP copies in the same folder. Back up that folder together with the seating plan. The original albums and event file in `content/` supply the initial slideshow. After saving, use **Restore original albums** to load folder changes into the editor, then preview and save. Wedding details come from the editor after the first save. The seating plan lives in `data/seating.json`. Keep personal photos in a new album folder. The four sample album folders are tracked in Git.
 
 ### Event details: `content/event.json`
 
 Copy `content/event.example.json` to `content/event.json` and edit it. Until you do, the example (for "Alex & Sam")
-is used. Every field is optional. Use plain text for names or an object such as `{ "en": "Welcome", "es": "Bienvenidos" }` for translations. Missing event text uses English or the first available translation.
+is used. Every field is optional. Use plain text for names or an object such as `{ "en": "Welcome", "es": "Bienvenidos" }` for translations. The welcome card and album titles prefer the selected languages. If only one of the two is available, it appears once. If neither is available, the screen uses English or the first available caption.
 
 ```json
 {
@@ -94,7 +94,7 @@ Environment variables, read from the shell or from a `.env` file at the repo roo
 | Variable              | Default                 | What it does                                                                         |
 | --------------------- | ----------------------- | ------------------------------------------------------------------------------------ |
 | `PUBLIC_URL`          | `http://localhost:5173` | The address guests open. The QR code points to `<PUBLIC_URL>/play?room=<ROOM_CODE>`. |
-| `ADMIN_PASSWORD`      | `wedding`               | Password for `/admin`. **Change it** for a real event.                               |
+| `ADMIN_PASSWORD`      | Required for hosting    | 12–200 characters. Only local development and the laptop launcher allow `wedding`.   |
 | `ROOM_CODE`           | `1234`                  | The room guests join.                                                                |
 | `PORT`                | `3001`                  | The server's port.                                                                   |
 | `CONTENT_DIR`         | `./content`             | Quiz, clue media, `event.json`, slideshow albums.                                    |
@@ -102,7 +102,7 @@ Environment variables, read from the shell or from a `.env` file at the repo roo
 | `GOOGLE_MAPS_API_KEY` | _(empty)_               | Optional. Without it the game uses OpenStreetMap, which needs no key.                |
 | `GOOGLE_MAP_ID`       | `DEMO_MAP_ID`           | Optional Google map style ID, used with the key.                                     |
 
-The Google key is sent to browsers by design, so restrict it to your own web address in the Google Cloud console.
+[Set up Google Maps](MAPS.md) for your installation. Use a dedicated browser key restricted to your website and the two required APIs.
 
 ## Run from source
 
@@ -140,7 +140,7 @@ which both import.
 - `shared/scoring.ts` holds the pure scoring rule. `server/src/game/` holds the live game as pure state transitions
   plus the socket layer. `server/src/quiz-editor/` and `server/src/slideshow/` hold the editor and the albums.
 - `client/src/maps/provider.ts` is the only way game code reaches a map, so Google and OpenStreetMap are swappable.
-- Set `languages` to two different codes in display order. For example, `["es", "my"]` shows Spanish and Burmese on the projector and gives guests the same two choices. Omitting the list defaults to English and Chinese. Older saved quizzes with more than two codes open with the first two. Each enabled code needs a nonempty value in the title, prompts, choice options and map answer labels. Keep the other translations if you plan to use them later.
+- Set `languages` to two different codes in display order. For example, `["es", "my"]` shows Spanish and Burmese on the projector and gives guests the same two choices. Omitting the list defaults to English and Chinese. Older saved quizzes with more than two codes open with the first two. Maps in the editor and on the projector request the first language. Guest maps request the language chosen on that phone. Each enabled code needs a nonempty value in the title, prompts, choice options and map answer labels. Keep the other translations if you plan to use them later.
 - To add another language, start with `LangSchema` and `languageNames` in `shared/quiz.ts`. Translate the guest, screen and seating messages in `shared/i18n.ts`, `client/src/pages/screen/strings.ts` and `client/src/pages/seat/strings.ts`. Keep the brace placeholders. Update the map labels, sample quiz, event example and phone test locales. Run `npm run check`, `npm run test:pages` and the phone check above.
 
 See [docs/BRIEF.md](BRIEF.md) for the design decisions and [CLAUDE.md](../CLAUDE.md) for the code rules.

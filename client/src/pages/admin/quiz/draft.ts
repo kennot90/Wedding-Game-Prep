@@ -1,6 +1,8 @@
 import {
   LangSchema,
   defaultLanguages,
+  MIN_OPTIONS,
+  MAX_OPTIONS,
   languageNames,
   type Lang,
   QuizSchema,
@@ -37,7 +39,7 @@ export const CLOSENESS: Closeness[] = [
   { id: 'world', label: 'Anywhere in the world', fullRadiusKm: 100, falloffKm: 1500, zoom: 2 },
 ]
 
-const empty = (): I18nText => ({ en: '', zh: '' })
+const empty = (): I18nText => ({})
 // Not crypto.randomUUID: it is missing over plain http, which is how a phone on the venue wifi reaches /admin.
 const roundId = () => `round-${Math.random().toString(36).slice(2, 10)}`
 
@@ -66,7 +68,7 @@ export function newChoiceRound(): ChoiceRoundDraft {
     timeLimitSec: 20,
     maxPoints: NORMAL_POINTS,
     practice: false,
-    options: [empty(), empty()],
+    options: Array.from({ length: MIN_OPTIONS }, empty),
     correctIndex: 0,
   }
 }
@@ -203,8 +205,10 @@ export interface QuizProblem {
 
 export type Checked = { ok: true; quiz: Quiz } | { ok: false; problems: QuizProblem[] }
 
+export const draftLanguages = (draft: QuizDraft) => draft.languages ?? defaultLanguages
+
 export function checkDraft(draft: QuizDraft): Checked {
-  const languages = draft.languages ?? defaultLanguages
+  const languages = draftLanguages(draft)
   const result = QuizSchema.safeParse({
     ...draft,
     title: trimText(draft.title, languages),
@@ -238,7 +242,7 @@ function fieldText(field: (string | number)[], message: string): string {
     case 'correctIndex':
       return 'Pick which option is correct.'
     case 'options':
-      return 'A choice round needs 2 to 4 options.'
+      return 'A choice round needs ' + MIN_OPTIONS + ' to ' + MAX_OPTIONS + ' options.'
     case 'fullRadiusKm':
       return 'The full-points distance must be 0 km or more.'
     case 'falloffKm':

@@ -1,5 +1,4 @@
 import { QuizLanguages } from '../../lang'
-import { defaultLanguages } from '../../../../shared/quiz'
 import { useEffect, useState } from 'react'
 import type { AdminCommand, AdminPlayerRow, Timer } from '../../../../shared/protocol'
 import { remainingMs, useNow } from '../../live/socket'
@@ -245,7 +244,7 @@ export function HostControls({
           </section>
 
           <AutoRunCard snapshot={snapshot} offsetMs={offsetMs} send={send} disabled={offline} />
-          <QuizLanguages.Provider value={snapshot.languages ?? defaultLanguages}>
+          <QuizLanguages.Provider value={snapshot.languages}>
             <QuestionPanel stage={stage} upcoming={snapshot.upcoming} rounds={snapshot.rounds} />
           </QuizLanguages.Provider>
           <ScreenLinks preview={openScreen} joinUrl={snapshot.joinUrl} fixture={connection === 'fixture'} />
